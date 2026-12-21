@@ -17,7 +17,6 @@ const viewer = new Viewer(document.getElementById('sahne'), {
   onHover: (d, x, y) => ui.tooltip(d ? tipText(d) : null, x, y),
   onPick: (d) => {
     if (!d) return select(null);
-    if (d.kind === 'near') return request(d.organ.atlas ? d.part.ad : d.organ.ad); // komşuya dokununca onu aç
     select(current.mode === 'system' ? d.organ.id : d.part.key);
   },
 });
@@ -51,7 +50,6 @@ const ui = new UI({
 });
 
 function tipText(d) {
-  if (d.kind === 'near') return `${d.organ.atlas ? d.part.ad : d.organ.ad} · aç`;
   return current && current.mode === 'system' ? d.organ.ad : d.part.ad;
 }
 
@@ -142,9 +140,8 @@ function describe(y) {
   return `Bir ${tur}.${halk} Kaynaktaki (FMA) adı: ${y.en}.` + (org ? ` ${org.ad} modelinin içinde de yer alır.` : '');
 }
 
-// Yapı görünümü: seçilen yapılar parlak, aynı gruptan yakındakiler soluk, iskelet arka planda
+// Yapı görünümü: seçilen yapılar parlak, aynı gruptan yakındakiler soluk
 function structPlan(res) {
-  const skeleton = catalog.byId.get('iskelet');
   const items = res.items;
   const byGroup = new Map();
   for (const y of items) { if (!byGroup.has(y.grup)) byGroup.set(y.grup, []); byGroup.get(y.grup).push(y); }
@@ -184,14 +181,13 @@ function structPlan(res) {
   const target = { c: center, s: 2.2 / view };
   return {
     mode: 'organ', organ: head, focus: [], part: null, label: res.label, struct: true,
-    scene: { mode: 'organ', main: mains, near, ghost: skeleton, target },
+    scene: { mode: 'organ', main: mains, near, ghost: null, target },
   };
 }
 
 // İstekten görünüm planı: organ ya da sistem
 function planFor(res) {
   if (res.kind === 'yapi') return structPlan(res);
-  const skeleton = catalog.byId.get('iskelet');
   if (res.kind === 'sistem') {
     const organs = res.system.organlar.map((id) => catalog.byId.get(id));
     if (organs.length === 1) return planFor({ kind: 'organ', organ: organs[0], focus: [], part: null });
@@ -199,7 +195,7 @@ function planFor(res) {
     return {
       mode: 'system', system: res.system, organs, peel,
       scene: {
-        mode: 'system', main: organs, near: [], ghost: peel ? null : skeleton, target: frameFor(organs), peel,
+        mode: 'system', main: organs, near: [], ghost: null, target: frameFor(organs), peel,
         peelFrames: peel ? { full: frameFor(organs), organs: frameFor(organs.filter((o) => !['kaslar', 'iskelet', 'beyin'].includes(o.id))) } : null,
       },
     };
@@ -208,7 +204,7 @@ function planFor(res) {
   const near = o.iskelet ? [] : (o.komsular || []).map((id) => catalog.byId.get(id)).filter(Boolean);
   return {
     mode: 'organ', organ: o, focus: res.focus || [], part: res.part, label: res.label,
-    scene: { mode: 'organ', main: [o], near, ghost: o.iskelet ? null : skeleton, target: frameFor([o]) },
+    scene: { mode: 'organ', main: [o], near, ghost: null, target: frameFor([o]) },
   };
 }
 
@@ -279,10 +275,10 @@ async function request(text) {
   }
   current = plan;
   ui.input.value = '';
-  ui.forming(plan.mode === 'system' ? `${plan.system.ad} kuruluyor` : `${plan.organ.ad} vücuttaki yerinde oluşuyor`);
+  ui.forming(plan.mode === 'system' ? `${plan.system.ad} kuruluyor` : `${plan.organ.ad} oluşuyor`);
   ui.setToolState({
     live: viewer.live, liveAvailable: viewer.hasLive(),
-    context: viewer.context, contextAvailable: !!plan.scene.ghost,
+    context: viewer.context, contextAvailable: plan.scene.near.length > 0,
   });
   ui.showPeel(!!plan.peel);
   await viewer.intro(reduced);

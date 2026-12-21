@@ -11,6 +11,7 @@ import { MeshoptSimplifier } from 'meshoptimizer';
 import { organs, existing, systems, missing } from './spec_body.mjs';
 import { organs as eskiOrganlar } from './spec.mjs';
 import { tr } from './tr.mjs';
+import { weld, incelt, alan, enBuyuk, boruY, derle, yumusat, normaller } from './yuzey.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'Corpus.Web');
 const MODELS = path.join(ROOT, 'wwwroot', 'models');
@@ -52,7 +53,7 @@ function alanOf(p) {
 
 function resolve(src) {
   if (src.sistem) {
-    const pool = atlas.parts.filter((p) => p.system === src.sistem && !/papillary/i.test(p.name) && (!src.alan || alanOf(p) === src.alan));
+    const pool = atlas.parts.filter((p) => p.system === src.sistem && !/papillary/i.test(p.name) && !(src.haric && src.haric.test(p.name)) && (!src.alan || alanOf(p) === src.alan));
     return pool.map(dagnoGeom);
   }
   if (src.d) return src.d.flatMap((n) => { const ps = partsByName.get(n); if (!ps) throw new Error('parça yok: ' + n); return ps.map(dagnoGeom); });
@@ -80,18 +81,6 @@ function bounds(pos) {
 }
 
 // Üçgen sayısını düşür (iskelet gibi büyük parçalar için)
-// Aynı konumdaki köşeleri birleştir (bazı parçalar üçgen üçgen ayrık gelir; o zaman sadeleştirme işlemez)
-function weld(g) {
-  const map = new Map(), remap = new Uint32Array(g.pos.length / 3), pos = [], nor = [];
-  for (let i = 0; i < remap.length; i++) {
-    const k = `${Math.round(g.pos[i * 3] * 1e5)},${Math.round(g.pos[i * 3 + 1] * 1e5)},${Math.round(g.pos[i * 3 + 2] * 1e5)}`;
-    let j = map.get(k);
-    if (j === undefined) { j = map.size; map.set(k, j); pos.push(g.pos[i * 3], g.pos[i * 3 + 1], g.pos[i * 3 + 2]); nor.push(g.nor[i * 3], g.nor[i * 3 + 1], g.nor[i * 3 + 2]); }
-    remap[i] = j;
-  }
-  return { pos: new Float32Array(pos), nor: new Float32Array(nor), idx: g.idx.map((i) => remap[i]), srcs: g.srcs };
-}
-
 function simplify(g, ratio, err = 0.02) {
   g = weld(g);
   const target = Math.max(120, Math.floor((g.idx.length * ratio) / 3) * 3);
@@ -103,6 +92,18 @@ function simplify(g, ratio, err = 0.02) {
     o.push(map.get(i));
   }
   return { pos: new Float32Array(pos), nor: new Float32Array(nor), idx: new Uint32Array(o), srcs: g.srcs };
+}
+
+// Organın üçgen bütçesini kaynak parçalara yüzey alanına göre paylaştır: sık olanı sadeleştir, seyrek olanı incelt.
+// Böylece büyük kemikler köşeli kalmaz, küçük kemikler de bütçeyi yemez.
+function dengele(listeler, butce, hata, sadelestir) {
+  const w = listeler.map((l) => l.map((g) => Math.sqrt(alan(g))));
+  const top = w.flat().reduce((a, b) => a + b, 0);
+  return listeler.map((l, i) => merge(l.map((g, j) => {
+    const t = g.idx.length / 3, n = Math.max(200, Math.min(9000, (butce * w[i][j]) / top));
+    if (t > n * 1.15) return sadelestir ? simplify(g, n / t, hata) : g;
+    return incelt(g, Math.min(n, t * 8));
+  })));
 }
 
 // Boru biçimli bir yapının orta çizgisi: uzun eksen boyunca dilimlerin ağırlık merkezleri
@@ -140,10 +141,36 @@ async function writeGlb(id, parts) {
 
 const orgPath = path.join(ROOT, 'Data', 'organs.json');
 const data = JSON.parse(fs.readFileSync(orgPath, 'utf8'));
+// Tanımı kalkan organlar katalogdan ve model klasöründen de silinir
+data.organlar = data.organlar.filter((o) => existing[o.id] || organs.some((x) => x.id === o.id));
+for (const f of fs.readdirSync(MODELS)) if (f.endsWith('.glb') && !data.organlar.some((o) => o.id + '.glb' === f)) fs.unlinkSync(path.join(MODELS, f));
 const byId = new Map(data.organlar.map((o) => [o.id, o]));
 
 // --- 1) Var olan organların vücuttaki yeri ---
 const io = new NodeIO();
+const KALP_KESIM = 1.205; // metre: kalbin hemen altı
+// Alt ana toplardamarın iki parçası tek, kesintisiz bir boru olur
+function borula(l) {
+  const v = l.filter((g) => g.srcs[0].endsWith(': Inferior vena cava')); if (!v.length) return l;
+  const b = v.map((g) => bounds(g.pos));
+  return [boruY(v, Math.min(...b.map((x) => x.mn[1])), Math.max(...b.map((x) => x.mx[1])), 90), ...l.filter((g) => !v.includes(g))];
+}
+const duzle = (g, hedef, tur) => { g = incelt(g, hedef); g = yumusat(g, tur); return { ...g, nor: normaller(g.pos, g.idx) }; };
+const oku = (n) => { const p = n.getMesh().listPrimitives()[0]; return { pos: Float32Array.from(p.getAttribute('POSITION').getArray()), nor: Float32Array.from(p.getAttribute('NORMAL').getArray()), idx: Uint32Array.from(p.getIndices().getArray()) }; };
+function yaz(doc, n, g) {
+  const p = n.getMesh().listPrimitives()[0], buf = doc.getRoot().listBuffers()[0];
+  for (const ad of p.listSemantics()) p.getAttribute(ad).dispose(); p.getIndices().dispose();
+  p.setAttribute('POSITION', doc.createAccessor().setType('VEC3').setArray(g.pos).setBuffer(buf))
+    .setAttribute('NORMAL', doc.createAccessor().setType('VEC3').setArray(g.nor).setBuffer(buf))
+    .setIndices(doc.createAccessor().setType('SCALAR').setArray(g.pos.length / 3 < 65535 ? Uint16Array.from(g.idx) : g.idx).setBuffer(buf));
+}
+// Uyluk bölgeleri birbirine açık kenarla değer: birlikte inceltilip geri ayrılır, aralarında çizgi kalmaz
+function uyluguIncelt(doc, nodes) {
+  const gl = nodes.map(oku); if (gl.reduce((n, g) => n + g.idx.length / 3, 0) > 12000) return;
+  const m = merge(gl.map((g) => ({ ...g, srcs: [] }))); m.etiket = gl.flatMap((g, i) => Array(g.idx.length / 3).fill(i));
+  const y = incelt(m, 20000);
+  nodes.forEach((n, i) => { const idx = []; y.etiket.forEach((e, t) => { if (e === i) idx.push(y.idx[t * 3], y.idx[t * 3 + 1], y.idx[t * 3 + 2]); }); yaz(doc, n, derle({ pos: y.pos, nor: y.nor, idx: new Uint32Array(idx) })); });
+}
 for (const [id, spec] of Object.entries(existing)) {
   const o = byId.get(id); if (!o) throw new Error('organ yok: ' + id);
   const doc = await io.read(path.join(MODELS, o.id + '.glb'));
@@ -158,6 +185,22 @@ for (const [id, spec] of Object.entries(existing)) {
   const merkez = [0, 1, 2].map((k) => bb.ctr[k] - gb.ctr[k] / s);
   o.yer = { merkez: merkez.map(r4), olcek: r4(s) };
   o.komsular = spec.komsular;
+  // Kalp: ana toplardamarlar eskiden üçgen üçgen atılarak kısaltılmıştı, ucu püsküllüydü; kesitlerinden yeniden örülür
+  if (id === 'kalp') {
+    const n = nodes.find((x) => x.getName() === 'alt_ana_toplardamar');
+    const parca = resolve({ d: ['Inferior vena cava'] }), ust = Math.max(...parca.map((g) => bounds(g.pos).mx[1]));
+    const g = boruY(parca, KALP_KESIM, ust);
+    const pos = new Float32Array(g.pos.length);
+    for (let i = 0; i < pos.length; i += 3) for (let k = 0; k < 3; k++) pos[i + k] = (g.pos[i + k] - merkez[k]) * s;
+    yaz(doc, n, { ...g, pos });
+  }
+  // Az üçgenli parçaları incelt (yeniden çalıştırınca bir şey değişmez)
+  if (id === 'uyluk') uyluguIncelt(doc, nodes);
+  else {
+    const gl = nodes.map(oku), w = gl.map((g) => Math.sqrt(alan(g))), top = w.reduce((a, c) => a + c, 0);
+    nodes.forEach((n, i) => { const t = gl[i].idx.length / 3, h = Math.min(8000, t * 6, (90000 * w[i]) / top); if (n.getName() !== 'alt_ana_toplardamar' && t < h * 0.8) yaz(doc, n, incelt(gl[i], h)); });
+  }
+  fs.writeFileSync(path.join(MODELS, o.id + '.glb'), await io.writeBinary(doc));
   // Parça boyutları (cm)
   const all = [];
   for (const n of nodes) {
@@ -177,11 +220,9 @@ for (const [id, spec] of Object.entries(existing)) {
 
 // --- 2) Yeni organlar ---
 for (const spec of organs) {
-  const parts = spec.parcalar.map((p) => {
-    let g = geomOf(p.src);
-    if (spec.sadelestir) g = simplify(g, spec.sadelestir, spec.hata || 0.02);
-    return { spec: p, g };
-  });
+  const kaynak = spec.parcalar.map((p) => borula(p.src.flatMap(resolve)).map((g) => (p.tekParca ? enBuyuk(g) : g)));
+  const dengeli = dengele(kaynak, spec.ucgen || 60000, spec.hata || 0.02, !!spec.ucgen);
+  const parts = spec.parcalar.map((p, i) => ({ spec: p, g: p.yumusat ? duzle(dengeli[i], 0, p.yumusat) : dengeli[i] }));
   const all = merge(parts.map((x) => x.g));
   const b = bounds(all.pos);
   const s = 2.2 / Math.max(...b.ext);
@@ -207,7 +248,7 @@ for (const spec of organs) {
     ...(spec.iskelet ? { iskelet: true } : {}),
     ...(akislar.length ? { akislar } : {}),
     parcalar: parts.map(({ spec: p, g }) => ({
-      key: p.key, ad: p.ad, latince: p.latince, aciklama: p.aciklama, renk: p.renk, tur: p.tur, kabuk: false, yaklasik: false,
+      key: p.key, ad: p.ad, latince: p.latince, ...(p.esanlamlilar && { esanlamlilar: p.esanlamlilar }), aciklama: p.aciklama, renk: p.renk, tur: p.tur, kabuk: false, yaklasik: false,
       boyut: cm(bounds(g.pos).ext), ...(p.ac ? { ac: p.ac } : {}),
     })),
   };
@@ -251,15 +292,15 @@ const GRUPLAR = [
   { id: 'duyu', ad: 'Duyu organları', sistemler: ['sensory'], oran: 0.5, tur: 'organ', renk: '#d9a07a' },
   { id: 'solunum', ad: 'Solunum yolları', sistemler: ['respiratory'], oran: 0.5, tur: 'kikirdak', renk: '#7fd1c7' },
   { id: 'sindirim', ad: 'Sindirim organları', sistemler: ['digestive'], oran: 0.5, tur: 'organ', renk: '#d88c84' },
-  { id: 'diger', ad: 'Diğer organlar ve bağlar', sistemler: ['urinary', 'reproductive', 'integumentary', 'endocrine', 'lymphatic', 'connective'], oran: 0.5, tur: 'organ', renk: '#d9a07a' },
+  { id: 'diger', ad: 'Diğer organlar ve bağlar', sistemler: ['urinary', 'reproductive', 'endocrine', 'lymphatic', 'connective'], oran: 0.5, tur: 'organ', renk: '#d9a07a' },
 ];
 
-// Hangi yapı hangi hazır organın içinde: geniş organlar (iskelet, kaslar, deri) en sona
+// Hangi yapı hangi hazır organın içinde: geniş organlar (iskelet, kaslar) en sona
 const organOf = new Map();
 const kaydet = (id, srcs) => { for (const src of srcs) { if (src.z || src.s || src.o) continue; for (const g of resolve(src)) for (const n of g.srcs) { const name = n.replace(/^BodyParts3D: /, ''); if (!organOf.has(name)) organOf.set(name, id); } } };
 for (const o of eskiOrganlar) for (const p of o.parcalar) if (p.src) kaydet(o.id, p.src);
 organOf.set('Right femur', 'uyluk'); organOf.set('Right patella', 'uyluk');
-const genis = ['iskelet', 'kaslar', 'deri'];
+const genis = ['iskelet', 'kaslar'];
 for (const o of [...organs.filter((x) => !genis.includes(x.id)), ...organs.filter((x) => genis.includes(x.id))]) for (const p of o.parcalar) kaydet(o.id, p.src);
 
 // Halk arasındaki adlar: "pazı", "kürek kemiği" gibi aramalar da bulsun (yön sözcüğü olmadan, küçük harf)
@@ -288,6 +329,9 @@ const HALK = {
 };
 const sideless = (n) => n.replace(/^(left|right) /i, '').replace(/ of (left|right) /i, ' of ');
 
+// Karaciğer segmentleri veri setinde 'venous' diye etiketli ama karaciğer dokusunun kendisi
+const grupSistemi = (p) => (/^Hepatovenous segment/.test(p.name) ? 'digestive' : p.system);
+
 const EXACT = new Set(atlas.parts.map((p) => sideless(p.name).toLowerCase()));
 const atlasDir = path.join(MODELS, 'atlas');
 fs.mkdirSync(atlasDir, { recursive: true });
@@ -295,11 +339,13 @@ const yapilar = [];
 const gruplar = [];
 for (const gr of GRUPLAR) {
   const byName = new Map();
-  for (const p of atlas.parts) if (gr.sistemler.includes(p.system)) { if (!byName.has(p.name)) byName.set(p.name, []); byName.get(p.name).push(p); }
+  for (const p of atlas.parts) if (gr.sistemler.includes(grupSistemi(p))) { if (!byName.has(p.name)) byName.set(p.name, []); byName.get(p.name).push(p); }
   const nodes = [];
   for (const [name, ps] of byName) {
     let g = merge(ps.map(dagnoGeom));
-    if (g.idx.length / 3 > 400) g = simplify(g, gr.oran, gr.hata || 0.02);
+    const t = g.idx.length / 3, hedef = Math.max(t * gr.oran, Math.min(t, 700));
+    if (t > hedef) g = simplify(g, hedef / t, gr.hata || 0.02);
+    if (!['kas', 'arter', 'ven', 'sinir', 'duyu'].includes(gr.id)) g = incelt(g, Math.min(1500, (g.idx.length / 3) * 4));
     const id = 'y' + (yapilar.length + 1);
     const b = bounds(g.pos);
     nodes.push({ key: id, pos: g.pos, nor: g.nor, idx: g.idx });

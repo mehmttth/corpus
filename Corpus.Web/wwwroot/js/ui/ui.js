@@ -344,7 +344,7 @@ export class UI {
     this.current = null;
     this.panel.hidden = false;
     this.arac.hidden = false;
-    $('dCevre').querySelector('span').textContent = 'Vücutta';
+    $('dCevre').querySelector('span').textContent = 'Çevresi';
     $('yardim').hidden = false;
     this.panel.classList.remove('acik');
     this.panel.querySelector('.panel-ic').scrollTop = 0;

@@ -24,7 +24,7 @@ const W = {
   tract: 'yol', set: 'grup', network: 'ağ', arch: 'kemer', ring: 'halka', canal: 'kanal', sulcus: 'oluk', gyrus: 'girus',
   hemisphere: 'yarıküre', ventricle: 'karıncık', atrium: 'kulakçık', commissure: 'komissür', division: 'bölüm', root: 'kök',
   septum: 'bölme', raphe: 'rafe', ganglion: 'gangliyon', plexus: 'pleksus', matter: 'madde', limb: 'uzuv',
-  phalanx: 'falanks', vertebra: 'omur', rib: 'kaburga', tooth: 'dişi', hair: 'kıl', skin: 'deri', lip: 'dudak',
+  phalanx: 'falanks', vertebra: 'omur', rib: 'kaburga', tooth: 'dişi',
   // organlar ve bölgeler
   heart: 'kalp', lung: 'akciğer', liver: 'karaciğer', kidney: 'böbrek', ureter: 'üreter', bladder: 'kese', stomach: 'mide',
   esophagus: 'yemek borusu', colon: 'kolon', rectum: 'rektum', spleen: 'dalak', pancreas: 'pankreas', gallbladder: 'safra kesesi',
@@ -68,7 +68,6 @@ const PHRASE = [
   [/\bvitreous body\b/gi, 'camsı cisim'],
   [/\bhair of head\b/gi, 'saç'],
   [/\bpubic hair\b/gi, 'kasık kılı'],
-  [/\beyebrow\b/gi, 'kaş'],
   [/\bexternal ear\b/gi, 'dış kulak'],
   [/\bbig toe\b/gi, 'ayak başparmağı'],
   [/\bindex finger\b/gi, 'işaret parmağı'],
@@ -114,6 +113,8 @@ function translateCore(s) {
 
 export function tr(name) {
   let s = name.trim();
+  const kc = s.match(/^Hepatovenous segment ([IVX]+)$/i);
+  if (kc) return 'Karaciğer segmenti ' + kc[1].toUpperCase();
   for (const [rx, rep] of PHRASE) s = s.replace(rx, rep);
   // Yön en başa: "Body of left femur" -> "Sol femur gövdesi"
   let side = '';

@@ -27,10 +27,10 @@ function makeMaterial(part) {
       m = new THREE.MeshPhysicalMaterial({ ...common, roughness: 0.32, clearcoat: 0.8, clearcoatRoughness: 0.3, transparent: true, opacity: 0.26, depthWrite: false });
       break;
     case 'kas':
-      m = new THREE.MeshPhysicalMaterial({ ...common, roughness: 0.48, sheen: 1, sheenRoughness: 0.5, sheenColor: new THREE.Color('#ffb3a8'), clearcoat: 0.35, clearcoatRoughness: 0.4 });
+      m = new THREE.MeshPhysicalMaterial({ ...common, roughness: 0.5, sheen: 0.35, sheenRoughness: 0.55, sheenColor: new THREE.Color('#e88a7c'), clearcoat: 0.3, clearcoatRoughness: 0.42 });
       break;
     case 'organ': case 'bez':
-      m = new THREE.MeshPhysicalMaterial({ ...common, roughness: 0.42, sheen: 0.7, sheenRoughness: 0.5, sheenColor: new THREE.Color('#ffd0c4'), clearcoat: 0.45, clearcoatRoughness: 0.35 });
+      m = new THREE.MeshPhysicalMaterial({ ...common, roughness: 0.46, sheen: 0.3, sheenRoughness: 0.55, sheenColor: new THREE.Color('#f0a898'), clearcoat: 0.4, clearcoatRoughness: 0.36 });
       break;
     case 'arter': case 'ven':
       m = new THREE.MeshPhysicalMaterial({ ...common, roughness: 0.3, clearcoat: 0.7, clearcoatRoughness: 0.2 });
@@ -267,18 +267,7 @@ export class Viewer {
           patchReveal(mat, this.reveal.main);
         }
       }
-      // Sadeleştirilmiş deri yer yer içe çöker; kaslar dışarı taşmasın diye normal boyunca biraz şişir
-      let geo = o.geometry;
-      if (organ.id === 'deri') {
-        if (!geo.userData.sisik) {
-          const g = geo.clone();
-          const p = g.attributes.position, n = g.attributes.normal, d = 0.012 * organ.yer.olcek;
-          for (let i = 0; i < p.count; i++) p.setXYZ(i, p.getX(i) + n.getX(i) * d, p.getY(i) + n.getY(i) * d, p.getZ(i) + n.getZ(i) * d);
-          g.computeBoundingBox(); g.computeBoundingSphere();
-          geo.userData.sisik = g;
-        }
-        geo = geo.userData.sisik;
-      }
+      const geo = o.geometry;
       const m = new THREE.Mesh(geo, mat);
       m.name = o.name;
       if (!geo.boundingBox) geo.computeBoundingBox();
@@ -415,39 +404,26 @@ export class Viewer {
     this.layerAnims.push({ kind, from: this.layer[kind], to, t: 0, d: dur });
   }
 
-  // Açılış: iskelet belirir, organ yerinde parlar, komşular gelir, kamera organa yaklaşır
+  // Organ kadrajda taranarak oluşur, ardından soluk komşuları gelir
   async intro(reduced) {
     const v = this.view;
     this.camAnim = null;
     const home = this.homeCamera();
     this.camera.position.copy(home.pos); this.controls.target.copy(home.target);
     this.controls.enabled = false;
-    const ghostRest = this.mode === 'system' ? 0.55 : 0.34;
     if (reduced) {
       this.applyFrame(v.target);
       this.reveal.main.on.value = 0; this.reveal.ghost.on.value = 0;
-      this.layer = { main: 1, near: 1, ghost: this.context ? ghostRest : 0 };
+      this.layer = { main: 1, near: 1, ghost: 0 };
       if (!this.context) this.layer.near = 0;
       this.styleAll();
       this.controls.enabled = true;
       return;
     }
-    if (v.ghost) {
-      this.applyFrame(frameFor([v.ghost]));
-      const s1 = this.scan('ghost', 1.5);
-      await this.wait(0.6);
-      const s2 = this.scan('main', this.mode === 'system' ? 1.4 : 1.0);
-      await Promise.all([s1, s2]);
-      if (this.context) this.fadeLayer('near', 1, 0.8);
-      await this.wait(0.25);
-      this.fadeLayer('ghost', this.context ? ghostRest : 0, 1.4);
-      await this.toFrame(v.target, 1.8);
-    } else {
-      this.applyFrame(v.target);
-      this.reveal.ghost.on.value = 0;
-      await this.scan('main', 1.6);
-      if (this.context) this.fadeLayer('near', 1, 0.8);
-    }
+    this.applyFrame(v.target);
+    this.reveal.ghost.on.value = 0;
+    await this.scan('main', this.mode === 'system' ? 1.6 : 1.4);
+    if (this.context) this.fadeLayer('near', 1, 0.8);
     this.controls.enabled = true;
   }
 
@@ -518,10 +494,9 @@ export class Viewer {
     });
   }
 
-  // Bağlam (iskelet ve komşu organlar) aç/kapat
+  // Çevredeki soluk organları aç/kapat
   setContext(on) {
     this.context = on;
-    this.fadeLayer('ghost', on ? (this.mode === 'system' ? 0.55 : 0.34) : 0, 0.6);
     this.fadeLayer('near', on ? 1 : 0, 0.6);
   }
 
@@ -556,8 +531,6 @@ export class Viewer {
       const isSel = this.selected.has(key);
       if (sel && !isSel) op *= m.userData.part.kabuk ? 0.35 : 0.14;
       hot = isSel ? 0.32 : (this.hovered === key ? 0.14 : 0);
-    } else if (kind === 'near' && this.hovered === 'near:' + m.userData.organ.id) {
-      op = Math.min(1, op * 2.2); hot = 0.12;
     }
     m.visible = op > 0.004;
     const transparent = baseTransparent || op < 0.999;
@@ -722,39 +695,38 @@ export class Viewer {
     el.addEventListener('pointerleave', () => { if (this.hovered) { this.hovered = null; this.styleAll(); this.onHover(null); } });
   }
 
-  // Önce ana organın parçaları; yoksa komşu organ
+  // Yalnızca net görünen parçalar tutulur. Soluk olanlar (seçim dışı kalan parçalar, komşular, iskelet)
+  // dokunuşu yutmaz: arkalarındaki net parça seçilir; arkada bir şey yoksa `soluk` döner ve seçim yerinde kalır.
   hit() {
-    if (!this.controls.enabled) return null;
-    const main = [], near = [];
+    if (!this.controls.enabled) return { h: null, soluk: false };
+    const net = [], soluk = [];
     for (const w of this.wraps) {
       if (w.userData.kind === 'ghost') continue;
-      for (const m of w.userData.inner.children) if (m.isMesh && m.visible && m.material.opacity > 0.05) (w.userData.kind === 'main' ? main : near).push(m);
+      for (const m of w.userData.inner.children) {
+        if (!m.isMesh || !m.visible) continue;
+        const secimDisi = w.userData.kind === 'near' || (this.selected.size && !this.selected.has(this.keyOf(m)));
+        (secimDisi || (!m.userData.part.kabuk && m.material.opacity < 0.5) ? soluk : net).push(m);
+      }
     }
-    let hits = this.raycaster.intersectObjects(main, false);
-    if (this.section.on) hits = hits.filter((h) => this.plane.distanceToPoint(h.point) >= 0);
-    if (hits.length) {
-      const inner = hits.find((h) => !h.object.userData.part.kabuk);
-      if (hits[0].object.userData.part.kabuk && inner && inner.distance - hits[0].distance < 0.9) return inner;
-      return hits[0];
-    }
-    if (this.layer.near > 0.3) {
-      const nh = this.raycaster.intersectObjects(near, false);
-      if (nh.length) return nh[0];
-    }
-    return null;
+    const isabet = (l) => { const hs = this.raycaster.intersectObjects(l, false); return this.section.on ? hs.filter((h) => h.object.userData.kind !== 'main' || this.plane.distanceToPoint(h.point) >= 0) : hs; };
+    const hits = isabet(net);
+    if (!hits.length) return { h: null, soluk: isabet(soluk).length > 0 };
+    const inner = hits.find((h) => !h.object.userData.part.kabuk);
+    if (hits[0].object.userData.part.kabuk && inner && inner.distance - hits[0].distance < 0.9) return { h: inner, soluk: false };
+    return { h: hits[0], soluk: false };
   }
 
   hoverAt(e) {
-    const h = this.hit();
-    let key = null;
-    if (h) key = h.object.userData.kind === 'near' ? 'near:' + h.object.userData.organ.id : this.keyOf(h.object);
+    const { h } = this.hit();
+    const key = h ? this.keyOf(h.object) : null;
     if (key !== this.hovered) { this.hovered = key; this.styleAll(); }
     this.canvas.style.cursor = key ? 'pointer' : '';
     this.onHover(h ? h.object.userData : null, e.clientX, e.clientY);
   }
 
   pickAt() {
-    const h = this.hit();
+    const { h, soluk } = this.hit();
+    if (!h && soluk) return; // soluk bir yere kayan dokunuş seçimi bozmasın
     // Etiket dokunulan noktaya bağlansın (nesnenin kendi koordinatında; nefes ve patlatmada da yerinde kalır)
     this.lastHit = h ? { object: h.object, local: h.object.worldToLocal(h.point.clone()) } : null;
     this.onPick(h ? h.object.userData : null);
@@ -843,7 +815,7 @@ export class Viewer {
           inner.scale.setScalar(1 + 0.045 * beat);
         }
       }
-      // Katman soyma görünümünde akışlar yalnızca organlara inilince görünür (derinlik testi yok, deriden taşar)
+      // Katman soyma görünümünde akışlar yalnızca organlara inilince görünür (derinlik testi yok, kasların üstüne taşar)
       const flowsOn = !this.fading && (this.peel === null || this.peel > PEEL_MAX - 0.4);
       for (const f of this.flows) { f.points.visible = flowsOn; f.tick(dt); }
     }

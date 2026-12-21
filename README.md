@@ -1,18 +1,18 @@
 # Corpus
 
-Etkileşimli 3B anatomi atlası. Ortadaki kutuya bir organ ya da sistem adı yazılır. Kutu sola çekilir, ortada önce soluk bir iskelet taranarak belirir, ardından istenen organ vücuttaki yerinde parlayarak oluşur, çevresindeki organlar yarı saydam gelir ve kamera organa yaklaşır. Parçalara dokunulunca Türkçe adı, Latincesi, açıklaması ve boyutu çıkar; tek dokunuşla o parçanın kesiti alınır.
+Etkileşimli 3B anatomi atlası. Ortadaki kutuya bir organ ya da sistem adı yazılır. Kutu sola çekilir, istenen organ ortada taranarak oluşur, çevresindeki organlar yarı saydam gelir. Parçalara dokunulunca Türkçe adı, Latincesi, açıklaması ve boyutu çıkar; tek dokunuşla o parçanın kesiti alınır.
 
 Web II (BİLP2135) final projesi. **Teknoloji:** ASP.NET Core MVC (.NET 10), Three.js r170.
 
 ## Neler yapılabiliyor
 
-- **Organ (24):** `böbrek`, `pankreas`, `kalp`, `akciğer`, `mide`, `dalak`, `karaciğer`, `bağırsak`, `mesane`, `gırtlak`, `diyafram`, `aort`, `uyluk kemiği`, `kafatası`, `beyin`, `iskelet`, `göz`, `kulak`, `dil`, `deri`, `kaslar`, `hipofiz`, `timus`, `üreme organları`. Organ vücuttaki yeriyle (soluk iskelet ve komşu organlar) gösterilir. **Vücutta** düğmesi bağlamı açıp kapatır; komşu organa dokununca o organ açılır.
+- **Organ (23):** `böbrek`, `pankreas`, `kalp`, `akciğer`, `mide`, `dalak`, `karaciğer`, `bağırsak`, `mesane`, `gırtlak`, `diyafram`, `aort`, `uyluk kemiği`, `kafatası`, `beyin`, `iskelet`, `göz`, `kulak`, `dil`, `kaslar`, `hipofiz`, `timus`, `üreme organları`. Organ, soluk komşularıyla gösterilir. **Çevresi** düğmesi komşuları açıp kapatır; komşu organlara paneldeki düğmelerden geçilir. Soluk görünen parçalar dokunuşa kapalıdır.
 - **Yazarken öneri:** iki harften sonra organ, sistem ve yapı adları açılır bir listede çıkar; ok tuşları ve Enter'la seçilir. Halk adıyla bulunan yapıda eşleşen ad da yazılır (`pazı` → *Biceps brachii*).
 - **Vücut katmanları:** `vücut` ya da `katmanlar` yazınca bütün beden açılır; alttaki kaydırıcıyla kaslar ve iskelet sırayla soyulur, organlara inilince kamera gövdeye yaklaşır.
 - **Etiket:** seçilen parçaya modeldeki noktadan ince bir çizgiyle ad etiketi bağlanır; model dönerken etiket de izler.
 - **Geçiş:** yeni bir şey istenince eski model söner ve uzaklaşır, yenisi bu arada yüklenir.
-- **Sistem (13):** `solunum`, `dolaşım sistemi`, `sindirim sistemi`, `boşaltım sistemi`, `endokrin sistem`, `bağışıklık sistemi`, `duyu organları`, `kas sistemi`, `üreme sistemi`, `örtü sistemi`, `vücut katmanları`, `iskelet sistemi`, `sinir sistemi`. Yalnızca o sistemin organları kurulur; bir organa dokununca ayrıntısı ve **Organı aç** düğmesi çıkar. `iskelet sistemi` ve `sinir sistemi` tek organlı olduğu için doğrudan iskeleti ya da beyni açar.
-- **Tek tek yapılar (1.674):** veri setindeki her kemik, kas, atardamar, toplardamar, sinir ve beyin bölgesi Türkçe adıyla, kaynaktaki İngilizce adıyla ya da halk arasındaki adıyla aranabilir: `deltoid`, `pazı kası`, `femoral arter`, `kürek kemiği`, `atlas omuru`, `talamus`, `azı dişi`. `sol`/`sağ` yazılırsa yalnızca o taraf gelir. Yapı parlak, aynı türden yakındaki yapılar soluk, iskelet arka planda gösterilir; boyutu ve hangi organ modelinde de bulunduğu yazar.
+- **Sistem (12):** `solunum`, `dolaşım sistemi`, `sindirim sistemi`, `boşaltım sistemi`, `endokrin sistem`, `bağışıklık sistemi`, `duyu organları`, `kas sistemi`, `üreme sistemi`, `vücut katmanları`, `iskelet sistemi`, `sinir sistemi`. Yalnızca o sistemin organları kurulur; bir organa dokununca ayrıntısı ve **Organı aç** düğmesi çıkar. `iskelet sistemi` ve `sinir sistemi` tek organlı olduğu için doğrudan iskeleti ya da beyni açar.
+- **Tek tek yapılar (1.669):** veri setindeki her kemik, kas, atardamar, toplardamar, sinir ve beyin bölgesi Türkçe adıyla, kaynaktaki İngilizce adıyla ya da halk arasındaki adıyla aranabilir: `deltoid`, `pazı kası`, `femoral arter`, `kürek kemiği`, `atlas omuru`, `talamus`, `azı dişi`. `sol`/`sağ` yazılırsa yalnızca o taraf gelir. Yapı parlak, aynı türden yakındaki yapılar soluk gösterilir; boyutu ve hangi organ modelinde de bulunduğu yazar.
 - **Veri setinde olmayanlar:** `tiroid`, `omurilik`, `rahim`, `kulak zarı` gibi isteklerde bunun veri setinde olmadığı söylenir ve yakın organlar önerilir.
 - **Parça:** `safra kesesi`, `sağ böbrek`, `mitral kapak`, `yemek borusu`, `omurga` gibi isteklerde organ açılır ve parça seçili gelir.
 - **Boyut:** her organ ve parça için en × boy × derinlik (cm), modelin dayandığı yetişkin erkek bedeninden ölçülür.
@@ -54,7 +54,7 @@ Railway gibi bir platformda Dockerfile gerekmez: platform .NET projesini kendisi
 | `GET /api/organlar/{id}` | tek organ, örn. `/api/organlar/pankreas`; yoksa `404` ve Türkçe hata |
 | `GET /api/sistemler` | sistem listesi |
 | `GET /api/sistemler/{id}` | sistem ve organları, örn. `/api/sistemler/bosaltim` |
-| `GET /api/yapilar` | Yapı atlası: 1.674 yapı ve grup modelleri |
+| `GET /api/yapilar` | Yapı atlası: 1.669 yapı ve grup modelleri |
 | `GET /api/yapilar/{id}` | Tek yapı |
 | `GET /api/kaynaklar` | model kaynakları ve lisansları |
 | `GET /health` | sağlık kontrolü |
@@ -97,7 +97,9 @@ npm pack @dagno/anatomy-model@0.1.2   # BodyParts3D 4.0, ~34 MB; sonra arşivi a
 node build_body.mjs <açılan_paket>/package/model
 ```
 
-Çıktı `Corpus.Web/wwwroot/models/*.glb` ve `Corpus.Web/Data/organs.json`'a yazılır. `spec_body.mjs` yeni organları, iskelet bölgelerini, akış yollarını ve sistemleri tanımlar. İlk beş organın modelleri (`build.mjs`, `spec.mjs`) değişmeden kalır; `build_body.mjs` yalnızca onların vücuttaki yerini bir referans parçadan hesaplar.
+Çıktı `Corpus.Web/wwwroot/models/*.glb` ve `Corpus.Web/Data/organs.json`'a yazılır. `spec_body.mjs` yeni organları, iskelet bölgelerini, akış yollarını ve sistemleri tanımlar. İlk beş organ (`build.mjs`, `spec.mjs`) ayrı üretilir; `build_body.mjs` onların vücuttaki yerini bir referans parçadan hesaplar ve az üçgenli parçalarını inceltir.
+
+`yuzey.mjs` yüzeyleri düzeltir: köşeli görünen az üçgenli parçalar eğriye oturan yeni üçgenlerle inceltilir, çok sık olanlar sadeleştirilir.
 
 ## Kaynaklar ve lisanslar
 
@@ -112,11 +114,10 @@ Modellerin hiçbiri yapay zekâyla üretilmedi.
   - Bu yüzden `models/akciger.glb` CC BY-SA 4.0 ile paylaşılır.
 - **Three.js** r170, MIT lisansı.
 
-Yapılan değişiklikler: parçalar birleştirildi ve gruplandı, her organ ortalanıp ölçeklendi, Türkçe adlar ve açıklamalar eklendi. Uyluk kemiğinin bölgeleri (baş, boyun, trokanterler, cisim, kondiller) geometriden hesaplandı; sınırları yaklaşıktır.
+Yapılan değişiklikler: parçalar birleştirildi ve gruplandı, az üçgenli yüzeyler yumuşatılıp inceltildi, her organ ortalanıp ölçeklendi, Türkçe adlar ve açıklamalar eklendi. Uyluk kemiğinin bölgeleri (baş, boyun, trokanterler, cisim, kondiller) geometriden hesaplandı; sınırları yaklaşıktır.
 
 Diğer kod bu projeye aittir.
 
 ## Sırada ne var
 
-- Karaciğerin dış yüzeyi (BodyParts3D 4.0'da yok; Z-Anatomy'den eklenebilir).
 - Küçük bir sınav modu: "sol böbreği göster".
