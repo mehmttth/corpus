@@ -16,7 +16,7 @@ Web II (BİLP2135) final projesi. **Teknoloji:** ASP.NET Core MVC (.NET 10), Thr
 - **Veri setinde olmayanlar:** `tiroid`, `omurilik`, `rahim`, `kulak zarı` gibi isteklerde bunun veri setinde olmadığı söylenir ve yakın organlar önerilir.
 - **Parça:** `safra kesesi`, `sağ böbrek`, `mitral kapak`, `yemek borusu`, `omurga` gibi isteklerde organ açılır ve parça seçili gelir.
 - **Boyut:** her organ ve parça için en × boy × derinlik (cm), modelin dayandığı yetişkin erkek bedeninden ölçülür.
-- **Kesit:** araç çubuğundan ya da seçili parçanın **Kesitini al** düğmesiyle; ön-arka, sağ-sol, üst-alt.
+- **Kesit:** araç çubuğundan ya da seçili parçanın **Kesitini al** düğmesiyle; ön-arka, sağ-sol, üst-alt. Kesit açıkken sürüklemek modeli döndürür; kesit, yuvarlak tutamakla ya da kaydırıcıyla ilerletilir.
 - **Canlı:** akciğer nefes alır, diyafram iner kalkar, kalp atar; böbrekte idrar üreterlerden iner ve kan böbrek atardamarlarından akar, aortta ve ana toplardamarlarda kan akışı görünür.
 - **Patlat:** organ görünümünde parçalar, sistem görünümünde organlar birbirinden ayrılır.
 - Yazım hatası, eş anlamlı ve Latince tolere edilir: `akcigr`, `pankreaz`, `lung`, `yürek`, `idrar kesesi`.

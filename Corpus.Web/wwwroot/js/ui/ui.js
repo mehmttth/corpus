@@ -46,7 +46,7 @@ export class UI {
     this.bind('dPatlat', (on) => h.onExplode(on));
     this.bind('dCanli', (on) => h.onLive(on));
     this.bind('dCevre', (on) => h.onContext(on));
-    this.bind('dKesit', (on) => { $('kesitAyar').hidden = !on; this.sendSection(); });
+    this.bind('dKesit', (on) => { $('kesitAyar').hidden = !on; this.sendSection(); this.yardimGoster(on); });
     $('dSifirla').addEventListener('click', () => { this.resetTools(); h.onReset(); });
     $('kesitDeger').addEventListener('input', () => this.sendSection());
     for (const b of document.querySelectorAll('[data-eksen]')) {
@@ -105,6 +105,7 @@ export class UI {
     $('kesitAyar').hidden = false;
     this.setAxis(axis);
     this.setSectionValue(value);
+    this.yardimGoster(true);
   }
 
   // --- Seçili parçanın etiketi ---
@@ -349,6 +350,14 @@ export class UI {
     this.panel.classList.remove('acik');
     this.panel.querySelector('.panel-ic').scrollTop = 0;
     requestAnimationFrame(() => this.body.classList.add('is-viewing'));
+    this.yardimGoster(false);
+  }
+
+  // Alttaki kısa kullanım satırı; kesit açılınca kesite özel hâli gelir
+  yardimGoster(kesit) {
+    $('yardim').textContent = kesit
+      ? 'Sürükle: döndür · Yuvarlak tutamağı ya da kaydırıcıyı çek: kesiti kaydır'
+      : 'Sürükle: döndür · Kaydır ya da iki parmak: yakınlaş · Dokun: seç';
     clearTimeout(this.helpTimer);
     this.helpTimer = setTimeout(() => $('yardim').classList.add('sonuk'), 6000);
     $('yardim').classList.remove('sonuk');

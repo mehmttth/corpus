@@ -634,6 +634,9 @@ export class Viewer {
     if (on) {
       this.planeHelper.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), AXES[axis].clone().negate());
       this.planeHelper.position.copy(AXES[axis]).multiplyScalar(-value);
+      // Tutamak üst kenarın ortasında; yatay kesitte öne bakan kenarın ortasında
+      const uc = axis === 'y' ? new THREE.Vector3(0, 0, 1.6) : new THREE.Vector3(0, 1.6, 0);
+      this.grip.position.copy(uc.applyQuaternion(this.planeHelper.quaternion.clone().invert()));
     }
   }
 
@@ -643,8 +646,12 @@ export class Viewer {
       new THREE.MeshBasicMaterial({ color: '#ff6b57', transparent: true, opacity: 0.06, side: THREE.DoubleSide, depthWrite: false }));
     const edge = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(3.2, 3.2)),
       new THREE.LineBasicMaterial({ color: '#ff6b57', transparent: true, opacity: 0.7 }));
-    const grip = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.018, 12, 48), new THREE.MeshBasicMaterial({ color: '#ff6b57' }));
-    grip.position.set(1.6, 1.6, 0);
+    // Düzlem yandan çizgi gibi görünürken de tutulabilsin diye tutamak bir küre; görünmez kılıfı dokunmayı kolaylaştırır
+    const grip = new THREE.Mesh(new THREE.SphereGeometry(0.055, 24, 16), new THREE.MeshBasicMaterial({ color: '#ff6b57' }));
+    grip.add(new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.01, 12, 48), grip.material));
+    const kilif = new THREE.Mesh(new THREE.SphereGeometry(0.17, 12, 8), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
+    grip.add(kilif);
+    this.grip = grip;
     g.add(quad, edge, grip);
     g.visible = false;
     g.renderOrder = 5;
@@ -662,9 +669,10 @@ export class Viewer {
     };
     el.addEventListener('pointerdown', (e) => {
       down = { x: e.clientX, y: e.clientY };
-      if (this.section.on) {
+      // Kesiti yalnızca tutamak kaydırır; düzlemin geri kalanı modeli döndürmeye açıktır
+      if (this.section.on && this.controls.enabled) {
         toNdc(e);
-        const hit = this.raycaster.intersectObject(this.planeHelper, true)[0];
+        const hit = this.raycaster.intersectObject(this.grip, true)[0];
         if (hit) {
           const n = this.camera.getWorldDirection(new THREE.Vector3()).negate();
           drag = { plane: new THREE.Plane().setFromNormalAndCoplanarPoint(n, hit.point), axis: AXES[this.section.axis].clone().negate(), start: hit.point.clone(), v0: this.section.value };
@@ -692,6 +700,7 @@ export class Viewer {
       down = null;
     };
     el.addEventListener('pointerup', end);
+    el.addEventListener('pointercancel', () => { if (drag) { drag = null; this.controls.enabled = true; } down = null; });
     el.addEventListener('pointerleave', () => { if (this.hovered) { this.hovered = null; this.styleAll(); this.onHover(null); } });
   }
 
@@ -717,10 +726,11 @@ export class Viewer {
   }
 
   hoverAt(e) {
-    const { h } = this.hit();
+    const tut = this.section.on && this.controls.enabled && this.raycaster.intersectObject(this.grip, true).length > 0;
+    const { h } = tut ? { h: null } : this.hit();
     const key = h ? this.keyOf(h.object) : null;
     if (key !== this.hovered) { this.hovered = key; this.styleAll(); }
-    this.canvas.style.cursor = key ? 'pointer' : '';
+    this.canvas.style.cursor = tut ? 'grab' : key ? 'pointer' : '';
     this.onHover(h ? h.object.userData : null, e.clientX, e.clientY);
   }
 
