@@ -5230,7 +5230,8 @@
     "tiroid bezi",
     "kalkan bezi",
     "thyroid",
-    "thyroid gland"
+    "thyroid gland",
+    "glandula thyroidea"
    ],
    "oneriler": [
     "girtlak",
@@ -5260,7 +5261,10 @@
     "koklea",
     "cochlea",
     "kemikçikler",
-    "çekiç örs üzengi"
+    "çekiç örs üzengi",
+    "auris interna",
+    "auris media",
+    "membrana tympani"
    ],
    "oneriler": [
     "kulak",
@@ -5277,7 +5281,11 @@
     "ovary",
     "vajina",
     "fallop tüpü",
-    "meme"
+    "meme",
+    "ovarium",
+    "vagina",
+    "tuba uterina",
+    "mamma"
    ],
    "oneriler": [
     "ureme",
@@ -5292,7 +5300,10 @@
     "lenf nodu",
     "lymph node",
     "bademcik",
-    "tonsil"
+    "tonsil",
+    "nodus lymphaticus",
+    "nodi lymphatici",
+    "tonsilla"
    ],
    "oneriler": [
     "dalak",
@@ -5304,7 +5315,9 @@
    "esanlamlilar": [
     "tükürük bezi",
     "parotis",
-    "salivary gland"
+    "salivary gland",
+    "glandula parotidea",
+    "glandula parotis"
    ],
    "oneriler": [
     "dil"
@@ -5316,7 +5329,8 @@
     "burun boşluğu",
     "sinüs",
     "sinüsler",
-    "nasal cavity"
+    "nasal cavity",
+    "cavitas nasi"
    ],
    "oneriler": [
     "kafatasi",

@@ -1,6 +1,8 @@
 // İstek eşleştirme: yazım hatası, eş anlamlı ve Latince toleranslı.
 // Arayüzden bağımsızdır; yalnızca veri alır, sonuç döndürür.
 
+import { latinSozcuk } from './latince.js';
+
 const TR = { 'ç': 'c', 'ğ': 'g', 'ı': 'i', 'İ': 'i', 'ö': 'o', 'ş': 's', 'ü': 'u', 'â': 'a', 'î': 'i', 'û': 'u' };
 
 export function normalize(text) {
@@ -17,7 +19,9 @@ export function normalize(text) {
 const STOP = new Set(['bana', 'goster', 'gosterir', 'misin', 'insan', 'bir', 'the', 'of', 'human', 'nedir', 'model', 'modeli',
   '3d', '3b', 'lutfen', 'ac', 've', 'ile', 'show', 'me', 'a', 'an', 'organ', 'organi', 'kemik', 'kemigi', 'bak', 'incele', 'icin', 'su', 'bu']);
 // Yön sözcükleri: organı değil parçayı belirler
-const SIDE = new Set(['sag', 'sol', 'right', 'left', 'dexter', 'sinister', 'dextrum', 'sinistrum']);
+const SIDE = new Set(['sag', 'sol', 'right', 'left', 'dexter', 'sinister', 'dextrum', 'sinistrum',
+  'dextra', 'sinistra', 'dextri', 'sinistri', 'dextrae', 'sinistrae']);
+const SAG = new Set(['sag', 'right', 'dexter', 'dextrum', 'dextra', 'dextri', 'dextrae']);
 
 // Damerau-Levenshtein (bitişik yer değiştirme dahil)
 function distance(a, b) {
@@ -84,8 +88,9 @@ export function buildIndex(organs, systems = []) {
  *          | {status:'empty'} | {status:'unknown', suggestions:Array<{ad}>}}
  */
 export function match(text, index, organs, systems = []) {
-  // Yazım hatalı dolgu sözcükleri de ("kemgi", "gostr") atılır
-  const tokens = normalize(text).split(' ').filter((t) => t && !STOP.has(t) && !(t.length >= 5 && FUZZY_STOP.some((s) => wordSim(t, s) >= 0.8)));
+  // Yazım hatalı dolgu sözcükleri de ("kemgi", "gostr") atılır; katalogda aynen geçen sözcük ("gaster") kalır
+  index.sozcukler ??= new Set(index.flatMap((e) => e.phrase.split(' ')));
+  const tokens = normalize(text).split(' ').filter((t) => t && !STOP.has(t) && !(t.length >= 5 && !index.sozcukler.has(t) && FUZZY_STOP.some((s) => wordSim(t, s) >= 0.8)));
   if (!tokens.length) return { status: 'empty' };
 
   let best = null;
@@ -114,7 +119,7 @@ export function match(text, index, organs, systems = []) {
     // "sağ akciğer" gibi: yön sözcüğü varsa o yandaki tüm parçaları vurgula
     if (!part && tokens.some((t) => SIDE.has(t))) {
       const side = tokens.find((t) => SIDE.has(t));
-      const want = ['sag', 'right', 'dexter', 'dextrum'].includes(side) ? 'sag' : 'sol';
+      const want = SAG.has(side) ? 'sag' : 'sol';
       focus = best.organ.parcalar.filter((p) => normalize(p.ad).startsWith(want)).map((p) => p.key);
       if (focus.length) label = (want === 'sag' ? 'Sağ ' : 'Sol ') + best.organ.ad.toLocaleLowerCase('tr');
     }
@@ -140,8 +145,8 @@ export function buildStructIndex(atlas) {
     const key = y.grup + ':' + (y.tabanEn || y.en).toLowerCase();
     if (!groups.has(key)) {
       const ad = y.taban || y.ad;
-      const phrases = [ad, y.tabanEn || y.en, ...(y.halk || [])].map((t) => normalize(t).split(' ').filter((w) => w && !STOP.has(w)));
-      groups.set(key, { key, ad, en: y.tabanEn || y.en, phrases: phrases.filter((p) => p.length), members: [] });
+      const phrases = [ad, y.tabanEn || y.en, ...(y.latince ? [y.latince] : []), ...(y.halk || [])].map((t) => normalize(t).split(' ').filter((w) => w && !STOP.has(w)));
+      groups.set(key, { key, ad, en: y.tabanEn || y.en, latince: y.latince || '', grup: y.grup, enTokens: phrases[1], phrases: phrases.filter((p) => p.length), members: [] });
     }
     groups.get(key).members.push(y);
   }
@@ -172,6 +177,30 @@ function scoreStruct(core, pTokens) {
   return (sum / core.length) * (0.55 + 0.45 * precision);
 }
 
+// Latince istek: her sözcük kendisiyle ya da çevrilmiş hâliyle İngilizce adda aranır.
+// "arteria", "musculus" gibi tür sözcükleri grubu belirler; adda geçmezse puan kırmaz.
+function latinPlan(core) {
+  const plan = core.map((w) => ({ w, ...latinSozcuk(w) }));
+  return plan.some((p) => p.karsilik.length) ? { plan, grup: plan.find((p) => p.grup)?.grup || null } : null;
+}
+function scoreLatin({ plan, grup }, g) {
+  if (grup && g.grup !== grup) return 0;
+  let sum = 0, n = 0;
+  const used = new Set();
+  for (const { w, karsilik, grup: tur } of plan) {
+    let best = 0, at = -1;
+    g.enTokens.forEach((p, i) => {
+      if (used.has(i)) return;
+      for (const q of [w, ...karsilik]) { const s = q === p ? 1 : q.length >= 5 ? wordSim(q, p) : 0; if (s > best) { best = s; at = i; } }
+    });
+    if (best < 0.8) { if (tur) continue; return 0; }
+    sum += best; n++; used.add(at);
+  }
+  // yalnızca tür sözcüğü yazıldıysa ("musculus") tek bir yapı istenmemiştir
+  if (!plan.some((p) => !p.grup)) return 0;
+  return (sum / n) * (0.55 + 0.45 * used.size / g.enTokens.length);
+}
+
 /**
  * Yapı ara. @returns {{score, items: yapı[], label, groups}} | null
  * En iyi puana yakın tüm gruplar birlikte döner: "kaburga" bütün kaburgaları, "deltoid" deltoidin üç parçasını gösterir.
@@ -182,8 +211,9 @@ export function matchStructure(text, sindex, limit = 48) {
   const core = tokens.filter((t) => !SIDE.has(t));
   if (!core.length) return null;
   const scored = [];
+  const latin = latinPlan(core);
   for (const g of sindex) {
-    let s = 0;
+    let s = latin ? scoreLatin(latin, g) : 0;
     for (const p of g.phrases) s = Math.max(s, scoreStruct(core, p));
     if (s > 0) scored.push({ g, s });
   }
@@ -193,7 +223,7 @@ export function matchStructure(text, sindex, limit = 48) {
   const groups = scored.filter((x) => x.s >= top - 0.015).map((x) => x.g);
   let items = groups.flatMap((g) => g.members);
   if (side) {
-    const want = ['sag', 'right', 'dexter', 'dextrum'].includes(side) ? isRight : isLeft;
+    const want = SAG.has(side) ? isRight : isLeft;
     const sided = items.filter((y) => want(y.en));
     if (sided.length) items = sided;
   }
@@ -224,17 +254,17 @@ const TUR_AD = { kemik: 'kemik', kas: 'kas', arter: 'atardamar', ven: 'toplardam
 
 export function buildSuggestIndex(organs, systems, sindex) {
   const out = [];
-  const add = (ad, tur, rank, names) => {
+  const add = (ad, tur, rank, names, grup = null) => {
     const m = new Map();
     for (const n of names) if (n && normalize(n) && !m.has(normalize(n))) m.set(normalize(n), n);
-    out.push({ ad, tur, rank, names: [...m.keys()], raw: [...m.values()] });
+    out.push({ ad, tur, rank, grup, names: [...m.keys()], raw: [...m.values()] });
   };
   for (const sy of systems) add(sy.ad, 'sistem', 0, [sy.ad, ...(sy.esanlamlilar || [])]);
   for (const o of organs) {
     add(o.ad, 'organ', 0, [o.ad, o.latince, ...(o.esanlamlilar || [])]);
     for (const p of o.parcalar) if (normalize(p.ad) !== normalize(o.ad)) add(p.ad, o.ad.toLocaleLowerCase('tr') + ' parçası', 1, [p.ad, p.latince, ...(p.esanlamlilar || [])]);
   }
-  for (const g of sindex) add(g.ad, TUR_AD[g.members[0].grup] || 'yapı', 2, [g.ad, g.en, ...(g.members[0].halk || [])]);
+  for (const g of sindex) add(g.ad, TUR_AD[g.members[0].grup] || 'yapı', 2, [g.ad, g.latince.toLowerCase(), g.en.toLowerCase(), ...(g.members[0].halk || [])], g.grup);
   return out;
 }
 
@@ -242,6 +272,7 @@ export function suggest(text, sugIndex, limit = 7) {
   const q = normalize(text);
   if (q.length < 2) return [];
   const qt = q.split(' ');
+  const latin = latinPlan(qt.filter((w) => !SIDE.has(w)));
   const scored = [];
   for (const e of sugIndex) {
     let best = 0, via = null;
@@ -256,6 +287,11 @@ export function suggest(text, sugIndex, limit = 7) {
         else if (q.length >= 4 && n.includes(q)) s = 1;
       }
       if (s > best) { best = s; via = i; }
+    }
+    // Latince yazılıyorsa: son sözcük yarım olabilir ("arteria fem")
+    if (!best && latin && e.grup && (!latin.grup || latin.grup === e.grup) && latin.plan.some((p) => !p.grup)) {
+      const nt = e.names.flatMap((n) => n.split(' '));
+      if (latin.plan.every((p) => p.grup || [p.w, ...p.karsilik].some((w) => nt.some((x) => x.startsWith(w))))) best = 2;
     }
     // Adın kendisi değil de başka bir adı (halk adı, Latince) eşleştiyse onu da göster
     const hint = via > 0 && e.names[via] !== normalize(e.ad) ? e.raw[via] : null;

@@ -408,11 +408,11 @@ export const systems = [
 
 // Veri setinde bulunmayan ama sık aranan yapılar: arandığında nedeni ve yakın seçenekler söylenir
 export const missing = [
-  { ad: 'Tiroid bezi', esanlamlilar: ['tiroid', 'tiroid bezi', 'kalkan bezi', 'thyroid', 'thyroid gland'], oneriler: ['girtlak', 'hipofiz'] },
+  { ad: 'Tiroid bezi', esanlamlilar: ['tiroid', 'tiroid bezi', 'kalkan bezi', 'thyroid', 'thyroid gland', 'glandula thyroidea'], oneriler: ['girtlak', 'hipofiz'] },
   { ad: 'Omurilik', esanlamlilar: ['omurilik', 'spinal kord', 'spinal cord', 'medulla spinalis'], oneriler: ['iskelet', 'beyin'] },
-  { ad: 'İç ve orta kulak', esanlamlilar: ['iç kulak', 'orta kulak', 'kulak zarı', 'salyangoz', 'koklea', 'cochlea', 'kemikçikler', 'çekiç örs üzengi'], oneriler: ['kulak', 'kafatasi'] },
-  { ad: 'Kadın üreme organları', esanlamlilar: ['rahim', 'uterus', 'yumurtalık', 'over', 'ovary', 'vajina', 'fallop tüpü', 'meme'], oneriler: ['ureme', 'mesane'] },
-  { ad: 'Lenf düğümleri', esanlamlilar: ['lenf düğümü', 'lenf bezi', 'lenf nodu', 'lymph node', 'bademcik', 'tonsil'], oneriler: ['dalak', 'timus'] },
-  { ad: 'Tükürük bezleri', esanlamlilar: ['tükürük bezi', 'parotis', 'salivary gland'], oneriler: ['dil'] },
-  { ad: 'Burun boşluğu', esanlamlilar: ['burun boşluğu', 'sinüs', 'sinüsler', 'nasal cavity'], oneriler: ['kafatasi', 'girtlak'] },
+  { ad: 'İç ve orta kulak', esanlamlilar: ['iç kulak', 'orta kulak', 'kulak zarı', 'salyangoz', 'koklea', 'cochlea', 'kemikçikler', 'çekiç örs üzengi', 'auris interna', 'auris media', 'membrana tympani'], oneriler: ['kulak', 'kafatasi'] },
+  { ad: 'Kadın üreme organları', esanlamlilar: ['rahim', 'uterus', 'yumurtalık', 'over', 'ovary', 'vajina', 'fallop tüpü', 'meme', 'ovarium', 'vagina', 'tuba uterina', 'mamma'], oneriler: ['ureme', 'mesane'] },
+  { ad: 'Lenf düğümleri', esanlamlilar: ['lenf düğümü', 'lenf bezi', 'lenf nodu', 'lymph node', 'bademcik', 'tonsil', 'nodus lymphaticus', 'nodi lymphatici', 'tonsilla'], oneriler: ['dalak', 'timus'] },
+  { ad: 'Tükürük bezleri', esanlamlilar: ['tükürük bezi', 'parotis', 'salivary gland', 'glandula parotidea', 'glandula parotis'], oneriler: ['dil'] },
+  { ad: 'Burun boşluğu', esanlamlilar: ['burun boşluğu', 'sinüs', 'sinüsler', 'nasal cavity', 'cavitas nasi'], oneriler: ['kafatasi', 'girtlak'] },
 ];

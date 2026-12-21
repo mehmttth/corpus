@@ -14,6 +14,7 @@ Web II (BİLP2135) final projesi. **Teknoloji:** ASP.NET Core MVC (.NET 10), Thr
 - **Sistem (12):** `solunum`, `dolaşım sistemi`, `sindirim sistemi`, `boşaltım sistemi`, `endokrin sistem`, `bağışıklık sistemi`, `duyu organları`, `kas sistemi`, `üreme sistemi`, `vücut katmanları`, `iskelet sistemi`, `sinir sistemi`. Yalnızca o sistemin organları kurulur; bir organa dokununca ayrıntısı ve **Organı aç** düğmesi çıkar. `iskelet sistemi` ve `sinir sistemi` tek organlı olduğu için doğrudan iskeleti ya da beyni açar.
 - **Tek tek yapılar (1.669):** veri setindeki her kemik, kas, atardamar, toplardamar, sinir ve beyin bölgesi Türkçe adıyla, kaynaktaki İngilizce adıyla ya da halk arasındaki adıyla aranabilir: `deltoid`, `pazı kası`, `femoral arter`, `kürek kemiği`, `atlas omuru`, `talamus`, `azı dişi`. `sol`/`sağ` yazılırsa yalnızca o taraf gelir. Yapı parlak, aynı türden yakındaki yapılar soluk gösterilir; boyutu ve hangi organ modelinde de bulunduğu yazar.
 - **Veri setinde olmayanlar:** `tiroid`, `omurilik`, `rahim`, `kulak zarı` gibi isteklerde bunun veri setinde olmadığı söylenir ve yakın organlar önerilir.
+- **Latince:** organ, parça ve yapıların Latince adı Türkçesinin altında yazar (1.669 yapının 1.345'inde; yerleşik Latincesi olmayan damar segmentleri gibi bölümlerde boş kalır). Latince aranabilir de: `hepar`, `arteria femoralis`, `musculus deltoideus`, `os sacrum`, `arteria renalis sinistra`. `arteria`, `musculus`, `nervus`, `os` aramayı o türe daraltır.
 - **Parça:** `safra kesesi`, `sağ böbrek`, `mitral kapak`, `yemek borusu`, `omurga` gibi isteklerde organ açılır ve parça seçili gelir.
 - **Boyut:** her organ ve parça için en × boy × derinlik (cm), modelin dayandığı yetişkin erkek bedeninden ölçülür.
 - **Kesit:** araç çubuğundan ya da seçili parçanın **Kesitini al** düğmesiyle; ön-arka, sağ-sol, üst-alt. Kesit açıkken sürüklemek modeli döndürür; kesit, yuvarlak tutamakla ya da kaydırıcıyla ilerletilir.
@@ -99,7 +100,7 @@ node build_body.mjs <açılan_paket>/package/model
 
 Çıktı `Corpus.Web/wwwroot/models/*.glb` ve `Corpus.Web/Data/organs.json`'a yazılır. `spec_body.mjs` yeni organları, iskelet bölgelerini, akış yollarını ve sistemleri tanımlar. İlk beş organ (`build.mjs`, `spec.mjs`) ayrı üretilir; `build_body.mjs` onların vücuttaki yerini bir referans parçadan hesaplar ve az üçgenli parçalarını inceltir.
 
-`yuzey.mjs` yüzeyleri düzeltir: köşeli görünen az üçgenli parçalar eğriye oturan yeni üçgenlerle inceltilir, çok sık olanlar sadeleştirilir.
+`tr.mjs` yapıların Türkçe, `la.mjs` Latince adını üretir. `yuzey.mjs` yüzeyleri düzeltir: köşeli görünen az üçgenli parçalar eğriye oturan yeni üçgenlerle inceltilir, çok sık olanlar sadeleştirilir.
 
 ## Kaynaklar ve lisanslar
 

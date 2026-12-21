@@ -315,8 +315,8 @@ export class UI {
     }
 
     const items = isSys
-      ? view.organs.map((o) => ({ key: o.id, ad: o.ad, renk: o.parcalar[0].renk }))
-      : view.organ.parcalar.map((p) => ({ key: p.key, ad: p.ad, renk: p.renk }));
+      ? view.organs.map((o) => ({ key: o.id, ad: o.ad, latince: o.latince, renk: o.parcalar[0].renk }))
+      : view.organ.parcalar.map((p) => ({ key: p.key, ad: p.ad, latince: p.latince, renk: p.renk }));
     $('listeAd').textContent = isSys ? 'Organlar' : view.struct ? 'Yapılar' : 'Parçalar';
     $('parcaSayi').textContent = items.length;
     $('parcalar').replaceChildren(...items.map((it) => {
@@ -324,7 +324,8 @@ export class UI {
       const b = document.createElement('button');
       b.type = 'button'; b.dataset.key = it.key;
       const dot = document.createElement('span'); dot.className = 'nokta'; dot.style.background = it.renk;
-      const t = document.createElement('span'); t.textContent = it.ad;
+      const t = document.createElement('span'); t.className = 'parca-ad'; t.textContent = it.ad;
+      if (it.latince) { const l = document.createElement('i'); l.lang = 'la'; l.textContent = it.latince; t.append(l); }
       b.append(dot, t);
       b.addEventListener('click', () => this.h.onSelect(b.getAttribute('aria-current') === 'true' ? null : it.key));
       b.addEventListener('mouseenter', () => this.h.onHoverKey && this.h.onHoverKey(it.key));

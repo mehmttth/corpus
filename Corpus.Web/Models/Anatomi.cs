@@ -69,6 +69,7 @@ public sealed record Yapi(
     double[] Boyut,
     string? Taban = null,
     string? TabanEn = null,
+    string? Latince = null,
     string[]? Halk = null,
     string? Organ = null);
 

@@ -11,6 +11,7 @@ import { MeshoptSimplifier } from 'meshoptimizer';
 import { organs, existing, systems, missing } from './spec_body.mjs';
 import { organs as eskiOrganlar } from './spec.mjs';
 import { tr } from './tr.mjs';
+import { la } from './la.mjs';
 import { weld, incelt, alan, enBuyuk, boruY, derle, yumusat, normaller } from './yuzey.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'Corpus.Web');
@@ -353,9 +354,15 @@ for (const gr of GRUPLAR) {
     // Tam karşılığı yoksa (biceps brachii yalnızca başları hâlinde var) adı içeren yapılara da ver
     const bl = base.toLowerCase();
     const halk = HALK[bl] || (() => { const k = Object.keys(HALK).find((h) => !EXACT.has(h) && new RegExp(`\\b${h}$`).test(bl)); return k && HALK[k]; })();
+    // Çevirisi olmayan ad ("scapula") yerine bilinen Türkçe adı ("kürek kemiği") yazılır; Latincesi ayrıca gösterilir
+    const turkce = HALK[bl] && tr(base).toLowerCase() === bl ? HALK[bl][0] : null;
+    const yon = /^left /i.test(name) ? 'Sol ' : /^right /i.test(name) ? 'Sağ ' : '';
+    const buyuk = (t) => t.charAt(0).toLocaleUpperCase('tr') + t.slice(1);
+    const latince = la(base);
     yapilar.push({
-      id, ad: tr(name), en: name, grup: gr.id, merkez: b.ctr.map(r4), boyut: cm(b.ext),
-      ...(base !== name ? { taban: tr(base), tabanEn: base } : {}),
+      id, ad: turkce ? (yon ? yon + turkce : buyuk(turkce)) : tr(name), en: name, grup: gr.id, merkez: b.ctr.map(r4), boyut: cm(b.ext),
+      ...(base !== name ? { taban: turkce ? buyuk(turkce) : tr(base), tabanEn: base } : {}),
+      ...(latince ? { latince } : {}),
       ...(halk ? { halk } : {}),
       ...(organOf.has(name) ? { organ: organOf.get(name) } : {}),
     });

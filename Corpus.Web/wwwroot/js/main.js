@@ -116,7 +116,7 @@ function atlasOrgan(id, ad, items, grup, extra = {}) {
   return {
     id, ad, atlas: true, latince: '', ozet: '', model: g.model, dosya: g.dosya, kaynaklar: ['BodyParts3D'],
     yer: { merkez: [0, 0, 0], olcek: 1 }, komsular: [],
-    parcalar: items.map((y) => ({ key: y.id, ad: y.ad, latince: y.en, renk: g.renk, tur: g.tur, boyut: y.boyut, aciklama: '', yapi: y })),
+    parcalar: items.map((y) => ({ key: y.id, ad: y.ad, latince: y.latince || '', renk: g.renk, tur: g.tur, boyut: y.boyut, aciklama: '', yapi: y })),
     ...extra,
   };
 }
@@ -136,7 +136,7 @@ const GRUP_AD = { kemik: 'kemik', kas: 'kas', arter: 'atardamar', ven: 'toplarda
 function describe(y) {
   const org = y.organ && catalog.byId.get(y.organ);
   const tur = GRUP_AD[y.grup] || 'yapı';
-  const halk = y.halk ? ` Halk arasında: ${y.halk[0]}.` : '';
+  const halk = y.halk && !y.ad.toLocaleLowerCase('tr').endsWith(y.halk[0]) ? ` Halk arasında: ${y.halk[0]}.` : '';
   return `Bir ${tur}.${halk} Kaynaktaki (FMA) adı: ${y.en}.` + (org ? ` ${org.ad} modelinin içinde de yer alır.` : '');
 }
 
@@ -171,7 +171,7 @@ function structPlan(res) {
   const head = {
     id: 'yapi:' + items.map((y) => y.id).join(','),
     ad: res.label,
-    latince: res.groups.length === 1 ? res.groups[0].en.charAt(0).toUpperCase() + res.groups[0].en.slice(1) : '',
+    latince: res.groups.length === 1 ? res.groups[0].latince : '',
     ozet: items.length === 1 ? describe(first) : `${items.length} yapı bulundu. Listeden birine dokunarak ayrıntısını gör.`,
     boyut: items.length === 1 ? first.boyut : null,
     parcalar: mains.flatMap((o) => o.parcalar),
