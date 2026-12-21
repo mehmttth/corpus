@@ -1,0 +1,19 @@
+{
+  "name": "corpus-tools", "private": true, "type": "module",
+  "version": "1.0.0",
+  "description": "Corpus modellerini BodyParts3D ve Z-Anatomy verisinden üretir",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
+    "meshoptimizer": "^1.3.0",
+    "three": "^0.170.0"
+  }
+}

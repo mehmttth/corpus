@@ -1,0 +1,13 @@
+# derleme çıktısı
+bin/
+obj/
+# model üretim araçlarının bağımlılıkları
+tools/node_modules/
+# yerel makine dosyaları
+.vs/
+.vscode/
+.idea/
+*.user
+.claude/
+Thumbs.db
+.DS_Store

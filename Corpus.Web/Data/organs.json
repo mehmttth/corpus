@@ -1,0 +1,5379 @@
+{
+ "surum": 3,
+ "organlar": [
+  {
+   "id": "akciger",
+   "ad": "Akciğer",
+   "latince": "Pulmo",
+   "esanlamlilar": [
+    "akciğer",
+    "akciğerler",
+    "akciğeri",
+    "ciğer",
+    "ciğerler",
+    "lung",
+    "lungs",
+    "pulmo",
+    "pulmones"
+   ],
+   "canli": "nefes",
+   "ozet": "Göğüs boşluğundaki iki süngerimsi organ. Havadaki oksijeni kana geçirir, karbondioksiti dışarı atar. İçteki dallanan yapı bronş ağacıdır; renkler hangi loba gittiğini gösterir.",
+   "model": "models/akciger.glb",
+   "yerTutucu": false,
+   "kaynaklar": [
+    "Z-Anatomy",
+    "BodyParts3D"
+   ],
+   "kaynakParcalar": 59,
+   "parcalar": [
+    {
+     "key": "sag_ust_lob_z",
+     "ad": "Sağ üst lob",
+     "latince": "Lobus superior pulmonis dextri",
+     "aciklama": "Sağ akciğerin en üst lobu. Yatay yarık onu orta lobdan ayırır.",
+     "renk": "#e88e98",
+     "tur": "kabuk",
+     "kabuk": true,
+     "yaklasik": false,
+     "boyut": [
+      11,
+      13.7,
+      15.6
+     ]
+    },
+    {
+     "key": "sag_orta_lob_z",
+     "ad": "Sağ orta lob",
+     "latince": "Lobus medius pulmonis dextri",
+     "aciklama": "Yalnızca sağ akciğerde bulunan, kalbin sağ kenarına komşu küçük lob.",
+     "renk": "#f0a08a",
+     "tur": "kabuk",
+     "kabuk": true,
+     "yaklasik": false,
+     "boyut": [
+      11.8,
+      10.4,
+      15
+     ]
+    },
+    {
+     "key": "sag_alt_lob_z",
+     "ad": "Sağ alt lob",
+     "latince": "Lobus inferior pulmonis dextri",
+     "aciklama": "Sağ akciğerin en büyük lobu; tabanı diyaframın üstüne oturur. Eğik yarıkla diğer loblardan ayrılır.",
+     "renk": "#d97a8c",
+     "tur": "kabuk",
+     "kabuk": true,
+     "yaklasik": false,
+     "boyut": [
+      12.8,
+      18,
+      17.6
+     ]
+    },
+    {
+     "key": "sol_ust_lob_z",
+     "ad": "Sol üst lob",
+     "latince": "Lobus superior pulmonis sinistri",
+     "aciklama": "Sol akciğerin üst lobu. Kalbe bakan kenarında kalp çentiği ve dil biçimli lingula bulunur.",
+     "renk": "#e88e98",
+     "tur": "kabuk",
+     "kabuk": true,
+     "yaklasik": false,
+     "boyut": [
+      11.4,
+      21.1,
+      17.1
+     ]
+    },
+    {
+     "key": "sol_alt_lob_z",
+     "ad": "Sol alt lob",
+     "latince": "Lobus inferior pulmonis sinistri",
+     "aciklama": "Sol akciğerin alt ve arka kısmı. Eğik yarıkla üst lobdan ayrılır.",
+     "renk": "#d97a8c",
+     "tur": "kabuk",
+     "kabuk": true,
+     "yaklasik": false,
+     "boyut": [
+      11.1,
+      19.3,
+      18.2
+     ]
+    },
+    {
+     "key": "soluk_borusu",
+     "ad": "Soluk borusu",
+     "latince": "Trachea",
+     "aciklama": "Gırtlaktan göğse inen, C biçimli kıkırdak halkalarla açık tutulan hava yolu. Göğüste ikiye ayrılır.",
+     "renk": "#f1ece0",
+     "tur": "kikirdak",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      2.6,
+      11,
+      3.3
+     ]
+    },
+    {
+     "key": "ana_bronslar",
+     "ad": "Ana bronşlar",
+     "latince": "Bronchi principales",
+     "aciklama": "Soluk borusunun ikiye ayrılmasıyla oluşur. Sağ ana bronş daha kısa, geniş ve dikeydir; yutulan cisimler çoğunlukla buraya kaçar.",
+     "renk": "#efe7d6",
+     "tur": "kikirdak",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      12.3,
+      9.4,
+      3.7
+     ]
+    },
+    {
+     "key": "sag_ust_lob",
+     "ad": "Sağ üst lob bronşları",
+     "latince": "Lobus superior dexter",
+     "aciklama": "Sağ akciğerin üst lobunu besleyen apikal, arka ve ön segment bronşları.",
+     "renk": "#7fd1c7",
+     "tur": "brons",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      7.9,
+      9,
+      10.9
+     ]
+    },
+    {
+     "key": "sag_orta_lob",
+     "ad": "Sağ orta lob bronşları",
+     "latince": "Lobus medius",
+     "aciklama": "Yalnızca sağ akciğerde bulunan orta lobun yan ve iç segment bronşları.",
+     "renk": "#f2c46d",
+     "tur": "brons",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      8.8,
+      7.3,
+      9.7
+     ]
+    },
+    {
+     "key": "sag_alt_lob",
+     "ad": "Sağ alt lob bronşları",
+     "latince": "Lobus inferior dexter",
+     "aciklama": "Sağ alt lobun üst segmenti ile dört bazal segmentini havalandıran dallar.",
+     "renk": "#9aa7ff",
+     "tur": "brons",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      10.8,
+      15.7,
+      7.5
+     ]
+    },
+    {
+     "key": "sol_ust_lob",
+     "ad": "Sol üst lob bronşları",
+     "latince": "Lobus superior sinister",
+     "aciklama": "Sol üst lobu ve onun dil biçimli uzantısı olan lingulayı besleyen bronşlar.",
+     "renk": "#7fd1c7",
+     "tur": "brons",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      9,
+      18.2,
+      12.4
+     ]
+    },
+    {
+     "key": "sol_alt_lob",
+     "ad": "Sol alt lob bronşları",
+     "latince": "Lobus inferior sinister",
+     "aciklama": "Sol alt lobun üst ve bazal segmentlerine giden bronş dalları.",
+     "renk": "#9aa7ff",
+     "tur": "brons",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      8.7,
+      16.9,
+      12.1
+     ]
+    },
+    {
+     "key": "pulmoner_arterler",
+     "ad": "Pulmoner arter dalları",
+     "latince": "Arteriae pulmonales",
+     "aciklama": "Kalpten oksijeni az kanı akciğere taşıyan damarlar. Atardamar oldukları hâlde oksijensiz kan taşıdıkları için mavi gösterilir.",
+     "renk": "#4f74d9",
+     "tur": "ven",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      24,
+      22.5,
+      15.1
+     ]
+    }
+   ],
+   "yer": {
+    "merkez": [
+     -0.0003,
+     1.3256,
+     0.0052
+    ],
+    "olcek": 7.4397
+   },
+   "komsular": [
+    "kalp",
+    "diyafram",
+    "girtlak"
+   ],
+   "boyut": [
+    26.1,
+    29.6,
+    18.6
+   ],
+   "akislar": [
+    {
+     "renk": "#bfe9ff",
+     "yol": [
+      [
+       0.0004,
+       1.0876,
+       -0.0388
+      ],
+      [
+       0.0006,
+       1.044,
+       -0.0174
+      ],
+      [
+       -0.0017,
+       1.0064,
+       -0.0249
+      ],
+      [
+       -0.003,
+       0.9686,
+       -0.0343
+      ],
+      [
+       -0.0047,
+       0.9312,
+       -0.037
+      ],
+      [
+       -0.0037,
+       0.8955,
+       -0.0457
+      ],
+      [
+       -0.014,
+       0.8594,
+       -0.0426
+      ],
+      [
+       -0.0051,
+       0.8203,
+       -0.0498
+      ],
+      [
+       -0.0026,
+       0.7821,
+       -0.0613
+      ],
+      [
+       -0.0121,
+       0.7449,
+       -0.0631
+      ],
+      [
+       0.003,
+       0.7093,
+       -0.0753
+      ],
+      [
+       -0.0016,
+       0.6714,
+       -0.0727
+      ],
+      [
+       -0.0059,
+       0.6341,
+       -0.0859
+      ],
+      [
+       -0.0069,
+       0.5958,
+       -0.0896
+      ],
+      [
+       0.0035,
+       0.5575,
+       -0.0969
+      ],
+      [
+       -0.0056,
+       0.5224,
+       -0.1063
+      ],
+      [
+       -0.0027,
+       0.4843,
+       -0.1104
+      ],
+      [
+       -0.0056,
+       0.4483,
+       -0.1215
+      ],
+      [
+       -0.0044,
+       0.4126,
+       -0.1308
+      ],
+      [
+       0.006,
+       0.3733,
+       -0.141
+      ],
+      [
+       -0.0005,
+       0.3372,
+       -0.157
+      ],
+      [
+       0.0067,
+       0.2966,
+       -0.1665
+      ]
+     ]
+    },
+    {
+     "renk": "#bfe9ff",
+     "yol": [
+      [
+       -0.133,
+       0.3391,
+       -0.1658
+      ],
+      [
+       -0.1335,
+       0.2723,
+       -0.1658
+      ],
+      [
+       -0.2052,
+       0.206,
+       -0.1655
+      ],
+      [
+       -0.173,
+       0.1353,
+       -0.1894
+      ],
+      [
+       -0.1977,
+       0.063,
+       -0.1902
+      ],
+      [
+       -0.2501,
+       -0.019,
+       -0.1557
+      ],
+      [
+       -0.2749,
+       -0.0767,
+       -0.1606
+      ],
+      [
+       -0.2936,
+       -0.1511,
+       -0.2451
+      ],
+      [
+       -0.3171,
+       -0.2145,
+       -0.262
+      ],
+      [
+       -0.3443,
+       -0.3055,
+       -0.3047
+      ]
+     ]
+    },
+    {
+     "renk": "#bfe9ff",
+     "yol": [
+      [
+       0.0208,
+       0.2854,
+       -0.1694
+      ],
+      [
+       0.0895,
+       0.2778,
+       -0.1667
+      ],
+      [
+       0.1361,
+       0.2276,
+       -0.1887
+      ],
+      [
+       0.1894,
+       0.1624,
+       -0.2079
+      ],
+      [
+       0.25,
+       0.096,
+       -0.2249
+      ],
+      [
+       0.3003,
+       0.0631,
+       -0.2338
+      ],
+      [
+       0.3572,
+       0.0215,
+       -0.2327
+      ],
+      [
+       0.4103,
+       0.014,
+       -0.2246
+      ],
+      [
+       0.4587,
+       0.0374,
+       -0.2137
+      ],
+      [
+       0.5079,
+       -0.0194,
+       -0.235
+      ]
+     ]
+    }
+   ],
+   "dosya": 1493040
+  },
+  {
+   "id": "kalp",
+   "ad": "Kalp",
+   "latince": "Cor",
+   "esanlamlilar": [
+    "kalp",
+    "kalbi",
+    "kalbin",
+    "yürek",
+    "heart",
+    "cor",
+    "cardia",
+    "kardiyak",
+    "miyokard"
+   ],
+   "canli": "atis",
+   "ozet": "Göğsün ortasında, biraz sola yatık duran kas pompası. Dört odacığı ve dört kapağıyla kanı akciğerlere ve tüm vücuda gönderir. Kesit açarak odacıkları ve kapakları görebilirsin.",
+   "model": "models/kalp.glb",
+   "yerTutucu": false,
+   "kaynaklar": [
+    "BodyParts3D"
+   ],
+   "kaynakParcalar": 42,
+   "parcalar": [
+    {
+     "key": "sag_kulakcik",
+     "ad": "Sağ kulakçık",
+     "latince": "Atrium dextrum",
+     "aciklama": "Vücuttan dönen oksijeni az kanı üst ve alt ana toplardamarlardan toplar, sağ karıncığa geçirir.",
+     "renk": "#b8474a",
+     "tur": "kas",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      4.3,
+      9.6,
+      6.6
+     ]
+    },
+    {
+     "key": "sol_kulakcik",
+     "ad": "Sol kulakçık",
+     "latince": "Atrium sinistrum",
+     "aciklama": "Akciğerden gelen oksijenli kanı dört pulmoner venden alır, mitral kapaktan sol karıncığa iletir.",
+     "renk": "#c9555a",
+     "tur": "kas",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      8.6,
+      7.3,
+      8.1
+     ]
+    },
+    {
+     "key": "karinciklar",
+     "ad": "Karıncıklar",
+     "latince": "Ventriculi cordis",
+     "aciklama": "Kalbin asıl pompası. Sol karıncığın duvarı, kanı tüm vücuda basabilmek için sağdakinden yaklaşık üç kat kalındır.",
+     "renk": "#a3343a",
+     "tur": "kas",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      10.2,
+      9.2,
+      9.3
+     ]
+    },
+    {
+     "key": "papiller_kaslar",
+     "ad": "Papiller kaslar",
+     "latince": "Musculi papillares",
+     "aciklama": "Karıncık iç duvarından çıkan kas çıkıntıları. Kiriş iplikleriyle kapak yaprakçıklarını tutar, ters açılmalarını önler.",
+     "renk": "#d9737a",
+     "tur": "kas",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      6.7,
+      6.2,
+      6.8
+     ]
+    },
+    {
+     "key": "mitral_kapak",
+     "ad": "Mitral kapak",
+     "latince": "Valva mitralis",
+     "aciklama": "Sol kulakçık ile sol karıncık arasındaki iki yaprakçıklı kapak.",
+     "renk": "#f0d29a",
+     "tur": "kapak",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      5.1,
+      3.6,
+      5.6
+     ]
+    },
+    {
+     "key": "trikuspit_kapak",
+     "ad": "Triküspit kapak",
+     "latince": "Valva tricuspidalis",
+     "aciklama": "Sağ kulakçık ile sağ karıncık arasındaki üç yaprakçıklı kapak.",
+     "renk": "#f0d29a",
+     "tur": "kapak",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      5.1,
+      4.8,
+      4.3
+     ]
+    },
+    {
+     "key": "aort_kapagi",
+     "ad": "Aort kapağı",
+     "latince": "Valva aortae",
+     "aciklama": "Sol karıncık ile aort arasında üç yarımay biçimli yaprakçıktan oluşan kapak.",
+     "renk": "#ffe0a8",
+     "tur": "kapak",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      2.7,
+      2.2,
+      2.8
+     ]
+    },
+    {
+     "key": "pulmoner_kapak",
+     "ad": "Pulmoner kapak",
+     "latince": "Valva trunci pulmonalis",
+     "aciklama": "Sağ karıncıktan akciğer atardamarına açılan üç yaprakçıklı kapak.",
+     "renk": "#ffe0a8",
+     "tur": "kapak",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      3.2,
+      2,
+      3.2
+     ]
+    },
+    {
+     "key": "koroner_arterler",
+     "ad": "Koroner atardamarlar",
+     "latince": "Arteriae coronariae",
+     "aciklama": "Kalp kasının kendisini besleyen damarlar. Tıkanmaları kalp krizine yol açar.",
+     "renk": "#e2464c",
+     "tur": "arter",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      10.1,
+      8.6,
+      9
+     ]
+    },
+    {
+     "key": "kalp_venleri",
+     "ad": "Kalp toplardamarları",
+     "latince": "Venae cordis",
+     "aciklama": "Kalp kasından dönen kanı koroner sinüste toplayıp sağ kulakçığa boşaltır.",
+     "renk": "#4a67d1",
+     "tur": "ven",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      7.6,
+      7.5,
+      9.1
+     ]
+    },
+    {
+     "key": "aort",
+     "ad": "Aort",
+     "latince": "Aorta",
+     "aciklama": "Vücudun en büyük atardamarı. Sol karıncıktan çıkar, kemer yaparak boyun ve kollara dal verir.",
+     "renk": "#d7353d",
+     "tur": "arter",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      4.2,
+      8.3,
+      8.8
+     ]
+    },
+    {
+     "key": "pulmoner_govde",
+     "ad": "Pulmoner gövde",
+     "latince": "Truncus pulmonalis",
+     "aciklama": "Sağ karıncıktan çıkan, oksijeni az kanı akciğerlere götüren kısa ve kalın damar.",
+     "renk": "#5b7ee0",
+     "tur": "ven",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      3.1,
+      3.7,
+      4.2
+     ]
+    },
+    {
+     "key": "ust_ana_toplardamar",
+     "ad": "Üst ana toplardamar",
+     "latince": "Vena cava superior",
+     "aciklama": "Baş, boyun ve kollardan dönen kanı sağ kulakçığa getirir.",
+     "renk": "#3d58c2",
+     "tur": "ven",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      2.3,
+      3.5,
+      2.4
+     ]
+    },
+    {
+     "key": "alt_ana_toplardamar",
+     "ad": "Alt ana toplardamar",
+     "latince": "Vena cava inferior",
+     "aciklama": "Gövde ve bacaklardan dönen kanı sağ kulakçığa getirir.",
+     "renk": "#3d58c2",
+     "tur": "ven",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      2.3,
+      8,
+      2.3
+     ]
+    }
+   ],
+   "yer": {
+    "merkez": [
+     0.0216,
+     1.2918,
+     0.0132
+    ],
+    "olcek": 10.6404
+   },
+   "komsular": [
+    "akciger",
+    "damarlar",
+    "diyafram"
+   ],
+   "boyut": [
+    11.6,
+    20.7,
+    12.7
+   ],
+   "dosya": 1340196
+  },
+  {
+   "id": "uyluk",
+   "ad": "Uyluk kemiği",
+   "latince": "Femur",
+   "esanlamlilar": [
+    "uyluk kemiği",
+    "uyluk",
+    "femur",
+    "os femoris",
+    "thigh bone",
+    "thighbone",
+    "uyluk kemigi"
+   ],
+   "canli": "suzul",
+   "ozet": "Vücudun en uzun ve en sağlam kemiği. Yukarıda kalçayla, aşağıda diz kapağı ve kaval kemiğiyle eklem yapar. Gösterilen sağ femurdur.",
+   "model": "models/uyluk.glb",
+   "yerTutucu": false,
+   "kaynaklar": [
+    "BodyParts3D (Somakine paketi)"
+   ],
+   "kaynakParcalar": 2,
+   "parcalar": [
+    {
+     "key": "femur_basi",
+     "ad": "Femur başı",
+     "latince": "Caput femoris",
+     "aciklama": "Yuvarlak eklem başı. Kalça kemiğindeki çukura (asetabulum) oturarak kalça eklemini yapar.",
+     "renk": "#efe4cc",
+     "tur": "kemik",
+     "kabuk": false,
+     "yaklasik": true,
+     "boyut": [
+      3.6,
+      7.3,
+      4.6
+     ]
+    },
+    {
+     "key": "femur_boynu",
+     "ad": "Femur boynu",
+     "latince": "Collum femoris",
+     "aciklama": "Başı gövdeye bağlayan eğik bölüm. Yaşlılarda kalça kırıkları en çok burada görülür.",
+     "renk": "#e6d8ba",
+     "tur": "kemik",
+     "kabuk": false,
+     "yaklasik": true,
+     "boyut": [
+      3.3,
+      7.6,
+      5.1
+     ]
+    },
+    {
+     "key": "buyuk_trokanter",
+     "ad": "Büyük trokanter",
+     "latince": "Trochanter major",
+     "aciklama": "Dış yandaki büyük kemik çıkıntısı. Kalça kaslarının tutunduğu yerdir; deriden elle hissedilir.",
+     "renk": "#ddcdab",
+     "tur": "kemik",
+     "kabuk": false,
+     "yaklasik": true,
+     "boyut": [
+      3.6,
+      5.2,
+      4.4
+     ]
+    },
+    {
+     "key": "femur_cismi",
+     "ad": "Femur cismi",
+     "latince": "Corpus femoris",
+     "aciklama": "Uzun, hafif öne kavisli gövde. Arka yüzündeki çizgi (linea aspera) uyluk kaslarına tutunma yeridir.",
+     "renk": "#eadfc6",
+     "tur": "kemik",
+     "kabuk": false,
+     "yaklasik": true,
+     "boyut": [
+      10.3,
+      36.3,
+      6
+     ]
+    },
+    {
+     "key": "medial_kondil",
+     "ad": "İç kondil",
+     "latince": "Condylus medialis",
+     "aciklama": "Alt uçtaki iç yuvarlak çıkıntı. Kaval kemiğiyle diz eklemini oluşturur.",
+     "renk": "#e2d3b2",
+     "tur": "kemik",
+     "kabuk": false,
+     "yaklasik": true,
+     "boyut": [
+      4.6,
+      5.9,
+      6
+     ]
+    },
+    {
+     "key": "lateral_kondil",
+     "ad": "Dış kondil",
+     "latince": "Condylus lateralis",
+     "aciklama": "Alt uçtaki dış yuvarlak çıkıntı. Ön yüzü diz kapağının kaydığı oluğu oluşturur.",
+     "renk": "#dccaa6",
+     "tur": "kemik",
+     "kabuk": false,
+     "yaklasik": true,
+     "boyut": [
+      4.6,
+      5.3,
+      5.9
+     ]
+    },
+    {
+     "key": "diz_kapagi",
+     "ad": "Diz kapağı",
+     "latince": "Patella",
+     "aciklama": "Uyluk kasının kirişi içinde gelişen, vücudun en büyük susam kemiği. Dizin önünü korur.",
+     "renk": "#f3ead6",
+     "tur": "kemik",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      4.2,
+      3.9,
+      2.2
+     ]
+    }
+   ],
+   "yer": {
+    "merkez": [
+     -0.0909,
+     0.6757,
+     -0.0139
+    ],
+    "olcek": 4.6574
+   },
+   "komsular": [],
+   "boyut": [
+    11.8,
+    47.2,
+    7.3
+   ],
+   "dosya": 70476
+  },
+  {
+   "id": "kafatasi",
+   "ad": "Kafatası",
+   "latince": "Cranium",
+   "esanlamlilar": [
+    "kafatası",
+    "kafa tası",
+    "kafa kemiği",
+    "kafa",
+    "skull",
+    "cranium",
+    "kranyum",
+    "calvaria",
+    "kafatasi"
+   ],
+   "canli": "suzul",
+   "ozet": "Beyni koruyan ve yüzün iskeletini oluşturan kemikler bütünü. Alt çene dışındaki kemikler dikiş denen oynamaz eklemlerle kaynaşmıştır. Patlatılmış görünümde kemikleri tek tek ayırabilirsin.",
+   "model": "models/kafatasi.glb",
+   "yerTutucu": false,
+   "kaynaklar": [
+    "BodyParts3D"
+   ],
+   "kaynakParcalar": 50,
+   "parcalar": [
+    {
+     "key": "alin_kemigi",
+     "ad": "Alın kemiği",
+     "latince": "Os frontale",
+     "aciklama": "Alnı ve göz çukurlarının tavanını oluşturur.",
+     "renk": "#efe4cc",
+     "tur": "kemik",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      12.5,
+      10.9,
+      7.1
+     ]
+    },
+    {
+     "key": "sag_yan_kafa",
+     "ad": "Sağ yan kafa kemiği",
+     "latince": "Os parietale dextrum",
+     "aciklama": "Kafatasının tavan ve yan duvarını yapan dört kenarlı yassı kemik.",
+     "renk": "#e9dcbf",
+     "tur": "kemik",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      8.1,
+      11.8,
+      14.3
+     ]
+    },
+    {
+     "key": "sol_yan_kafa",
+     "ad": "Sol yan kafa kemiği",
+     "latince": "Os parietale sinistrum",
+     "aciklama": "Kafatasının tavan ve yan duvarını yapan dört kenarlı yassı kemik.",
+     "renk": "#e9dcbf",
+     "tur": "kemik",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      8.3,
+      11.8,
+      14.6
+     ]
+    },
+    {
+     "key": "art_kafa",
+     "ad": "Art kafa kemiği",
+     "latince": "Os occipitale",
+     "aciklama": "Kafatasının arka ve tabanı. Omurilik büyük delikten (foramen magnum) buradan geçer.",
+     "renk": "#e2d3b3",
+     "tur": "kemik",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      12.3,
+      10.7,
+      11.9
+     ]
+    },
+    {
+     "key": "sag_sakak",
+     "ad": "Sağ şakak kemiği",
+     "latince": "Os temporale dextrum",
+     "aciklama": "Kulağın iç yapılarını barındırır; alt çeneyle çene eklemini yapar.",
+     "renk": "#dccbaa",
+     "tur": "kemik",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      6.1,
+      7.6,
+      9.9
+     ]
+    },
+    {
+     "key": "sol_sakak",
+     "ad": "Sol şakak kemiği",
+     "latince": "Os temporale sinistrum",
+     "aciklama": "Kulağın iç yapılarını barındırır; alt çeneyle çene eklemini yapar.",
+     "renk": "#dccbaa",
+     "tur": "kemik",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      6.1,
+      7.6,
+      9.8
+     ]
+    },
+    {
+     "key": "kama_kemigi",
+     "ad": "Kama kemiği",
+     "latince": "Os sphenoidale",
+     "aciklama": "Kafatası tabanının ortasında, kanatlı bir kelebeğe benzeyen kemik. Hipofiz bezi üstündeki çukurda oturur.",
+     "renk": "#c9b48c",
+     "tur": "kemik",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      11.1,
+      7,
+      5.5
+     ]
+    },
+    {
+     "key": "kalbur_kemigi",
+     "ad": "Kalbur kemiği",
+     "latince": "Os ethmoidale",
+     "aciklama": "Burun boşluğunun tavanındaki delikli kemik. Koku sinirleri deliklerinden geçer.",
+     "renk": "#c4ad86",
+     "tur": "kemik",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      4.2,
+      3.5,
+      4.7
+     ]
+    },
+    {
+     "key": "ust_cene",
+     "ad": "Üst çene kemikleri",
+     "latince": "Maxillae",
+     "aciklama": "Üst dişleri taşır, damağın önünü ve göz çukurunun tabanını oluşturur.",
+     "renk": "#e6d6b6",
+     "tur": "kemik",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      9.3,
+      6.9,
+      5.7
+     ]
+    },
+    {
+     "key": "elmacik",
+     "ad": "Elmacık kemikleri",
+     "latince": "Ossa zygomatica",
+     "aciklama": "Yanakların çıkıntısını verir; şakak kemiğiyle elmacık kemerini yapar.",
+     "renk": "#ddcba8",
+     "tur": "kemik",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      12.8,
+      5.6,
+      4
+     ]
+    },
+    {
+     "key": "burun_kemikleri",
+     "ad": "Burun kemikleri",
+     "latince": "Ossa nasalia",
+     "aciklama": "Burun kemerinin üst kısmını oluşturan iki küçük kemik.",
+     "renk": "#f0e6d0",
+     "tur": "kemik",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      1.6,
+      3.2,
+      2.2
+     ]
+    },
+    {
+     "key": "kucuk_yuz",
+     "ad": "Küçük yüz kemikleri",
+     "latince": "Vomer, ossa lacrimalia, palatina",
+     "aciklama": "Sapan kemiği, gözyaşı ve damak kemikleri ile alt burun kavkaları. Burun ve damak boşluklarının duvarlarını tamamlar.",
+     "renk": "#cdb995",
+     "tur": "kemik",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      5.6,
+      5.7,
+      6.6
+     ]
+    },
+    {
+     "key": "alt_cene",
+     "ad": "Alt çene kemiği",
+     "latince": "Mandibula",
+     "aciklama": "Kafatasının tek hareketli kemiği. Alt dişleri taşır, çiğneme ve konuşmayı sağlar.",
+     "renk": "#efe2c6",
+     "tur": "kemik",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      10.6,
+      8.4,
+      8.4
+     ]
+    },
+    {
+     "key": "disler",
+     "ad": "Dişler",
+     "latince": "Dentes",
+     "aciklama": "Yetişkinde 32 kalıcı diş bulunur: kesici, köpek, küçük ve büyük azı dişleri.",
+     "renk": "#fbf7ee",
+     "tur": "dis",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      6.6,
+      5.7,
+      5.7
+     ]
+    }
+   ],
+   "yer": {
+    "merkez": [
+     -0.0007,
+     1.607,
+     -0.0136
+    ],
+    "olcek": 10.2526
+   },
+   "komsular": [
+    "beyin"
+   ],
+   "boyut": [
+    15.1,
+    21.5,
+    20.9
+   ],
+   "dosya": 1762820
+  },
+  {
+   "id": "beyin",
+   "ad": "Beyin",
+   "latince": "Encephalon",
+   "esanlamlilar": [
+    "beyin",
+    "beyni",
+    "beynin",
+    "brain",
+    "encephalon",
+    "ensefalon",
+    "cerebrum",
+    "serebrum",
+    "beyincik",
+    "cerebellum"
+   ],
+   "canli": "suzul",
+   "ozet": "Düşünme, hareket, duyu ve hafızanın merkezi. Renkler beyin kabuğunun loblarını gösterir. Kesit açınca karıncıkları ve derindeki yapıları görebilirsin.",
+   "model": "models/beyin.glb",
+   "yerTutucu": false,
+   "kaynaklar": [
+    "BodyParts3D"
+   ],
+   "kaynakParcalar": 59,
+   "parcalar": [
+    {
+     "key": "alin_lobu",
+     "ad": "Alın lobu",
+     "latince": "Lobus frontalis",
+     "aciklama": "Planlama, karar verme ve istemli hareketin merkezi. Arka sınırındaki ön merkezî kıvrım kasları yönetir.",
+     "renk": "#e9a6a0",
+     "tur": "beyin",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      12.7,
+      8.4,
+      13
+     ]
+    },
+    {
+     "key": "yan_kafa_lobu",
+     "ad": "Yan kafa lobu",
+     "latince": "Lobus parietalis",
+     "aciklama": "Dokunma, ağrı ve vücudun uzaydaki konumu gibi duyuları işler.",
+     "renk": "#e8c58f",
+     "tur": "beyin",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      13.8,
+      8.4,
+      9.4
+     ]
+    },
+    {
+     "key": "sakak_lobu",
+     "ad": "Şakak lobu",
+     "latince": "Lobus temporalis",
+     "aciklama": "İşitme, dil anlama ve yüzleri tanıma ile ilgilidir.",
+     "renk": "#a8c9a0",
+     "tur": "beyin",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      13.9,
+      4.2,
+      11.1
+     ]
+    },
+    {
+     "key": "art_kafa_lobu",
+     "ad": "Art kafa lobu",
+     "latince": "Lobus occipitalis",
+     "aciklama": "Görme merkezi. Gözden gelen bilgiyi şekil, renk ve harekete çevirir.",
+     "renk": "#9fb6dd",
+     "tur": "beyin",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      8.8,
+      5.4,
+      6.3
+     ]
+    },
+    {
+     "key": "insula",
+     "ad": "İnsula",
+     "latince": "Insula",
+     "aciklama": "Yan yarığın derinine gömülü lob. Tat, iç organ duyuları ve duygularla ilgilidir.",
+     "renk": "#c9a3d6",
+     "tur": "beyin",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      9,
+      3.5,
+      5.2
+     ]
+    },
+    {
+     "key": "kusak_kivrimi",
+     "ad": "Kuşak kıvrımı",
+     "latince": "Gyrus cinguli",
+     "aciklama": "Beyin yarılarının iç yüzünde, nasırlı cismi saran kıvrım. Duygu ve dikkatle ilgilidir.",
+     "renk": "#d6a3bd",
+     "tur": "beyin",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      5.8,
+      6.7,
+      11.1
+     ]
+    },
+    {
+     "key": "hipokampus",
+     "ad": "Hipokampus",
+     "latince": "Hippocampus",
+     "aciklama": "Denizatına benzeyen yapı. Yeni anıların kalıcı hâle gelmesinde rol oynar.",
+     "renk": "#f0b36b",
+     "tur": "beyin",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      7.5,
+      2.2,
+      4.3
+     ]
+    },
+    {
+     "key": "ak_madde",
+     "ad": "Ak madde",
+     "latince": "Substantia alba",
+     "aciklama": "Beyin bölgelerini birbirine bağlayan, miyelinli sinir liflerinden oluşan iç kısım.",
+     "renk": "#f3ece4",
+     "tur": "beyin",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      12.6,
+      10.1,
+      16.3
+     ]
+    },
+    {
+     "key": "karinciklar_beyin",
+     "ad": "Beyin karıncıkları",
+     "latince": "Ventriculi cerebri",
+     "aciklama": "Beyin omurilik sıvısıyla dolu, birbirine bağlı boşluklar. Beyni yastıklar ve besler.",
+     "renk": "#6fc6e8",
+     "tur": "sivi",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      7.7,
+      8.8,
+      10.9
+     ]
+    },
+    {
+     "key": "ara_beyin",
+     "ad": "Ara beyin yapıları",
+     "latince": "Diencephalon",
+     "aciklama": "Hipotalamus ve epifiz gibi yapılar. Uyku, vücut ısısı, açlık ve hormonları düzenler.",
+     "renk": "#e0937c",
+     "tur": "beyin",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      1.7,
+      2,
+      5.1
+     ]
+    },
+    {
+     "key": "beyin_sapi",
+     "ad": "Beyin sapı",
+     "latince": "Truncus encephali",
+     "aciklama": "Orta beyin, köprü ve soğancıktan oluşur. Solunum ve kalp atışı gibi yaşamsal işleri yönetir.",
+     "renk": "#d8b48a",
+     "tur": "beyin",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      4.2,
+      8.1,
+      4.6
+     ]
+    },
+    {
+     "key": "beyincik",
+     "ad": "Beyincik",
+     "latince": "Cerebellum",
+     "aciklama": "Arkada, beynin altında durur. Denge, duruş ve hareketlerin incelikli ayarını yapar.",
+     "renk": "#c58f86",
+     "tur": "beyin",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      10.7,
+      5.3,
+      5.6
+     ]
+    }
+   ],
+   "yer": {
+    "merkez": [
+     -0.0005,
+     1.6256,
+     -0.0203
+    ],
+    "olcek": 12.2218
+   },
+   "komsular": [
+    "kafatasi"
+   ],
+   "boyut": [
+    13.9,
+    16.6,
+    18
+   ],
+   "dosya": 2923420
+  },
+  {
+   "id": "bobrek",
+   "ad": "Böbrekler",
+   "latince": "Renes",
+   "esanlamlilar": [
+    "böbrek",
+    "böbrekler",
+    "böbreği",
+    "böbreğin",
+    "kidney",
+    "kidneys",
+    "ren",
+    "renes",
+    "nefron",
+    "üreter",
+    "üreterler",
+    "ureter"
+   ],
+   "canli": "akis",
+   "ozet": "Belin iki yanında, son kaburgaların hizasında duran fasulye biçimli iki organ. Kanı süzer, fazla suyu ve atıkları idrar olarak ayırır. İdrar, üreterlerle idrar kesesine iner.",
+   "model": "models/bobrek.glb",
+   "yerTutucu": false,
+   "kaynaklar": [
+    "BodyParts3D"
+   ],
+   "kaynakParcalar": 28,
+   "yer": {
+    "merkez": [
+     -0.0087,
+     1.038,
+     -0.0087
+    ],
+    "olcek": 7.4161
+   },
+   "boyut": [
+    20.5,
+    29.7,
+    8.2
+   ],
+   "komsular": [
+    "mesane",
+    "damarlar",
+    "pankreas",
+    "dalak"
+   ],
+   "akislar": [
+    {
+     "renk": "#ffd86b",
+     "yol": [
+      [
+       -0.278,
+       0.6712,
+       -0.0314
+      ],
+      [
+       -0.3565,
+       0.5926,
+       -0.0403
+      ],
+      [
+       -0.3182,
+       0.5237,
+       -0.0403
+      ],
+      [
+       -0.367,
+       0.4319,
+       -0.0269
+      ],
+      [
+       -0.2685,
+       0.3394,
+       0.011
+      ],
+      [
+       -0.3438,
+       0.2636,
+       0.0136
+      ],
+      [
+       -0.3106,
+       0.191,
+       0.0299
+      ],
+      [
+       -0.1624,
+       0.1144,
+       0.0845
+      ],
+      [
+       -0.1683,
+       0.0065,
+       0.0949
+      ],
+      [
+       -0.174,
+       -0.0581,
+       0.1101
+      ],
+      [
+       -0.1828,
+       -0.1452,
+       0.1423
+      ],
+      [
+       -0.1788,
+       -0.2301,
+       0.1784
+      ],
+      [
+       -0.1762,
+       -0.3315,
+       0.1876
+      ],
+      [
+       -0.1796,
+       -0.4048,
+       0.1653
+      ],
+      [
+       -0.1843,
+       -0.4701,
+       0.1091
+      ],
+      [
+       -0.194,
+       -0.5814,
+       -0.0459
+      ],
+      [
+       -0.2058,
+       -0.6613,
+       -0.1746
+      ],
+      [
+       -0.2122,
+       -0.7192,
+       -0.2028
+      ],
+      [
+       -0.2202,
+       -0.811,
+       -0.2121
+      ],
+      [
+       -0.2164,
+       -0.8998,
+       -0.2002
+      ],
+      [
+       -0.1786,
+       -0.9841,
+       -0.1679
+      ],
+      [
+       -0.0549,
+       -1.0699,
+       -0.1281
+      ]
+     ]
+    },
+    {
+     "renk": "#ffd86b",
+     "yol": [
+      [
+       0.4747,
+       0.7899,
+       -0.122
+      ],
+      [
+       0.5593,
+       0.7041,
+       -0.1271
+      ],
+      [
+       0.4986,
+       0.625,
+       -0.1175
+      ],
+      [
+       0.5219,
+       0.5384,
+       -0.0964
+      ],
+      [
+       0.4455,
+       0.4508,
+       -0.0516
+      ],
+      [
+       0.4964,
+       0.3692,
+       -0.0406
+      ],
+      [
+       0.4658,
+       0.2939,
+       -0.0146
+      ],
+      [
+       0.2937,
+       0.1964,
+       0.0811
+      ],
+      [
+       0.2863,
+       0.1131,
+       0.1032
+      ],
+      [
+       0.2823,
+       0.0294,
+       0.1297
+      ],
+      [
+       0.286,
+       -0.146,
+       0.1835
+      ],
+      [
+       0.2801,
+       -0.2411,
+       0.1838
+      ],
+      [
+       0.2812,
+       -0.3137,
+       0.1818
+      ],
+      [
+       0.2875,
+       -0.3997,
+       0.1642
+      ],
+      [
+       0.2961,
+       -0.5037,
+       0.0868
+      ],
+      [
+       0.3048,
+       -0.5754,
+       0.0204
+      ],
+      [
+       0.3254,
+       -0.6756,
+       -0.122
+      ],
+      [
+       0.3427,
+       -0.7372,
+       -0.1721
+      ],
+      [
+       0.3568,
+       -0.8334,
+       -0.2086
+      ],
+      [
+       0.3515,
+       -0.928,
+       -0.1994
+      ],
+      [
+       0.2811,
+       -1.0206,
+       -0.1444
+      ]
+     ]
+    },
+    {
+     "renk": "#ff5a5a",
+     "yol": [
+      [
+       0.1517,
+       0.618,
+       0.1811
+      ],
+      [
+       0.1311,
+       0.6158,
+       0.1771
+      ],
+      [
+       0.1156,
+       0.6031,
+       0.1787
+      ],
+      [
+       0.0958,
+       0.6142,
+       0.1731
+      ],
+      [
+       0.0759,
+       0.5826,
+       0.173
+      ],
+      [
+       0.0601,
+       0.6083,
+       0.1639
+      ],
+      [
+       0.0417,
+       0.5757,
+       0.1476
+      ],
+      [
+       0.0188,
+       0.5917,
+       0.1288
+      ],
+      [
+       0.0005,
+       0.5775,
+       0.1284
+      ],
+      [
+       -0.0171,
+       0.5756,
+       0.1089
+      ],
+      [
+       -0.0331,
+       0.5746,
+       0.1092
+      ],
+      [
+       -0.0536,
+       0.5589,
+       0.1187
+      ],
+      [
+       -0.0702,
+       0.5641,
+       0.1142
+      ],
+      [
+       -0.0922,
+       0.5537,
+       0.0943
+      ],
+      [
+       -0.1098,
+       0.5517,
+       0.107
+      ],
+      [
+       -0.1252,
+       0.5469,
+       0.103
+      ],
+      [
+       -0.1693,
+       0.5247,
+       0.1012
+      ],
+      [
+       -0.1829,
+       0.5303,
+       0.079
+      ],
+      [
+       -0.2041,
+       0.5131,
+       0.0684
+      ],
+      [
+       -0.2229,
+       0.5113,
+       0.0643
+      ],
+      [
+       -0.2399,
+       0.5172,
+       0.0631
+      ]
+     ]
+    },
+    {
+     "renk": "#ff5a5a",
+     "yol": [
+      [
+       0.097,
+       0.5927,
+       0.1865
+      ],
+      [
+       0.1097,
+       0.604,
+       0.1878
+      ],
+      [
+       0.1219,
+       0.6261,
+       0.1805
+      ],
+      [
+       0.1343,
+       0.643,
+       0.1765
+      ],
+      [
+       0.1452,
+       0.6414,
+       0.1736
+      ],
+      [
+       0.1572,
+       0.6375,
+       0.1776
+      ],
+      [
+       0.1716,
+       0.6063,
+       0.1952
+      ],
+      [
+       0.1804,
+       0.6267,
+       0.1664
+      ],
+      [
+       0.193,
+       0.6132,
+       0.1565
+      ],
+      [
+       0.2067,
+       0.6142,
+       0.1404
+      ],
+      [
+       0.2167,
+       0.6195,
+       0.1422
+      ],
+      [
+       0.2328,
+       0.6043,
+       0.0986
+      ],
+      [
+       0.2453,
+       0.6299,
+       0.0979
+      ],
+      [
+       0.2526,
+       0.5887,
+       0.1501
+      ],
+      [
+       0.2671,
+       0.5994,
+       0.1456
+      ],
+      [
+       0.2818,
+       0.6172,
+       0.0841
+      ],
+      [
+       0.2916,
+       0.5999,
+       0.0871
+      ],
+      [
+       0.3036,
+       0.6029,
+       0.0799
+      ],
+      [
+       0.315,
+       0.5987,
+       0.0534
+      ],
+      [
+       0.3268,
+       0.5971,
+       0.0614
+      ],
+      [
+       0.3385,
+       0.5974,
+       0.0812
+      ],
+      [
+       0.3511,
+       0.5933,
+       0.0772
+      ]
+     ]
+    }
+   ],
+   "parcalar": [
+    {
+     "key": "sag_bobrek",
+     "ad": "Sağ böbrek",
+     "latince": "Ren dexter",
+     "aciklama": "Üstündeki karaciğer yüzünden soldakinden biraz daha aşağıda durur. İçindeki yaklaşık bir milyon nefron kanı süzerek idrar üretir.",
+     "renk": "#a8434a",
+     "tur": "organ",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      5.7,
+      10.4,
+      4.7
+     ]
+    },
+    {
+     "key": "sol_bobrek",
+     "ad": "Sol böbrek",
+     "latince": "Ren sinister",
+     "aciklama": "Dalağın ve midenin arkasında, sağ böbrekten biraz yukarıda yer alır. Sol böbrek toplardamarı aortun önünden geçtiği için daha uzundur.",
+     "renk": "#b24c52",
+     "tur": "organ",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      5.8,
+      10.6,
+      4.1
+     ]
+    },
+    {
+     "key": "sag_ureter",
+     "ad": "Sağ üreter",
+     "latince": "Ureter dexter",
+     "aciklama": "Böbrekte oluşan idrarı kas kasılmalarıyla idrar kesesine taşıyan, yaklaşık 25-30 cm uzunluğunda ince kanal.",
+     "renk": "#e9c46a",
+     "tur": "kanal",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      6.3,
+      24.5,
+      5.9
+     ]
+    },
+    {
+     "key": "sol_ureter",
+     "ad": "Sol üreter",
+     "latince": "Ureter sinister",
+     "aciklama": "Sol böbreğin idrarını idrar kesesine indirir. İdrar yerçekimiyle değil, kanal duvarındaki dalga biçimli kasılmalarla ilerler.",
+     "renk": "#e9c46a",
+     "tur": "kanal",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      5.6,
+      25.5,
+      5.8
+     ]
+    },
+    {
+     "key": "bobrek_arterleri",
+     "ad": "Böbrek atardamarları",
+     "latince": "Arteriae renales",
+     "aciklama": "Aorttan çıkıp böbreklere kan getirir. Dinlenme hâlinde kalbin pompaladığı kanın yaklaşık beşte biri böbreklerden geçer.",
+     "renk": "#d7353d",
+     "tur": "arter",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      20.5,
+      12.7,
+      7
+     ]
+    },
+    {
+     "key": "bobrek_venleri",
+     "ad": "Böbrek toplardamarları",
+     "latince": "Venae renales",
+     "aciklama": "Süzülmüş kanı alt ana toplardamara geri taşır.",
+     "renk": "#4a67d1",
+     "tur": "ven",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      15.4,
+      9.4,
+      6.5
+     ]
+    },
+    {
+     "key": "bobrek_ustu",
+     "ad": "Böbreküstü bezleri",
+     "latince": "Glandulae suprarenales",
+     "aciklama": "Her böbreğin tepesine oturan küçük hormon bezleri. Adrenalin ve kortizol salgılar.",
+     "renk": "#e8a54b",
+     "tur": "bez",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      13.8,
+      6.3,
+      3.9
+     ]
+    }
+   ],
+   "dosya": 674364
+  },
+  {
+   "id": "mesane",
+   "ad": "İdrar kesesi",
+   "latince": "Vesica urinaria",
+   "esanlamlilar": [
+    "mesane",
+    "idrar kesesi",
+    "sidik torbası",
+    "sidik kesesi",
+    "bladder",
+    "urinary bladder",
+    "vesica urinaria",
+    "üretra",
+    "idrar yolu",
+    "urethra"
+   ],
+   "canli": "akis",
+   "ozet": "Leğen kemiğinin içinde, kasık kemiğinin hemen arkasında duran kaslı kese. Böbreklerden gelen idrarı biriktirir. Yetişkinde yaklaşık 400-600 mL idrar alabilir.",
+   "model": "models/mesane.glb",
+   "yerTutucu": false,
+   "kaynaklar": [
+    "BodyParts3D"
+   ],
+   "kaynakParcalar": 2,
+   "yer": {
+    "merkez": [
+     -0.0008,
+     0.8474,
+     0.0203
+    ],
+    "olcek": 17.2356
+   },
+   "boyut": [
+    6.7,
+    12.1,
+    12.8
+   ],
+   "komsular": [
+    "bobrek",
+    "bagirsak"
+   ],
+   "akislar": [
+    {
+     "renk": "#ffd86b",
+     "yol": [
+      [
+       0.0009,
+       0.3923,
+       -0.6807
+      ],
+      [
+       -0.0068,
+       0.2407,
+       -0.6389
+      ],
+      [
+       -0.0011,
+       0.176,
+       -0.6152
+      ],
+      [
+       0.0022,
+       0.0962,
+       -0.188
+      ],
+      [
+       0.0011,
+       0.0403,
+       0.0922
+      ],
+      [
+       0.0014,
+       -0.0158,
+       0.4037
+      ],
+      [
+       -0.0011,
+       -0.0954,
+       0.8087
+      ],
+      [
+       0.0042,
+       -0.1489,
+       0.8515
+      ],
+      [
+       0,
+       -0.2122,
+       0.8994
+      ],
+      [
+       -0.0046,
+       -0.2847,
+       0.9404
+      ],
+      [
+       0.0081,
+       -0.3743,
+       0.9797
+      ],
+      [
+       0.0008,
+       -0.4404,
+       0.9901
+      ],
+      [
+       0.007,
+       -0.4939,
+       0.9983
+      ],
+      [
+       0.0006,
+       -0.6909,
+       1.0444
+      ],
+      [
+       0.0063,
+       -0.7402,
+       1.0469
+      ],
+      [
+       0.0145,
+       -0.8646,
+       1.0756
+      ],
+      [
+       -0.002,
+       -1.0391,
+       1.0866
+      ]
+     ]
+    }
+   ],
+   "parcalar": [
+    {
+     "key": "mesane",
+     "ad": "İdrar kesesi",
+     "latince": "Vesica urinaria",
+     "aciklama": "Duvarı esnek düz kastan oluşur. Doldukça genişler, yaklaşık 150-250 mL dolulukta işeme isteği başlar.",
+     "renk": "#d98f6f",
+     "tur": "organ",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      6.7,
+      4,
+      7.2
+     ]
+    },
+    {
+     "key": "uretra",
+     "ad": "Üretra",
+     "latince": "Urethra",
+     "aciklama": "İdrarı keseden dışarı taşıyan kanal. Bu model yetişkin erkek anatomisidir; erkekte üretra yaklaşık 18-20 cm uzunluğundadır.",
+     "renk": "#e9c46a",
+     "tur": "kanal",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      0.2,
+      8.4,
+      10.4
+     ]
+    }
+   ],
+   "dosya": 14136
+  },
+  {
+   "id": "mide",
+   "ad": "Mide",
+   "latince": "Gaster",
+   "esanlamlilar": [
+    "mide",
+    "midesi",
+    "midenin",
+    "stomach",
+    "gaster",
+    "yemek borusu",
+    "özofagus",
+    "esophagus",
+    "oesophagus",
+    "onikiparmak",
+    "onikiparmak bağırsağı",
+    "duodenum"
+   ],
+   "canli": "akis",
+   "ozet": "Karnın sol üst bölümünde, diyaframın altında duran J biçimli kese. Yemek borusundan gelen besini asit ve enzimlerle karıştırır, parça parça onikiparmak bağırsağına geçirir.",
+   "model": "models/mide.glb",
+   "yerTutucu": false,
+   "kaynaklar": [
+    "BodyParts3D"
+   ],
+   "kaynakParcalar": 3,
+   "yer": {
+    "merkez": [
+     0.0199,
+     1.2661,
+     0.0304
+    ],
+    "olcek": 5.435
+   },
+   "boyut": [
+    17.1,
+    40.5,
+    12.8
+   ],
+   "komsular": [
+    "karaciger",
+    "dalak",
+    "pankreas",
+    "diyafram"
+   ],
+   "akislar": [
+    {
+     "renk": "#f2d3a0",
+     "yol": [
+      [
+       -0.1136,
+       1.0923,
+       -0.1984
+      ],
+      [
+       -0.0607,
+       1.0093,
+       -0.211
+      ],
+      [
+       -0.1082,
+       0.9436,
+       -0.1988
+      ],
+      [
+       -0.1218,
+       0.8327,
+       -0.233
+      ],
+      [
+       -0.0945,
+       0.7877,
+       -0.255
+      ],
+      [
+       -0.092,
+       0.7385,
+       -0.2644
+      ],
+      [
+       -0.1048,
+       0.668,
+       -0.2825
+      ],
+      [
+       -0.0949,
+       0.595,
+       -0.2942
+      ],
+      [
+       -0.1195,
+       0.5445,
+       -0.3132
+      ],
+      [
+       -0.1014,
+       0.4634,
+       -0.3216
+      ],
+      [
+       -0.0911,
+       0.3768,
+       -0.339
+      ],
+      [
+       -0.1087,
+       0.3273,
+       -0.3117
+      ],
+      [
+       -0.1021,
+       0.2434,
+       -0.3324
+      ],
+      [
+       -0.1061,
+       0.1811,
+       -0.303
+      ],
+      [
+       -0.1069,
+       0.1144,
+       -0.2978
+      ],
+      [
+       -0.096,
+       0.0446,
+       -0.2731
+      ],
+      [
+       -0.0947,
+       -0.0072,
+       -0.2904
+      ],
+      [
+       -0.0732,
+       -0.0893,
+       -0.2314
+      ],
+      [
+       -0.0852,
+       -0.148,
+       -0.2041
+      ],
+      [
+       -0.0593,
+       -0.2254,
+       -0.1424
+      ],
+      [
+       -0.0493,
+       -0.2914,
+       -0.1146
+      ],
+      [
+       -0.0182,
+       -0.361,
+       -0.0684
+      ]
+     ]
+    }
+   ],
+   "parcalar": [
+    {
+     "key": "mide",
+     "ad": "Mide",
+     "latince": "Gaster",
+     "aciklama": "Boşken avuç içi kadardır, doyunca 1-1,5 litreye kadar genişleyebilir. Kaslı duvarı besini çalkalayarak sindirime hazırlar.",
+     "renk": "#d88c84",
+     "tur": "organ",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      13.4,
+      11.7,
+      11.3
+     ]
+    },
+    {
+     "key": "yemek_borusu",
+     "ad": "Yemek borusu",
+     "latince": "Oesophagus",
+     "aciklama": "Yutaktan mideye inen, yaklaşık 25 cm uzunluğunda kaslı boru. Diyaframdaki bir açıklıktan geçerek mideye bağlanır.",
+     "renk": "#c98476",
+     "tur": "organ",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      3.2,
+      27.4,
+      5.8
+     ]
+    },
+    {
+     "key": "onikiparmak",
+     "ad": "Onikiparmak bağırsağı",
+     "latince": "Duodenum",
+     "aciklama": "İnce bağırsağın ilk ve en kısa bölümü. C biçimiyle pankreasın başını sarar; safra ve pankreas salgısı buraya dökülür.",
+     "renk": "#d9a07a",
+     "tur": "organ",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      9.8,
+      9.2,
+      5.3
+     ]
+    }
+   ],
+   "dosya": 69844
+  },
+  {
+   "id": "pankreas",
+   "ad": "Pankreas",
+   "latince": "Pancreas",
+   "esanlamlilar": [
+    "pankreas",
+    "pankreası",
+    "pancreas",
+    "pankreas kanalı",
+    "insülin",
+    "langerhans"
+   ],
+   "canli": "suzul",
+   "ozet": "Midenin arkasında, karın boşluğunun derininde yatay uzanan bez. Sindirim enzimleri üretip onikiparmak bağırsağına gönderir; içindeki adacıklar insülin ve glukagon salgılayarak kan şekerini düzenler.",
+   "model": "models/pankreas.glb",
+   "yerTutucu": false,
+   "kaynaklar": [
+    "BodyParts3D"
+   ],
+   "kaynakParcalar": 13,
+   "yer": {
+    "merkez": [
+     0.008,
+     1.1243,
+     0.0209
+    ],
+    "olcek": 17.004
+   },
+   "boyut": [
+    12.9,
+    8.4,
+    5.1
+   ],
+   "komsular": [
+    "mide",
+    "bobrek",
+    "dalak",
+    "karaciger"
+   ],
+   "parcalar": [
+    {
+     "key": "pankreas",
+     "ad": "Pankreas dokusu",
+     "latince": "Parenchyma pancreatis",
+     "aciklama": "Baş kısmı onikiparmak bağırsağının kıvrımında, kuyruğu dalağa doğru uzanır. Günde yaklaşık 1-1,5 litre sindirim salgısı üretir.",
+     "renk": "#e6b07a",
+     "tur": "organ",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      12.1,
+      7.4,
+      5.1
+     ]
+    },
+    {
+     "key": "pankreas_kanali",
+     "ad": "Pankreas kanalı",
+     "latince": "Ductus pancreaticus",
+     "aciklama": "Bezin boyunca uzanıp enzimleri toplayan ana kanal. Safra yoluyla birleşerek onikiparmak bağırsağına açılır.",
+     "renk": "#f5e08a",
+     "tur": "kanal",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      11.8,
+      4.8,
+      3.6
+     ]
+    },
+    {
+     "key": "pankreas_damarlari",
+     "ad": "Pankreas damarları",
+     "latince": "Vasa pancreatica",
+     "aciklama": "Pankreası ve onikiparmak bağırsağını besleyen atar ve toplardamar dalları.",
+     "renk": "#d7353d",
+     "tur": "arter",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      10.6,
+      8.3,
+      5
+     ]
+    }
+   ],
+   "dosya": 301492
+  },
+  {
+   "id": "dalak",
+   "ad": "Dalak",
+   "latince": "Splen",
+   "esanlamlilar": [
+    "dalak",
+    "dalağı",
+    "spleen",
+    "splen",
+    "lien"
+   ],
+   "canli": "suzul",
+   "ozet": "Karnın sol üst köşesinde, midenin arkasında ve kaburgaların altında duran yumruk büyüklüğünde organ. Yaşlanmış alyuvarları ayıklar ve bağışıklık hücrelerini barındırır.",
+   "model": "models/dalak.glb",
+   "yerTutucu": false,
+   "kaynaklar": [
+    "BodyParts3D"
+   ],
+   "kaynakParcalar": 1,
+   "yer": {
+    "merkez": [
+     0.0848,
+     1.1648,
+     -0.0063
+    ],
+    "olcek": 23.1418
+   },
+   "boyut": [
+    5.8,
+    7,
+    9.5
+   ],
+   "komsular": [
+    "mide",
+    "bobrek",
+    "pankreas",
+    "diyafram"
+   ],
+   "parcalar": [
+    {
+     "key": "dalak",
+     "ad": "Dalak",
+     "latince": "Splen",
+     "aciklama": "Lenf sisteminin en büyük organıdır. Çıkarılması gerekirse karaciğer ve kemik iliği görevlerinin bir kısmını üstlenir.",
+     "renk": "#8e3a4f",
+     "tur": "organ",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      5.8,
+      7,
+      9.5
+     ]
+    }
+   ],
+   "dosya": 23104
+  },
+  {
+   "id": "bagirsak",
+   "ad": "Bağırsaklar",
+   "latince": "Intestina",
+   "esanlamlilar": [
+    "bağırsak",
+    "bağırsaklar",
+    "ince bağırsak",
+    "kalın bağırsak",
+    "kolon",
+    "intestine",
+    "intestines",
+    "bowel",
+    "colon",
+    "jejunum",
+    "ileum",
+    "rektum",
+    "rectum",
+    "apendiks",
+    "appendix",
+    "kör bağırsak"
+   ],
+   "canli": "suzul",
+   "ozet": "Mideden sonra gelen uzun sindirim kanalı. İnce bağırsak besinlerin çoğunu emer; kalın bağırsak suyu geri alır ve atıkları dışarı atılmaya hazırlar.",
+   "model": "models/bagirsak.glb",
+   "yerTutucu": false,
+   "kaynaklar": [
+    "BodyParts3D"
+   ],
+   "kaynakParcalar": 11,
+   "yer": {
+    "merkez": [
+     -0.0048,
+     0.9891,
+     0.0041
+    ],
+    "olcek": 7.1567
+   },
+   "boyut": [
+    24.4,
+    30.7,
+    18.6
+   ],
+   "komsular": [
+    "mide",
+    "mesane"
+   ],
+   "parcalar": [
+    {
+     "key": "jejunum",
+     "ad": "Jejunum",
+     "latince": "Jejunum",
+     "aciklama": "İnce bağırsağın onikiparmaktan sonraki bölümü. Kalın ve bol damarlı duvarıyla besinlerin büyük kısmını emer.",
+     "renk": "#e3a38f",
+     "tur": "organ",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      19.4,
+      11.4,
+      6.6
+     ]
+    },
+    {
+     "key": "ileum",
+     "ad": "İleum",
+     "latince": "Ileum",
+     "aciklama": "İnce bağırsağın son ve en uzun bölümü. B12 vitamini ile safra tuzlarını emer ve kalın bağırsağa açılır.",
+     "renk": "#d48f7f",
+     "tur": "organ",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      18.2,
+      14.7,
+      6
+     ]
+    },
+    {
+     "key": "cikan_kolon",
+     "ad": "Çıkan kolon",
+     "latince": "Colon ascendens",
+     "aciklama": "Karnın sağ yanında yukarı doğru çıkan kalın bağırsak bölümü. Sıvı kıvamdaki içeriğin suyunu geri emmeye başlar.",
+     "renk": "#b87a62",
+     "tur": "organ",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      6.3,
+      18.6,
+      5.5
+     ]
+    },
+    {
+     "key": "apendiks",
+     "ad": "Apendiks",
+     "latince": "Appendix vermiformis",
+     "aciklama": "Kör bağırsaktan sarkan, parmak biçimli küçük uzantı. Tıkanıp iltihaplanması apandisit olarak bilinir.",
+     "renk": "#cf8c6c",
+     "tur": "organ",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      7,
+      1.8,
+      3.9
+     ]
+    },
+    {
+     "key": "enine_kolon",
+     "ad": "Enine kolon",
+     "latince": "Colon transversum",
+     "aciklama": "Karnı sağdan sola, midenin altından yatay geçen kalın bağırsak bölümü.",
+     "renk": "#c4856b",
+     "tur": "organ",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      18.5,
+      7.1,
+      9
+     ]
+    },
+    {
+     "key": "inen_kolon",
+     "ad": "İnen kolon",
+     "latince": "Colon descendens",
+     "aciklama": "Karnın sol yanında aşağı inen bölüm. Atıklar burada katılaşmaya başlar.",
+     "renk": "#b87a62",
+     "tur": "organ",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      13.5,
+      23.9,
+      9.1
+     ]
+    },
+    {
+     "key": "rektum",
+     "ad": "Rektum",
+     "latince": "Rectum",
+     "aciklama": "Kalın bağırsağın son bölümü. Dışkı atılana kadar burada birikir.",
+     "renk": "#a86e5a",
+     "tur": "organ",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      6.2,
+      11.7,
+      6.2
+     ]
+    }
+   ],
+   "dosya": 446596
+  },
+  {
+   "id": "karaciger",
+   "ad": "Karaciğer",
+   "latince": "Hepar",
+   "esanlamlilar": [
+    "karaciğer",
+    "karaciğeri",
+    "karaciğerin",
+    "liver",
+    "hepar",
+    "safra kesesi",
+    "safra",
+    "gallbladder",
+    "kapı toplardamarı",
+    "portal ven"
+   ],
+   "canli": "suzul",
+   "ozet": "Karnın sağ üst bölümünde, diyaframın hemen altındaki en büyük iç organ. Kanı süzer, besinleri işler, safra üretir. Kullandığımız açık veri setinde karaciğerin dış yüzeyi bulunmuyor; bu yüzden burada içindeki damar ağacı, safra yolları ve kuyruklu lob gösteriliyor.",
+   "model": "models/karaciger.glb",
+   "yerTutucu": false,
+   "kaynaklar": [
+    "BodyParts3D"
+   ],
+   "kaynakParcalar": 53,
+   "yer": {
+    "merkez": [
+     -0.0104,
+     1.1795,
+     0.0228
+    ],
+    "olcek": 10.5023
+   },
+   "boyut": [
+    20.9,
+    16.4,
+    15.9
+   ],
+   "komsular": [
+    "mide",
+    "pankreas",
+    "diyafram",
+    "bobrek"
+   ],
+   "parcalar": [
+    {
+     "key": "kuyruklu_lob",
+     "ad": "Kuyruklu lob",
+     "latince": "Lobus caudatus",
+     "aciklama": "Karaciğerin arka yüzündeki küçük lob. Alt ana toplardamara komşudur ve kanını doğrudan ona boşaltır.",
+     "renk": "#8c3a35",
+     "tur": "organ",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      4.5,
+      7.5,
+      3.6
+     ]
+    },
+    {
+     "key": "safra_kesesi",
+     "ad": "Safra kesesi",
+     "latince": "Vesica biliaris",
+     "aciklama": "Karaciğerin altındaki armut biçimli kese. Safrayı depolayıp yoğunlaştırır, yağlı yemekten sonra onikiparmak bağırsağına sıkar.",
+     "renk": "#7fa35a",
+     "tur": "organ",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      3.6,
+      4,
+      4.8
+     ]
+    },
+    {
+     "key": "safra_yollari",
+     "ad": "Safra yolları",
+     "latince": "Ductus biliferi",
+     "aciklama": "Karaciğer hücrelerinin ürettiği safrayı toplayan, ağaç gibi dallanan kanallar.",
+     "renk": "#b9c46a",
+     "tur": "kanal",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      15,
+      14.3,
+      14.3
+     ]
+    },
+    {
+     "key": "karaciger_venleri",
+     "ad": "Karaciğer toplardamarları",
+     "latince": "Venae hepaticae",
+     "aciklama": "Karaciğerde işlenen kanı alt ana toplardamara boşaltır.",
+     "renk": "#4a67d1",
+     "tur": "ven",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      20.9,
+      15.5,
+      15.9
+     ]
+    },
+    {
+     "key": "kapi_ven",
+     "ad": "Kapı toplardamarı",
+     "latince": "Vena portae hepatis",
+     "aciklama": "Bağırsaklardan emilen besinlerle yüklü kanı karaciğere getirir. Karaciğere gelen kanın yaklaşık dörtte üçü bu yoldan gelir.",
+     "renk": "#7a62d6",
+     "tur": "ven",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      1.4,
+      4.9,
+      2.1
+     ]
+    },
+    {
+     "key": "karaciger_arterleri",
+     "ad": "Karaciğer atardamarları",
+     "latince": "Arteriae hepaticae",
+     "aciklama": "Karaciğere oksijenli kan taşır.",
+     "renk": "#d7353d",
+     "tur": "arter",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      15.9,
+      9.4,
+      14.3
+     ]
+    }
+   ],
+   "dosya": 1327668
+  },
+  {
+   "id": "damarlar",
+   "ad": "Büyük damarlar",
+   "latince": "Vasa magna",
+   "esanlamlilar": [
+    "büyük damarlar",
+    "damarlar",
+    "damar",
+    "aort",
+    "aorta",
+    "ana toplardamar",
+    "vena cava",
+    "şah damarı",
+    "atardamar",
+    "toplardamar",
+    "arter",
+    "ven",
+    "blood vessels"
+   ],
+   "canli": "akis",
+   "ozet": "Kalpten çıkan ve kalbe dönen ana damar yolları. Aort oksijenli kanı tüm vücuda dağıtır; ana toplardamarlar kanı kalbe geri getirir. Kırmızı atardamarları, mavi toplardamarları gösterir.",
+   "model": "models/damarlar.glb",
+   "yerTutucu": false,
+   "kaynaklar": [
+    "BodyParts3D"
+   ],
+   "kaynakParcalar": 22,
+   "yer": {
+    "merkez": [
+     0.0022,
+     1.0042,
+     0.002
+    ],
+    "olcek": 2.4141
+   },
+   "boyut": [
+    16.9,
+    91.1,
+    11.4
+   ],
+   "komsular": [
+    "kalp",
+    "bobrek"
+   ],
+   "akislar": [
+    {
+     "renk": "#ff5a5a",
+     "yol": [
+      [
+       0.0515,
+       0.8522,
+       -0.097
+      ],
+      [
+       0.0524,
+       0.8044,
+       -0.1095
+      ],
+      [
+       0.0489,
+       0.7676,
+       -0.1138
+      ],
+      [
+       0.0448,
+       0.7321,
+       -0.1026
+      ],
+      [
+       0.0437,
+       0.6943,
+       -0.0958
+      ],
+      [
+       0.0291,
+       0.614,
+       -0.0452
+      ],
+      [
+       0.0239,
+       0.5793,
+       -0.0486
+      ],
+      [
+       0.026,
+       0.5445,
+       -0.0269
+      ],
+      [
+       0.0174,
+       0.5089,
+       -0.0158
+      ],
+      [
+       0.0179,
+       0.4717,
+       -0.0096
+      ],
+      [
+       0.0112,
+       0.4343,
+       0.0014
+      ],
+      [
+       0.0156,
+       0.3944,
+       0.0093
+      ],
+      [
+       0.0099,
+       0.3698,
+       0.0076
+      ],
+      [
+       0.0063,
+       0.3165,
+       0.036
+      ],
+      [
+       0.0099,
+       0.2891,
+       0.0369
+      ],
+      [
+       0.0074,
+       0.2545,
+       0.0368
+      ],
+      [
+       0.0084,
+       0.1689,
+       0.0526
+      ],
+      [
+       0.0101,
+       0.1415,
+       0.0543
+      ],
+      [
+       0.0033,
+       0.1129,
+       0.0578
+      ],
+      [
+       0.0079,
+       0.0647,
+       0.0525
+      ]
+     ]
+    },
+    {
+     "renk": "#ff5a5a",
+     "yol": [
+      [
+       -0.0358,
+       0.9761,
+       0.0174
+      ],
+      [
+       -0.0341,
+       0.9806,
+       0.0148
+      ],
+      [
+       -0.0306,
+       0.9853,
+       0.0129
+      ],
+      [
+       -0.0355,
+       0.99,
+       0.0231
+      ],
+      [
+       -0.0444,
+       0.9963,
+       0.0304
+      ],
+      [
+       -0.0419,
+       1.0006,
+       0.0285
+      ],
+      [
+       -0.0466,
+       1.0052,
+       0.0284
+      ],
+      [
+       -0.0451,
+       1.0098,
+       0.0279
+      ],
+      [
+       -0.0456,
+       1.0149,
+       0.0302
+      ],
+      [
+       -0.0449,
+       1.0197,
+       0.0281
+      ],
+      [
+       -0.0507,
+       1.0247,
+       0.0248
+      ],
+      [
+       -0.0463,
+       1.0292,
+       0.0189
+      ],
+      [
+       -0.0478,
+       1.0336,
+       0.0237
+      ],
+      [
+       -0.0467,
+       1.0387,
+       0.0215
+      ],
+      [
+       -0.056,
+       1.0431,
+       0.0211
+      ],
+      [
+       -0.0403,
+       1.0506,
+       0.0164
+      ],
+      [
+       -0.0445,
+       1.0536,
+       0.0221
+      ],
+      [
+       -0.0507,
+       1.0583,
+       0.0309
+      ],
+      [
+       -0.0458,
+       1.0686,
+       0.0131
+      ],
+      [
+       -0.0439,
+       1.074,
+       0.0202
+      ],
+      [
+       -0.0454,
+       1.0781,
+       0.023
+      ]
+     ]
+    },
+    {
+     "renk": "#ff5a5a",
+     "yol": [
+      [
+       0.0349,
+       0.9219,
+       -0.0051
+      ],
+      [
+       0.0394,
+       0.9299,
+       -0.013
+      ],
+      [
+       0.0359,
+       0.9464,
+       -0.0018
+      ],
+      [
+       0.0385,
+       0.9523,
+       -0.0027
+      ],
+      [
+       0.0419,
+       0.9674,
+       -0.0055
+      ],
+      [
+       0.0278,
+       0.9761,
+       -0.0011
+      ],
+      [
+       0.026,
+       0.9834,
+       0.0073
+      ],
+      [
+       0.0299,
+       0.9904,
+       -0.0019
+      ],
+      [
+       0.0343,
+       0.9963,
+       0.0005
+      ],
+      [
+       0.0318,
+       1.0024,
+       0.0101
+      ],
+      [
+       0.0233,
+       1.0103,
+       0.0023
+      ],
+      [
+       0.0396,
+       1.0282,
+       0.0193
+      ],
+      [
+       0.0426,
+       1.0348,
+       0.0178
+      ],
+      [
+       0.0352,
+       1.0394,
+       0.0061
+      ],
+      [
+       0.0463,
+       1.0478,
+       0.0167
+      ],
+      [
+       0.0439,
+       1.0524,
+       0.0149
+      ],
+      [
+       0.032,
+       1.0609,
+       0.0122
+      ],
+      [
+       0.0367,
+       1.0722,
+       0.0168
+      ],
+      [
+       0.0398,
+       1.0779,
+       0.0144
+      ]
+     ]
+    },
+    {
+     "renk": "#ff5a5a",
+     "yol": [
+      [
+       0.0031,
+       0.0769,
+       0.0547
+      ],
+      [
+       -0.0392,
+       0.012,
+       0.0398
+      ],
+      [
+       -0.0831,
+       -0.0417,
+       0.0182
+      ],
+      [
+       -0.1231,
+       -0.1011,
+       -0.03
+      ],
+      [
+       -0.1411,
+       -0.1544,
+       -0.044
+      ],
+      [
+       -0.1429,
+       -0.2002,
+       -0.019
+      ],
+      [
+       -0.1278,
+       -0.2539,
+       0.0523
+      ],
+      [
+       -0.1251,
+       -0.3,
+       0.0885
+      ],
+      [
+       -0.1266,
+       -0.3577,
+       0.0882
+      ],
+      [
+       -0.1256,
+       -0.419,
+       0.0806
+      ],
+      [
+       -0.1154,
+       -0.5394,
+       0.0739
+      ],
+      [
+       -0.1162,
+       -0.5837,
+       0.0852
+      ],
+      [
+       -0.1158,
+       -0.6496,
+       0.0696
+      ],
+      [
+       -0.1046,
+       -0.6877,
+       0.0687
+      ],
+      [
+       -0.097,
+       -0.7567,
+       0.0572
+      ],
+      [
+       -0.1099,
+       -0.8194,
+       0.0352
+      ],
+      [
+       -0.1134,
+       -0.8568,
+       0.0337
+      ],
+      [
+       -0.1135,
+       -0.9214,
+       0.0205
+      ],
+      [
+       -0.1248,
+       -0.9765,
+       0.0118
+      ],
+      [
+       -0.1336,
+       -1.0263,
+       -0.003
+      ],
+      [
+       -0.1522,
+       -1.0888,
+       -0.0263
+      ]
+     ]
+    },
+    {
+     "renk": "#ff5a5a",
+     "yol": [
+      [
+       0.011,
+       0.0771,
+       0.0505
+      ],
+      [
+       0.0395,
+       0.0026,
+       0.0259
+      ],
+      [
+       0.0698,
+       -0.046,
+       -0.0149
+      ],
+      [
+       0.0981,
+       -0.0993,
+       -0.0411
+      ],
+      [
+       0.1256,
+       -0.1565,
+       -0.0425
+      ],
+      [
+       0.1374,
+       -0.2101,
+       -0.0034
+      ],
+      [
+       0.1146,
+       -0.2565,
+       0.0873
+      ],
+      [
+       0.1153,
+       -0.3188,
+       0.0777
+      ],
+      [
+       0.1154,
+       -0.354,
+       0.0838
+      ],
+      [
+       0.1263,
+       -0.4202,
+       0.0897
+      ],
+      [
+       0.1074,
+       -0.5321,
+       0.0836
+      ],
+      [
+       0.104,
+       -0.5837,
+       0.0852
+      ],
+      [
+       0.1084,
+       -0.6469,
+       0.0755
+      ],
+      [
+       0.0909,
+       -0.7045,
+       0.0714
+      ],
+      [
+       0.1057,
+       -0.8094,
+       0.0374
+      ],
+      [
+       0.0956,
+       -0.8499,
+       0.0334
+      ],
+      [
+       0.1067,
+       -0.9106,
+       0.0276
+      ],
+      [
+       0.111,
+       -0.9675,
+       0.0138
+      ],
+      [
+       0.1223,
+       -1.0171,
+       -0.0009
+      ],
+      [
+       0.1406,
+       -1.0872,
+       -0.0249
+      ]
+     ]
+    },
+    {
+     "renk": "#6f8dff",
+     "yol": [
+      [
+       -0.0259,
+       0.0653,
+       0.0346
+      ],
+      [
+       -0.0263,
+       0.0961,
+       0.0319
+      ],
+      [
+       -0.027,
+       0.1255,
+       0.0461
+      ],
+      [
+       -0.0295,
+       0.1492,
+       0.0548
+      ],
+      [
+       -0.0322,
+       0.1783,
+       0.0415
+      ],
+      [
+       -0.0231,
+       0.1937,
+       0.0461
+      ],
+      [
+       -0.0317,
+       0.2228,
+       0.0386
+      ],
+      [
+       -0.0434,
+       0.2914,
+       0.0423
+      ],
+      [
+       -0.0325,
+       0.3122,
+       0.0275
+      ],
+      [
+       -0.0349,
+       0.3331,
+       0.0292
+      ],
+      [
+       -0.0323,
+       0.3567,
+       0.0365
+      ],
+      [
+       -0.0399,
+       0.408,
+       0.0291
+      ],
+      [
+       -0.0363,
+       0.4426,
+       0.0378
+      ],
+      [
+       -0.0574,
+       0.4684,
+       0.0255
+      ],
+      [
+       -0.038,
+       0.4919,
+       0.0306
+      ],
+      [
+       -0.0407,
+       0.5193,
+       0.0404
+      ],
+      [
+       -0.0528,
+       0.5402,
+       0.0102
+      ],
+      [
+       -0.0564,
+       0.5747,
+       0.0519
+      ],
+      [
+       -0.0238,
+       0.5981,
+       0.0493
+      ],
+      [
+       -0.0443,
+       0.6358,
+       0.0287
+      ]
+     ]
+    },
+    {
+     "renk": "#6f8dff",
+     "yol": [
+      [
+       -0.0421,
+       0.925,
+       0.0372
+      ],
+      [
+       -0.044,
+       0.9206,
+       0.0428
+      ],
+      [
+       -0.0357,
+       0.9164,
+       0.0389
+      ],
+      [
+       -0.0501,
+       0.9126,
+       0.0216
+      ],
+      [
+       -0.0415,
+       0.9095,
+       0.0282
+      ],
+      [
+       -0.0388,
+       0.9041,
+       0.0252
+      ],
+      [
+       -0.0544,
+       0.9008,
+       0.0125
+      ],
+      [
+       -0.042,
+       0.8984,
+       0.0345
+      ],
+      [
+       -0.0453,
+       0.894,
+       0.0139
+      ],
+      [
+       -0.0573,
+       0.8898,
+       0.0327
+      ],
+      [
+       -0.04,
+       0.8863,
+       0.0292
+      ],
+      [
+       -0.0208,
+       0.8815,
+       0.0415
+      ],
+      [
+       -0.0289,
+       0.8779,
+       0.0191
+      ],
+      [
+       -0.0434,
+       0.8744,
+       0.0079
+      ],
+      [
+       -0.0656,
+       0.8654,
+       0.0191
+      ],
+      [
+       -0.0598,
+       0.8544,
+       0.0514
+      ],
+      [
+       -0.0338,
+       0.8511,
+       0.0304
+      ],
+      [
+       -0.0432,
+       0.8475,
+       0.0293
+      ],
+      [
+       -0.0405,
+       0.8433,
+       0.0308
+      ]
+     ]
+    },
+    {
+     "renk": "#6f8dff",
+     "yol": [
+      [
+       -0.0661,
+       1.0982,
+       0.0359
+      ],
+      [
+       -0.0661,
+       1.0938,
+       0.0361
+      ],
+      [
+       -0.0746,
+       1.0733,
+       0.0315
+      ],
+      [
+       -0.07,
+       1.0717,
+       0.0357
+      ],
+      [
+       -0.0618,
+       1.0667,
+       0.0385
+      ],
+      [
+       -0.0676,
+       1.0567,
+       0.0357
+      ],
+      [
+       -0.0628,
+       1.0523,
+       0.0285
+      ],
+      [
+       -0.071,
+       1.0484,
+       0.0376
+      ],
+      [
+       -0.0751,
+       1.0441,
+       0.0321
+      ],
+      [
+       -0.0654,
+       1.041,
+       0.0453
+      ],
+      [
+       -0.0612,
+       1.0295,
+       0.0406
+      ],
+      [
+       -0.0714,
+       1.0246,
+       0.0301
+      ],
+      [
+       -0.0758,
+       1.0204,
+       0.0355
+      ],
+      [
+       -0.0783,
+       1.0166,
+       0.0315
+      ],
+      [
+       -0.0684,
+       1.0109,
+       0.0442
+      ],
+      [
+       -0.0702,
+       1.007,
+       0.0376
+      ],
+      [
+       -0.0686,
+       1.0022,
+       0.0388
+      ]
+     ]
+    },
+    {
+     "renk": "#6f8dff",
+     "yol": [
+      [
+       0.0594,
+       1.0953,
+       0.036
+      ],
+      [
+       0.0589,
+       1.0897,
+       0.0357
+      ],
+      [
+       0.0581,
+       1.0711,
+       0.0366
+      ],
+      [
+       0.0596,
+       1.0658,
+       0.0355
+      ],
+      [
+       0.0489,
+       1.0629,
+       0.0374
+      ],
+      [
+       0.0604,
+       1.0565,
+       0.0332
+      ],
+      [
+       0.0558,
+       1.0524,
+       0.038
+      ],
+      [
+       0.0567,
+       1.0466,
+       0.0372
+      ],
+      [
+       0.0669,
+       1.0441,
+       0.0311
+      ],
+      [
+       0.045,
+       1.0363,
+       0.0373
+      ],
+      [
+       0.0573,
+       1.0341,
+       0.0411
+      ],
+      [
+       0.0619,
+       1.0281,
+       0.0289
+      ],
+      [
+       0.0633,
+       1.0253,
+       0.036
+      ],
+      [
+       0.0633,
+       1.0174,
+       0.0343
+      ],
+      [
+       0.0521,
+       1.0125,
+       0.0236
+      ],
+      [
+       0.0592,
+       1.0108,
+       0.0275
+      ],
+      [
+       0.0467,
+       1.0046,
+       0.0371
+      ],
+      [
+       0.0504,
+       0.9997,
+       0.0366
+      ],
+      [
+       0.0491,
+       0.9954,
+       0.0373
+      ]
+     ]
+    }
+   ],
+   "parcalar": [
+    {
+     "key": "aort_yayi",
+     "ad": "Çıkan aort ve aort yayı",
+     "latince": "Aorta ascendens, arcus aortae",
+     "aciklama": "Sol karıncıktan çıkan vücudun en büyük atardamarı. Yukarı çıkar, baston sapı gibi kıvrılır ve baş ile kollara dallar verir.",
+     "renk": "#e0403f",
+     "tur": "arter",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      4.2,
+      8.3,
+      8.8
+     ]
+    },
+    {
+     "key": "inen_aort",
+     "ad": "İnen aort",
+     "latince": "Aorta descendens",
+     "aciklama": "Omurganın önünden göğüs ve karın boyunca iner, yol boyunca organlara dallar verir. Yetişkinde çapı yaklaşık 2-3 cm'dir.",
+     "renk": "#d7353d",
+     "tur": "arter",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      3.7,
+      33.5,
+      8.6
+     ]
+    },
+    {
+     "key": "sah_damarlari",
+     "ad": "Ortak şah atardamarları",
+     "latince": "Arteriae carotides communes",
+     "aciklama": "Boynun iki yanından başa ve beyne kan taşır. Boyunda nabzın en kolay hissedildiği yerdir.",
+     "renk": "#e0403f",
+     "tur": "arter",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      4.4,
+      6.6,
+      2.2
+     ]
+    },
+    {
+     "key": "koprucuk_alti",
+     "ad": "Köprücük altı atardamarları",
+     "latince": "Arteriae subclaviae",
+     "aciklama": "Köprücük kemiğinin altından kollara giden ana atardamarlar.",
+     "renk": "#e0403f",
+     "tur": "arter",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      16.9,
+      4.9,
+      2.5
+     ]
+    },
+    {
+     "key": "iliak_arterler",
+     "ad": "Leğen ve bacak atardamarları",
+     "latince": "Arteriae iliacae, femorales",
+     "aciklama": "Aort göbek hizasında ikiye ayrılır; bu dallar leğene ve bacaklara kan taşır.",
+     "renk": "#d7353d",
+     "tur": "arter",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      13.2,
+      49.4,
+      7.5
+     ]
+    },
+    {
+     "key": "pulmoner_govde",
+     "ad": "Pulmoner gövde",
+     "latince": "Truncus pulmonalis",
+     "aciklama": "Sağ karıncıktan oksijeni az kanı akciğerlere götürür. Atardamar olduğu hâlde oksijensiz kan taşıdığı için mavi gösterilir.",
+     "renk": "#5b7ee0",
+     "tur": "ven",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      3.1,
+      3.7,
+      4.2
+     ]
+    },
+    {
+     "key": "ust_ana_ven",
+     "ad": "Üst ana toplardamar",
+     "latince": "Vena cava superior",
+     "aciklama": "Baş, boyun ve kollardan dönen kanı sağ kulakçığa getirir.",
+     "renk": "#3d58c2",
+     "tur": "ven",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      6.3,
+      10.7,
+      2.9
+     ]
+    },
+    {
+     "key": "alt_ana_ven",
+     "ad": "Alt ana toplardamar",
+     "latince": "Vena cava inferior",
+     "aciklama": "Bacaklar ve karın organlarından dönen kanı sağ kulakçığa taşıyan vücudun en büyük toplardamarı.",
+     "renk": "#3d58c2",
+     "tur": "ven",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      6.2,
+      29,
+      5.2
+     ]
+    }
+   ],
+   "dosya": 207668
+  },
+  {
+   "id": "girtlak",
+   "ad": "Gırtlak",
+   "latince": "Larynx",
+   "esanlamlilar": [
+    "gırtlak",
+    "gırtlağı",
+    "larinks",
+    "larynx",
+    "ses telleri",
+    "ses teli",
+    "epiglot",
+    "adem elması",
+    "tiroid kıkırdağı"
+   ],
+   "canli": "suzul",
+   "ozet": "Boynun önünde, soluk borusunun tepesinde duran kıkırdak kutu. Ses tellerini barındırır; yutkunurken gırtlak kapağı hava yolunu kapatır.",
+   "model": "models/girtlak.glb",
+   "yerTutucu": false,
+   "kaynaklar": [
+    "BodyParts3D"
+   ],
+   "kaynakParcalar": 14,
+   "yer": {
+    "merkez": [
+     -0.0006,
+     1.4921,
+     0.0103
+    ],
+    "olcek": 40.9989
+   },
+   "boyut": [
+    3.9,
+    5.4,
+    3.7
+   ],
+   "komsular": [
+    "akciger",
+    "kafatasi"
+   ],
+   "parcalar": [
+    {
+     "key": "tiroid_kikirdak",
+     "ad": "Tiroid kıkırdağı",
+     "latince": "Cartilago thyroidea",
+     "aciklama": "Gırtlağın en büyük kıkırdağı. Erkeklerde öne çıkan kısmı \"Âdem elması\" olarak bilinir.",
+     "renk": "#f1ece0",
+     "tur": "kikirdak",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      3.9,
+      4,
+      3.1
+     ]
+    },
+    {
+     "key": "krikoid",
+     "ad": "Krikoid kıkırdağı",
+     "latince": "Cartilago cricoidea",
+     "aciklama": "Yüzük biçimli, tam halka olan tek kıkırdak. Soluk borusunun hemen üstündedir.",
+     "renk": "#e9e0cc",
+     "tur": "kikirdak",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      2.3,
+      1.8,
+      1.9
+     ]
+    },
+    {
+     "key": "epiglot",
+     "ad": "Gırtlak kapağı",
+     "latince": "Epiglottis",
+     "aciklama": "Yutkunurken aşağı kapanan yaprak biçimli kapak. Lokmanın soluk borusuna kaçmasını önler.",
+     "renk": "#f0d29a",
+     "tur": "kikirdak",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      1.6,
+      2.9,
+      0.8
+     ]
+    },
+    {
+     "key": "aritenoid",
+     "ad": "Aritenoid kıkırdakları",
+     "latince": "Cartilagines arytenoideae",
+     "aciklama": "Ses tellerinin arka uçlarının bağlandığı küçük kıkırdaklar. Dönerek ses tellerini açar ve kapatır.",
+     "renk": "#e6d8ba",
+     "tur": "kikirdak",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      1.5,
+      1.4,
+      0.8
+     ]
+    },
+    {
+     "key": "ses_telleri",
+     "ad": "Ses telleri",
+     "latince": "Plicae vocales",
+     "aciklama": "Akciğerden gelen havayla titreşip ses üreten bağ ve kas şeritleri. Gerginlikleri sesin inceliğini belirler.",
+     "renk": "#e88e98",
+     "tur": "kas",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      0.7,
+      0.1,
+      1.4
+     ]
+    },
+    {
+     "key": "dil_kemigi",
+     "ad": "Dil kemiği",
+     "latince": "Os hyoideum",
+     "aciklama": "Başka hiçbir kemikle eklem yapmayan, U biçimli küçük kemik. Dil ve gırtlak kaslarına tutunma yeri sağlar.",
+     "renk": "#efe4cc",
+     "tur": "kemik",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      3.8,
+      1.8,
+      3.5
+     ]
+    }
+   ],
+   "dosya": 312460
+  },
+  {
+   "id": "diyafram",
+   "ad": "Diyafram",
+   "latince": "Diaphragma",
+   "esanlamlilar": [
+    "diyafram",
+    "diyaframı",
+    "diaphragm",
+    "diaphragma",
+    "göğüs karın zarı"
+   ],
+   "canli": "nefes",
+   "ozet": "Göğüs boşluğunu karın boşluğundan ayıran kubbe biçimli ana solunum kası. Kasılınca aşağı iner, akciğerler genişler ve hava içeri dolar.",
+   "model": "models/diyafram.glb",
+   "yerTutucu": false,
+   "kaynaklar": [
+    "BodyParts3D"
+   ],
+   "kaynakParcalar": 1,
+   "yer": {
+    "merkez": [
+     -0.0007,
+     1.1673,
+     0.0156
+    ],
+    "olcek": 9.0471
+   },
+   "boyut": [
+    24.3,
+    20.7,
+    17.9
+   ],
+   "komsular": [
+    "akciger",
+    "kalp",
+    "mide",
+    "dalak"
+   ],
+   "parcalar": [
+    {
+     "key": "diyafram",
+     "ad": "Diyafram",
+     "latince": "Diaphragma",
+     "aciklama": "Sakin solunumda yaklaşık 1-2 cm, derin solunumda 10 cm'ye kadar aşağı iner. Yemek borusu, aort ve alt ana toplardamar içindeki açıklıklardan geçer.",
+     "renk": "#c45b5b",
+     "tur": "kas",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      24.3,
+      20.7,
+      17.9
+     ]
+    }
+   ],
+   "dosya": 294612
+  },
+  {
+   "id": "iskelet",
+   "ad": "İskelet",
+   "latince": "Skeleton",
+   "esanlamlilar": [
+    "iskelet",
+    "iskeleti",
+    "kemikler",
+    "skeleton",
+    "bones",
+    "omurga",
+    "göğüs kafesi",
+    "kaburga",
+    "kaburgalar",
+    "leğen kemiği",
+    "pelvis",
+    "kol kemikleri",
+    "el kemikleri",
+    "ayak kemikleri",
+    "kürek kemiği",
+    "köprücük kemiği",
+    "omur",
+    "omurlar"
+   ],
+   "canli": "suzul",
+   "ozet": "Yetişkin insan iskeleti yaklaşık 206 kemikten oluşur. Vücudu taşır, organları korur, kaslarla birlikte hareketi sağlar; kemik iliği kan hücrelerini üretir. Bölgelere dokunarak kemik gruplarını inceleyebilirsin.",
+   "model": "models/iskelet.glb",
+   "yerTutucu": false,
+   "kaynaklar": [
+    "BodyParts3D"
+   ],
+   "kaynakParcalar": 256,
+   "yer": {
+    "merkez": [
+     0,
+     0.861,
+     0.009
+    ],
+    "olcek": 1.2891
+   },
+   "boyut": [
+    64.8,
+    170.7,
+    25.4
+   ],
+   "komsular": [],
+   "iskelet": true,
+   "parcalar": [
+    {
+     "key": "r_kafatasi",
+     "ad": "Kafatası",
+     "latince": "Cranium",
+     "aciklama": "Beyni koruyan ve yüzü oluşturan kemikler. Alt çene dışındaki kemikleri dikişlerle birbirine kaynamıştır.",
+     "renk": "#efe4cc",
+     "tur": "kemik",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      15.1,
+      21.5,
+      20.8
+     ],
+     "ac": "kafatasi"
+    },
+    {
+     "key": "r_omurga",
+     "ad": "Omurga",
+     "latince": "Columna vertebralis",
+     "aciklama": "7 boyun, 12 sırt ve 5 bel omurundan, ayrıca sakrum ve kuyruk sokumundan oluşur. İçinden omurilik geçer; aralarındaki diskler darbeyi emer.",
+     "renk": "#e6d8ba",
+     "tur": "kemik",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      11.8,
+      69.9,
+      12.3
+     ]
+    },
+    {
+     "key": "r_gogus",
+     "ad": "Göğüs kafesi",
+     "latince": "Cavea thoracis",
+     "aciklama": "12 çift kaburga ve göğüs kemiğinden oluşur. Kalbi ve akciğerleri korur, nefes alırken genişler.",
+     "renk": "#e9dcbf",
+     "tur": "kemik",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      27.3,
+      36.2,
+      21
+     ]
+    },
+    {
+     "key": "r_omuz",
+     "ad": "Omuz kemeri",
+     "latince": "Cingulum pectorale",
+     "aciklama": "Köprücük ve kürek kemikleri. Kolu gövdeye bağlar ve omzun geniş hareket açısını sağlar.",
+     "renk": "#ddcdab",
+     "tur": "kemik",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      33.3,
+      17.1,
+      15.2
+     ]
+    },
+    {
+     "key": "r_kollar",
+     "ad": "Kol kemikleri",
+     "latince": "Ossa membri superioris",
+     "aciklama": "Üst kolda pazu kemiği (humerus), ön kolda döner kemik (radius) ve dirsek kemiği (ulna).",
+     "renk": "#eadfc6",
+     "tur": "kemik",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      55.9,
+      53.1,
+      8.3
+     ]
+    },
+    {
+     "key": "r_eller",
+     "ad": "El kemikleri",
+     "latince": "Ossa manus",
+     "aciklama": "Her elde 8 bilek, 5 tarak ve 14 parmak kemiği bulunur; vücuttaki kemiklerin yaklaşık dörtte biri ellerdedir.",
+     "renk": "#e2d3b2",
+     "tur": "kemik",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      64.8,
+      15.9,
+      8.5
+     ]
+    },
+    {
+     "key": "r_legen",
+     "ad": "Leğen kemiği",
+     "latince": "Os coxae",
+     "aciklama": "Gövdenin ağırlığını bacaklara aktarır, mesane ve bağırsakları korur. Her biri kalça, oturga ve çatı kemiklerinin kaynaşmasıyla oluşur.",
+     "renk": "#dccaa6",
+     "tur": "kemik",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      29,
+      20.6,
+      13.7
+     ]
+    },
+    {
+     "key": "r_bacaklar",
+     "ad": "Bacak kemikleri",
+     "latince": "Ossa membri inferioris",
+     "aciklama": "Uyluk kemiği (femur) vücudun en uzun kemiğidir. Bacakta ayrıca diz kapağı, kaval ve baldır kemikleri bulunur.",
+     "renk": "#eadfc6",
+     "tur": "kemik",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      30,
+      85.9,
+      7.4
+     ],
+     "ac": "uyluk"
+    },
+    {
+     "key": "r_ayaklar",
+     "ad": "Ayak kemikleri",
+     "latince": "Ossa pedis",
+     "aciklama": "Her ayakta 26 kemik bulunur. Kemerli yapıları vücut ağırlığını taşır ve yürürken yayı gibi çalışır.",
+     "renk": "#e2d3b2",
+     "tur": "kemik",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      33.9,
+      7.3,
+      21.2
+     ]
+    }
+   ],
+   "dosya": 1332596
+  },
+  {
+   "id": "goz",
+   "ad": "Göz",
+   "latince": "Oculus",
+   "esanlamlilar": [
+    "göz",
+    "gözler",
+    "gözü",
+    "eye",
+    "eyes",
+    "oculus",
+    "göz küresi",
+    "retina",
+    "ağ tabaka",
+    "kornea",
+    "saydam tabaka",
+    "iris",
+    "mercek",
+    "göz merceği",
+    "lens",
+    "gözyaşı bezi",
+    "görme siniri",
+    "optik sinir",
+    "göz kasları"
+   ],
+   "canli": "suzul",
+   "ozet": "Işığı kırarak ağ tabakaya (retina) odaklayan ve görüntüyü görme siniriyle beyne ileten duyu organı. Her göz küresini altı kas döndürür; gözyaşı bezi yüzeyini nemli tutar.",
+   "model": "models/goz.glb",
+   "yerTutucu": false,
+   "kaynaklar": [
+    "BodyParts3D"
+   ],
+   "kaynakParcalar": 51,
+   "yer": {
+    "merkez": [
+     -0.0007,
+     1.594,
+     0.0179
+    ],
+    "olcek": 22.7695
+   },
+   "boyut": [
+    9.4,
+    5.6,
+    9.7
+   ],
+   "komsular": [
+    "kafatasi",
+    "beyin"
+   ],
+   "parcalar": [
+    {
+     "key": "sklera",
+     "ad": "Sklera (göz akı)",
+     "latince": "Sclera",
+     "aciklama": "Göz küresini saran sert, beyaz dış tabaka. Gözün şeklini korur ve kasların tutunduğu yerdir.",
+     "renk": "#f4efe6",
+     "tur": "organ",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      8.6,
+      2.6,
+      2.5
+     ]
+    },
+    {
+     "key": "kornea",
+     "ad": "Kornea (saydam tabaka)",
+     "latince": "Cornea",
+     "aciklama": "Gözün önündeki saydam kubbe. Işığın çoğunu kıran yüzeydir; arkasındaki ön oda sıvıyla doludur.",
+     "renk": "#bfe3f2",
+     "tur": "sivi",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      7.5,
+      1.4,
+      0.5
+     ]
+    },
+    {
+     "key": "iris",
+     "ad": "İris ve silier cisim",
+     "latince": "Iris, corpus ciliare",
+     "aciklama": "Gözün rengini veren halka. Ortasındaki göz bebeğini daraltıp genişleterek içeri giren ışığı ayarlar.",
+     "renk": "#7a5a3a",
+     "tur": "organ",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      7.8,
+      1.7,
+      0.4
+     ]
+    },
+    {
+     "key": "mercek",
+     "ad": "Mercek",
+     "latince": "Lens",
+     "aciklama": "İrisin arkasındaki esnek, saydam mercek. Şekil değiştirerek yakına ve uzağa odaklanmayı sağlar.",
+     "renk": "#e8f4ff",
+     "tur": "sivi",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      7.7,
+      1.6,
+      0.5
+     ]
+    },
+    {
+     "key": "camsi",
+     "ad": "Camsı cisim",
+     "latince": "Corpus vitreum",
+     "aciklama": "Göz küresinin içini dolduran jöle kıvamında saydam madde.",
+     "renk": "#cfe8f0",
+     "tur": "sivi",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      8,
+      2,
+      1.8
+     ]
+    },
+    {
+     "key": "retina",
+     "ad": "Retina (ağ tabaka) ve koroid",
+     "latince": "Retina, choroidea",
+     "aciklama": "Işığa duyarlı hücrelerin bulunduğu iç tabaka. Altındaki damarlı koroid onu besler.",
+     "renk": "#d9705f",
+     "tur": "organ",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      8.4,
+      2.4,
+      2.2
+     ]
+    },
+    {
+     "key": "gorme_siniri",
+     "ad": "Görme siniri",
+     "latince": "Nervus opticus",
+     "aciklama": "Retinadan beyne görüntüyü taşır. İki sinir kafatası içinde çaprazlaşır; böylece her görme alanının yarısı karşı beyin yarısına gider.",
+     "renk": "#f2d27a",
+     "tur": "kanal",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      6.5,
+      2.6,
+      8.2
+     ]
+    },
+    {
+     "key": "goz_kaslari",
+     "ad": "Göz kasları",
+     "latince": "Musculi bulbi",
+     "aciklama": "Her gözü döndüren dört düz ve iki eğik kas ile üst göz kapağını kaldıran kas.",
+     "renk": "#c45b5b",
+     "tur": "kas",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      8.7,
+      3.4,
+      4.7
+     ]
+    },
+    {
+     "key": "gozyasi",
+     "ad": "Gözyaşı yolları",
+     "latince": "Apparatus lacrimalis",
+     "aciklama": "Gözün dış üst köşesindeki bez gözyaşı üretir; gözyaşı iç köşedeki kanalcıklardan buruna akar.",
+     "renk": "#8fc7e0",
+     "tur": "bez",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      9.4,
+      4.8,
+      1.6
+     ]
+    }
+   ],
+   "dosya": 621564
+  },
+  {
+   "id": "kulak",
+   "ad": "Dış kulak",
+   "latince": "Auris externa",
+   "esanlamlilar": [
+    "kulak",
+    "kulaklar",
+    "kulağı",
+    "ear",
+    "ears",
+    "auris",
+    "kulak kepçesi",
+    "dış kulak"
+   ],
+   "canli": "suzul",
+   "ozet": "Sesi toplayıp kulak kanalına yönelten kıkırdak kepçe. Kullandığımız açık veri setinde orta ve iç kulak (kulak zarı, kemikçikler, salyangoz) bulunmadığı için burada yalnızca dış kulak gösteriliyor.",
+   "model": "models/kulak.glb",
+   "yerTutucu": false,
+   "kaynaklar": [
+    "BodyParts3D"
+   ],
+   "kaynakParcalar": 1,
+   "yer": {
+    "merkez": [
+     -0.0007,
+     1.5863,
+     -0.0148
+    ],
+    "olcek": 13.131
+   },
+   "boyut": [
+    16.8,
+    5.7,
+    3.7
+   ],
+   "komsular": [
+    "kafatasi"
+   ],
+   "parcalar": [
+    {
+     "key": "dis_kulak",
+     "ad": "Dış kulak",
+     "latince": "Auris externa",
+     "aciklama": "Kulak kepçesinin kıvrımları sesin geldiği yönü anlamaya yardım eder.",
+     "renk": "#e0a48c",
+     "tur": "organ",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      16.8,
+      5.7,
+      3.7
+     ]
+    }
+   ],
+   "dosya": 30456
+  },
+  {
+   "id": "dil",
+   "ad": "Dil ve yutak",
+   "latince": "Lingua, pharynx",
+   "esanlamlilar": [
+    "dil",
+    "dili",
+    "tongue",
+    "lingua",
+    "yutak",
+    "farinks",
+    "pharynx",
+    "küçük dil",
+    "yutkunma"
+   ],
+   "canli": "suzul",
+   "ozet": "Dil tat alır, lokmayı çevirir ve konuşmaya yardım eder. Yutağın büzücü kasları lokmayı yemek borusuna doğru iter.",
+   "model": "models/dil.glb",
+   "yerTutucu": false,
+   "kaynaklar": [
+    "BodyParts3D"
+   ],
+   "kaynakParcalar": 23,
+   "yer": {
+    "merkez": [
+     -0.0006,
+     1.5224,
+     0.027
+    ],
+    "olcek": 18.6425
+   },
+   "boyut": [
+    7.9,
+    11.8,
+    8.6
+   ],
+   "komsular": [
+    "girtlak",
+    "kafatasi"
+   ],
+   "parcalar": [
+    {
+     "key": "dil",
+     "ad": "Dil",
+     "latince": "Lingua",
+     "aciklama": "Neredeyse tamamen kastan oluşan organ. Üstündeki tat tomurcukları tatlı, tuzlu, ekşi, acı ve umami tatlarını algılar.",
+     "renk": "#d97a80",
+     "tur": "kas",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      3.9,
+      4.2,
+      5.9
+     ]
+    },
+    {
+     "key": "yutak_kaslari",
+     "ad": "Yutak kasları",
+     "latince": "Musculi pharyngis",
+     "aciklama": "Yutağı halka gibi saran kaslar sırayla kasılarak lokmayı aşağı iter.",
+     "renk": "#c45b5b",
+     "tur": "kas",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      7.9,
+      11.5,
+      4.4
+     ]
+    },
+    {
+     "key": "damak_kaslari",
+     "ad": "Yumuşak damak ve küçük dil",
+     "latince": "Palatum molle, uvula",
+     "aciklama": "Yutkunurken yumuşak damak yükselir ve burun boşluğunu kapatır.",
+     "renk": "#e08a88",
+     "tur": "kas",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      6.4,
+      4.2,
+      3.2
+     ]
+    }
+   ],
+   "dosya": 442396
+  },
+  {
+   "id": "ureme",
+   "ad": "Erkek üreme organları",
+   "latince": "Organa genitalia masculina",
+   "esanlamlilar": [
+    "üreme organları",
+    "erkek üreme",
+    "testis",
+    "testisler",
+    "prostat",
+    "prostate",
+    "penis",
+    "epididim",
+    "sperm kanalı",
+    "meni kesesi",
+    "testes"
+   ],
+   "canli": "suzul",
+   "ozet": "Sperm ve erkeklik hormonu testosteron üreten organlar. Kullandığımız veri seti tek bir yetişkin erkek bedeninden oluştuğu için kadın üreme organları (rahim, yumurtalık) bu sürümde yok.",
+   "model": "models/ureme.glb",
+   "yerTutucu": false,
+   "kaynaklar": [
+    "BodyParts3D"
+   ],
+   "kaynakParcalar": 22,
+   "yer": {
+    "merkez": [
+     0.0092,
+     0.9409,
+     0.0267
+    ],
+    "olcek": 6.3457
+   },
+   "boyut": [
+    18.7,
+    34.7,
+    14.8
+   ],
+   "komsular": [
+    "mesane",
+    "bagirsak"
+   ],
+   "parcalar": [
+    {
+     "key": "testisler",
+     "ad": "Testisler ve epididim",
+     "latince": "Testes, epididymides",
+     "aciklama": "Sperm ve testosteron üretir. Vücudun biraz dışında durmaları, sperm üretimi için gereken daha düşük sıcaklığı sağlar.",
+     "renk": "#e2a08a",
+     "tur": "organ",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      5.8,
+      3.5,
+      2.4
+     ]
+    },
+    {
+     "key": "sperm_kanali",
+     "ad": "Sperm kanalları ve meni keseleri",
+     "latince": "Ductus deferentes, vesiculae seminales",
+     "aciklama": "Sperm kanalı spermi testisten idrar yoluna taşır; meni keseleri meninin büyük kısmını oluşturan sıvıyı salgılar.",
+     "renk": "#e9c46a",
+     "tur": "kanal",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      18.7,
+      16.6,
+      10.2
+     ]
+    },
+    {
+     "key": "prostat",
+     "ad": "Prostat",
+     "latince": "Prostata",
+     "aciklama": "İdrar kesesinin hemen altında, üretrayı saran ceviz büyüklüğünde bez.",
+     "renk": "#c98b6a",
+     "tur": "bez",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      3.4,
+      2,
+      3.2
+     ]
+    },
+    {
+     "key": "penis",
+     "ad": "Penis",
+     "latince": "Penis",
+     "aciklama": "İçindeki süngerimsi cisimler kanla dolunca sertleşir; üretra içinden geçer.",
+     "renk": "#d4907a",
+     "tur": "organ",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      6.3,
+      8.6,
+      13.6
+     ]
+    },
+    {
+     "key": "ureme_damarlari",
+     "ad": "Testis damarları",
+     "latince": "Vasa testicularia",
+     "aciklama": "Testis atardamarları böbrek hizasında aorttan çıkıp uzun bir yolla testislere iner.",
+     "renk": "#d7353d",
+     "tur": "arter",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      14.2,
+      34.7,
+      7
+     ]
+    }
+   ],
+   "dosya": 470200
+  },
+  {
+   "id": "deri",
+   "ad": "Deri",
+   "latince": "Cutis",
+   "esanlamlilar": [
+    "deri",
+    "derisi",
+    "cilt",
+    "ten",
+    "skin",
+    "cutis",
+    "saç",
+    "kıl",
+    "dudak",
+    "örtü"
+   ],
+   "canli": "suzul",
+   "ozet": "Vücudun en büyük organı: yetişkinde yaklaşık 1,5-2 m² alan kaplar. Vücudu mikroplardan ve su kaybından korur, sıcaklığı düzenler, dokunmayı algılar.",
+   "model": "models/deri.glb",
+   "yerTutucu": false,
+   "kaynaklar": [
+    "BodyParts3D"
+   ],
+   "kaynakParcalar": 5,
+   "yer": {
+    "merkez": [
+     -0.0006,
+     0.8648,
+     0.0007
+    ],
+    "olcek": 1.2719
+   },
+   "boyut": [
+    66.7,
+    173,
+    29.2
+   ],
+   "komsular": [],
+   "parcalar": [
+    {
+     "key": "deri",
+     "ad": "Deri",
+     "latince": "Cutis",
+     "aciklama": "Üstte koruyucu epidermis, altında damar ve sinirlerin bulunduğu dermis katmanından oluşur.",
+     "renk": "#e8b89c",
+     "tur": "kabuk",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      66.7,
+      171.9,
+      29.2
+     ]
+    },
+    {
+     "key": "killar",
+     "ad": "Saç, kaş ve kıllar",
+     "latince": "Pili",
+     "aciklama": "Kıllar deriden çıkan keratin iplikleridir; kaşlar alın terinin göze akmasını önler.",
+     "renk": "#3b2a22",
+     "tur": "organ",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      16.4,
+      88.6,
+      21.7
+     ]
+    },
+    {
+     "key": "dudak",
+     "ad": "Dudaklar",
+     "latince": "Labia oris",
+     "aciklama": "İnce derisi ve bol damarları yüzünden kırmızı görünür; dokunmaya çok duyarlıdır.",
+     "renk": "#c9706a",
+     "tur": "organ",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      5.1,
+      1.7,
+      1.8
+     ]
+    }
+   ],
+   "dosya": 483892
+  },
+  {
+   "id": "hipofiz",
+   "ad": "Hipofiz ve epifiz",
+   "latince": "Hypophysis, epiphysis",
+   "esanlamlilar": [
+    "hipofiz",
+    "hipofiz bezi",
+    "epifiz",
+    "epifiz bezi",
+    "pituitary",
+    "pineal",
+    "beyin bezleri",
+    "hipotalamus",
+    "hormon bezi"
+   ],
+   "canli": "suzul",
+   "ozet": "Beynin altındaki nohut büyüklüğünde hipofiz, büyüme hormonu ve diğer bezleri yöneten hormonları salgılar; bu yüzden \"ana bez\" diye anılır. Epifiz uyku ritmini düzenleyen melatonini üretir.",
+   "model": "models/hipofiz.glb",
+   "yerTutucu": false,
+   "kaynaklar": [
+    "BodyParts3D"
+   ],
+   "kaynakParcalar": 3,
+   "yer": {
+    "merkez": [
+     -0.0007,
+     1.6154,
+     -0.0151
+    ],
+    "olcek": 42.8051
+   },
+   "boyut": [
+    1.5,
+    3,
+    5.1
+   ],
+   "komsular": [
+    "beyin",
+    "kafatasi"
+   ],
+   "parcalar": [
+    {
+     "key": "hipofiz",
+     "ad": "Hipofiz bezi",
+     "latince": "Hypophysis",
+     "aciklama": "Kafatasının tabanındaki Türk eyeri denen çukurda durur; hipotalamusla bir sapla bağlıdır.",
+     "renk": "#e8a54b",
+     "tur": "bez",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      1.2,
+      1.3,
+      0.9
+     ]
+    },
+    {
+     "key": "epifiz",
+     "ad": "Epifiz bezi",
+     "latince": "Glandula pinealis",
+     "aciklama": "Karanlıkta melatonin salgılar ve gece-gündüz ritmini ayarlar.",
+     "renk": "#f0c070",
+     "tur": "bez",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      0.6,
+      0.8,
+      1.1
+     ]
+    },
+    {
+     "key": "hipotalamus",
+     "ad": "Hipotalamus",
+     "latince": "Hypothalamus",
+     "aciklama": "Açlık, susuzluk, vücut sıcaklığı ve hipofizin çalışmasını yöneten beyin bölgesi.",
+     "renk": "#e0937c",
+     "tur": "beyin",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      1.5,
+      2,
+      1.8
+     ]
+    }
+   ],
+   "dosya": 86336
+  },
+  {
+   "id": "timus",
+   "ad": "Timus",
+   "latince": "Thymus",
+   "esanlamlilar": [
+    "timus",
+    "thymus",
+    "timüs",
+    "tymus",
+    "thymus bezi"
+   ],
+   "canli": "suzul",
+   "ozet": "Göğüs kemiğinin arkasında, kalbin önünde duran bez. Bağışıklık sisteminin T hücrelerini olgunlaştırır; çocuklukta büyüktür, ergenlikten sonra yavaş yavaş yağ dokusuna dönüşür.",
+   "model": "models/timus.glb",
+   "yerTutucu": false,
+   "kaynaklar": [
+    "BodyParts3D"
+   ],
+   "kaynakParcalar": 2,
+   "yer": {
+    "merkez": [
+     -0.0015,
+     1.3718,
+     0.0395
+    ],
+    "olcek": 30.4709
+   },
+   "boyut": [
+    4.7,
+    7.2,
+    4
+   ],
+   "komsular": [
+    "kalp",
+    "akciger"
+   ],
+   "parcalar": [
+    {
+     "key": "timus",
+     "ad": "Timus lobları",
+     "latince": "Lobi thymi",
+     "aciklama": "İki lobdan oluşur. T hücreleri burada vücudun kendi dokusuna saldırmamayı öğrenir.",
+     "renk": "#e7b58a",
+     "tur": "bez",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      4.7,
+      7.2,
+      4
+     ]
+    }
+   ],
+   "dosya": 33124
+  },
+  {
+   "id": "kaslar",
+   "ad": "Kaslar",
+   "latince": "Musculi",
+   "esanlamlilar": [
+    "kas",
+    "kaslar",
+    "kasları",
+    "muscle",
+    "muscles",
+    "musculus",
+    "iskelet kasları",
+    "tüm kaslar",
+    "kas yapısı"
+   ],
+   "canli": "suzul",
+   "ozet": "İskelete kirişlerle bağlanan ve kasılarak hareketi sağlayan kaslar. İnsan vücudunda 600'den fazla kas vardır; vücut ağırlığının yaklaşık üçte biri kastır. Bölgelere dokunarak kas gruplarını inceleyebilirsin; tek bir kası adıyla da arayabilirsin (örneğin \"deltoid\").",
+   "model": "models/kaslar.glb",
+   "yerTutucu": false,
+   "kaynaklar": [
+    "BodyParts3D"
+   ],
+   "kaynakParcalar": 382,
+   "yer": {
+    "merkez": [
+     0,
+     0.8101,
+     0.0009
+    ],
+    "olcek": 1.3667
+   },
+   "boyut": [
+    63.9,
+    161,
+    25.1
+   ],
+   "komsular": [],
+   "parcalar": [
+    {
+     "key": "k_bas",
+     "ad": "Baş ve boyun kasları",
+     "latince": "Musculi capitis et colli",
+     "aciklama": "Çiğneme, yüz ifadesi, yutma ve başı çeviren kaslar.",
+     "renk": "#c9575a",
+     "tur": "kas",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      29.3,
+      25.2,
+      17.6
+     ]
+    },
+    {
+     "key": "k_govde",
+     "ad": "Gövde kasları",
+     "latince": "Musculi trunci",
+     "aciklama": "Göğüs, karın ve sırt kasları. Omurgayı dik tutar, nefes almaya yardım eder ve iç organları korur.",
+     "renk": "#b84a50",
+     "tur": "kas",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      40.7,
+      73.6,
+      24.4
+     ]
+    },
+    {
+     "key": "k_kol",
+     "ad": "Omuz ve kol kasları",
+     "latince": "Musculi membri superioris",
+     "aciklama": "Omzu döndüren deltoid, dirseği büken pazı (biceps) ve açan triceps ile el ve parmak kasları.",
+     "renk": "#d06060",
+     "tur": "kas",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      63.9,
+      68.3,
+      18.4
+     ]
+    },
+    {
+     "key": "k_bacak",
+     "ad": "Kalça ve bacak kasları",
+     "latince": "Musculi membri inferioris",
+     "aciklama": "Vücudun en güçlü kasları: kalçadaki gluteus maximus, uyluğun önündeki quadriceps ve baldırdaki gastrocnemius.",
+     "renk": "#a94348",
+     "tur": "kas",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      33.2,
+      103.1,
+      24.6
+     ]
+    }
+   ],
+   "dosya": 2594232
+  }
+ ],
+ "sistemler": [
+  {
+   "id": "solunum",
+   "ad": "Solunum sistemi",
+   "latince": "Systema respiratorium",
+   "organlar": [
+    "girtlak",
+    "akciger",
+    "diyafram"
+   ],
+   "esanlamlilar": [
+    "solunum",
+    "solunum sistemi",
+    "akciğer sistemi",
+    "nefes sistemi",
+    "nefes",
+    "respiratory system",
+    "respiratuar sistem"
+   ],
+   "ozet": "Havayı içeri alıp oksijeni kana geçiren, karbondioksiti dışarı atan organlar. Hava gırtlaktan soluk borusuna, oradan bronşlarla akciğerlere iner; diyafram bu hareketi sağlar."
+  },
+  {
+   "id": "dolasim",
+   "ad": "Dolaşım sistemi",
+   "latince": "Systema cardiovasculare",
+   "organlar": [
+    "kalp",
+    "damarlar"
+   ],
+   "esanlamlilar": [
+    "dolaşım",
+    "dolaşım sistemi",
+    "kalp damar sistemi",
+    "kardiyovasküler sistem",
+    "damar sistemi",
+    "circulatory system",
+    "kan dolaşımı"
+   ],
+   "ozet": "Kalp ve damarlardan oluşan taşıma ağı. Kalp dakikada yaklaşık 5 litre kanı pompalar; atardamarlar oksijeni dokulara götürür, toplardamarlar kanı geri getirir."
+  },
+  {
+   "id": "sindirim",
+   "ad": "Sindirim sistemi",
+   "latince": "Systema digestorium",
+   "organlar": [
+    "mide",
+    "karaciger",
+    "pankreas",
+    "bagirsak"
+   ],
+   "esanlamlilar": [
+    "sindirim",
+    "sindirim sistemi",
+    "digestive system",
+    "mide bağırsak sistemi",
+    "sindirim kanalı"
+   ],
+   "ozet": "Besini parçalayıp emilebilir hâle getiren organlar. Yemek borusundan mideye, oradan ince ve kalın bağırsağa uzanan kanal ile ona salgı gönderen karaciğer ve pankreastan oluşur."
+  },
+  {
+   "id": "bosaltim",
+   "ad": "Boşaltım sistemi",
+   "latince": "Systema urinarium",
+   "organlar": [
+    "bobrek",
+    "mesane"
+   ],
+   "esanlamlilar": [
+    "boşaltım",
+    "boşaltım sistemi",
+    "üriner sistem",
+    "idrar yolları",
+    "urinary system",
+    "boşaltım organları"
+   ],
+   "ozet": "Kanı süzerek atıkları idrarla dışarı atan sistem. Böbrekler idrarı üretir, üreterler taşır, idrar kesesi biriktirir, üretra dışarı atar."
+  },
+  {
+   "id": "iskelet_sistemi",
+   "ad": "İskelet sistemi",
+   "latince": "Systema skeletale",
+   "organlar": [
+    "iskelet"
+   ],
+   "esanlamlilar": [
+    "iskelet sistemi",
+    "kemik sistemi",
+    "skeletal system",
+    "destek ve hareket sistemi"
+   ],
+   "ozet": "Vücudun taşıyıcı çatısı."
+  },
+  {
+   "id": "katmanlar",
+   "ad": "Vücut katmanları",
+   "latince": "Strata corporis",
+   "katman": true,
+   "organlar": [
+    "kaslar",
+    "iskelet",
+    "beyin",
+    "akciger",
+    "kalp",
+    "karaciger",
+    "mide",
+    "dalak",
+    "pankreas",
+    "bagirsak",
+    "bobrek",
+    "mesane"
+   ],
+   "esanlamlilar": [
+    "katmanlar",
+    "katman",
+    "vücut",
+    "tüm vücut",
+    "bütün vücut",
+    "insan vücudu",
+    "beden",
+    "katman soyma",
+    "kas kemik organ",
+    "body",
+    "human body"
+   ],
+   "ozet": "Bütün beden, katman katman. Alttaki kaydırıcıyla önce kasları, sonra iskeleti soyarak iç organlara in. Bir organa dokununca ayrıntısı açılır."
+  },
+  {
+   "id": "kas_sistemi",
+   "ad": "Kas sistemi",
+   "latince": "Systema musculare",
+   "organlar": [
+    "kaslar"
+   ],
+   "esanlamlilar": [
+    "kas sistemi",
+    "muscular system",
+    "kas iskelet sistemi"
+   ],
+   "ozet": "Vücudu hareket ettiren kaslar."
+  },
+  {
+   "id": "ureme_sistemi",
+   "ad": "Üreme sistemi",
+   "latince": "Systema genitale",
+   "organlar": [
+    "ureme"
+   ],
+   "esanlamlilar": [
+    "üreme sistemi",
+    "üreme",
+    "genital sistem",
+    "reproductive system",
+    "erkek üreme sistemi"
+   ],
+   "ozet": "Erkek üreme organları."
+  },
+  {
+   "id": "endokrin",
+   "ad": "Endokrin sistem",
+   "latince": "Systema endocrinum",
+   "organlar": [
+    "hipofiz",
+    "timus",
+    "pankreas",
+    "bobrek"
+   ],
+   "esanlamlilar": [
+    "endokrin",
+    "endokrin sistem",
+    "hormon sistemi",
+    "iç salgı bezleri",
+    "hormonlar",
+    "endocrine system"
+   ],
+   "ozet": "Kana hormon salgılayan bezler. Hipofiz diğer bezleri yönetir; pankreastaki adacıklar insülin salgılar; böbreklerin tepesindeki böbreküstü bezleri adrenalin ve kortizol üretir. Tiroid bezi bu veri setinde bulunmuyor."
+  },
+  {
+   "id": "lenf",
+   "ad": "Lenf ve bağışıklık sistemi",
+   "latince": "Systema lymphoideum",
+   "organlar": [
+    "dalak",
+    "timus"
+   ],
+   "esanlamlilar": [
+    "lenf",
+    "lenf sistemi",
+    "lenfatik sistem",
+    "bağışıklık sistemi",
+    "immün sistem",
+    "lymphatic system",
+    "bağışıklık"
+   ],
+   "ozet": "Mikroplara karşı savunmayı yürüten organlar. Dalak kanı süzer ve eskiyen alyuvarları ayıklar; timus T hücrelerini olgunlaştırır. Lenf düğümleri ve damarları bu veri setinde bulunmuyor."
+  },
+  {
+   "id": "duyu",
+   "ad": "Duyu organları",
+   "latince": "Organa sensuum",
+   "organlar": [
+    "goz",
+    "kulak",
+    "dil"
+   ],
+   "esanlamlilar": [
+    "duyu",
+    "duyu organları",
+    "duyu sistemi",
+    "beş duyu",
+    "sense organs",
+    "duyular"
+   ],
+   "ozet": "Görme, işitme ve tat duyusunun organları. Dokunma duyusu deride, koku ise burun boşluğunun tavanındaki hücrelerdedir."
+  },
+  {
+   "id": "ortu",
+   "ad": "Örtü sistemi",
+   "latince": "Integumentum commune",
+   "organlar": [
+    "deri"
+   ],
+   "esanlamlilar": [
+    "örtü sistemi",
+    "deri sistemi",
+    "integumentary system"
+   ],
+   "ozet": "Deri ve kıllar."
+  },
+  {
+   "id": "sinir",
+   "ad": "Sinir sistemi",
+   "latince": "Systema nervosum",
+   "organlar": [
+    "beyin"
+   ],
+   "esanlamlilar": [
+    "sinir sistemi",
+    "merkezi sinir sistemi",
+    "nervous system",
+    "sinirler"
+   ],
+   "ozet": "Bu sürümde sinir sisteminden yalnızca beyin modellendi."
+  }
+ ],
+ "eksikler": [
+  {
+   "ad": "Tiroid bezi",
+   "esanlamlilar": [
+    "tiroid",
+    "tiroid bezi",
+    "kalkan bezi",
+    "thyroid",
+    "thyroid gland"
+   ],
+   "oneriler": [
+    "girtlak",
+    "hipofiz"
+   ]
+  },
+  {
+   "ad": "Omurilik",
+   "esanlamlilar": [
+    "omurilik",
+    "spinal kord",
+    "spinal cord",
+    "medulla spinalis"
+   ],
+   "oneriler": [
+    "iskelet",
+    "beyin"
+   ]
+  },
+  {
+   "ad": "İç ve orta kulak",
+   "esanlamlilar": [
+    "iç kulak",
+    "orta kulak",
+    "kulak zarı",
+    "salyangoz",
+    "koklea",
+    "cochlea",
+    "kemikçikler",
+    "çekiç örs üzengi"
+   ],
+   "oneriler": [
+    "kulak",
+    "kafatasi"
+   ]
+  },
+  {
+   "ad": "Kadın üreme organları",
+   "esanlamlilar": [
+    "rahim",
+    "uterus",
+    "yumurtalık",
+    "over",
+    "ovary",
+    "vajina",
+    "fallop tüpü",
+    "meme"
+   ],
+   "oneriler": [
+    "ureme",
+    "mesane"
+   ]
+  },
+  {
+   "ad": "Lenf düğümleri",
+   "esanlamlilar": [
+    "lenf düğümü",
+    "lenf bezi",
+    "lenf nodu",
+    "lymph node",
+    "bademcik",
+    "tonsil"
+   ],
+   "oneriler": [
+    "dalak",
+    "timus"
+   ]
+  },
+  {
+   "ad": "Tükürük bezleri",
+   "esanlamlilar": [
+    "tükürük bezi",
+    "parotis",
+    "salivary gland"
+   ],
+   "oneriler": [
+    "dil"
+   ]
+  },
+  {
+   "ad": "Burun boşluğu",
+   "esanlamlilar": [
+    "burun boşluğu",
+    "sinüs",
+    "sinüsler",
+    "nasal cavity"
+   ],
+   "oneriler": [
+    "kafatasi",
+    "girtlak"
+   ]
+  }
+ ]
+}

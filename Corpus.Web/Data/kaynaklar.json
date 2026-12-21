@@ -1,0 +1,61 @@
+{
+  "kaynaklar": [
+    {
+      "ad": "BodyParts3D",
+      "yazar": "The Database Center for Life Science (DBCLS), Japonya",
+      "lisans": "CC BY 4.0",
+      "lisansUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "url": "https://dbarchive.biosciencedbc.jp/en/bodyparts3d/",
+      "kullanim": "Kalp, kafatası, beyin, akciğerin bronş ağacı ve damarları; ayrıca iskelet, böbrekler, idrar kesesi, mide, pankreas, dalak, bağırsaklar, karaciğerin damar ve safra ağacı, büyük damarlar, gırtlak ve diyafram. Hepsi @dagno/anatomy-model npm paketindeki BodyParts3D 4.0 kopyasından, aynı vücut koordinatlarında alındı.",
+      "organlar": [
+        "kalp",
+        "kafatasi",
+        "beyin",
+        "akciger",
+        "iskelet",
+        "bobrek",
+        "mesane",
+        "mide",
+        "pankreas",
+        "dalak",
+        "bagirsak",
+        "karaciger",
+        "damarlar",
+        "girtlak",
+        "diyafram"
+      ]
+    },
+    {
+      "ad": "BodyParts3D (Somakine paketi)",
+      "yazar": "DBCLS; npm paketi @somakine/bodyparts3d-musculoskeletal",
+      "lisans": "CC BY 4.0",
+      "lisansUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "url": "https://www.npmjs.com/package/@somakine/bodyparts3d-musculoskeletal",
+      "kullanim": "Sağ uyluk kemiği (femur) ve diz kapağı, daha ayrıntılı ağ.",
+      "organlar": [
+        "uyluk"
+      ]
+    },
+    {
+      "ad": "Z-Anatomy",
+      "yazar": "Gauthier Kervyn, Marcin Zielinski (BodyParts3D tabanlı)",
+      "lisans": "CC BY-SA 4.0",
+      "lisansUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "url": "https://www.z-anatomy.com/",
+      "kullanim": "Akciğerin beş lob yüzeyi. @authorod/svitylo-3d-anatomy-data 1.2.0 paketinden alındı. Bu yüzden akciger.glb dosyası CC BY-SA 4.0 ile paylaşılır.",
+      "organlar": [
+        "akciger"
+      ]
+    },
+    {
+      "ad": "Three.js r170",
+      "yazar": "three.js yazarları",
+      "lisans": "MIT",
+      "lisansUrl": "https://github.com/mrdoob/three.js/blob/dev/LICENSE",
+      "url": "https://threejs.org/",
+      "kullanim": "3B sahne, yükleyici ve kamera kontrolü.",
+      "organlar": []
+    }
+  ],
+  "degisiklikler": "Parçalar birleştirildi ve gruplandı, her organ ortalanıp ölçeklendi; vücuttaki yerini korumak için her organın merkezi ve ölçeği ayrıca saklandı. İskeletin üçgen sayısı azaltıldı. Türkçe adlar ve açıklamalar eklendi. Uyluk kemiğinin bölgeleri (baş, boyun, trokanter, cisim, kondiller) geometriden hesaplandı; sınırları yaklaşıktır."
+}

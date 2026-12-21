@@ -1,0 +1,174 @@
+@model AnaSayfaModel
+@{
+    ViewData["Title"] = "Corpus · 3B anatomi atlası";
+}
+  <canvas id="sahne" aria-label="3B anatomi sahnesi"></canvas>
+  @* Açılış: "Corpus" harfleri bir pencere; içlerinden kesit dokusu görünür, sonra kamera "o"nun içine dalar *@
+  <div class="acilis" id="acilis" aria-hidden="true">
+    <div class="ac-gecis"></div>
+    <svg class="ac-pencere" id="acPencere" viewBox="0 0 960 600">
+      <defs>
+        <clipPath id="acKesim"><text x="480" y="328" text-anchor="middle" class="ac-tip">Corpus</text></clipPath>
+        <radialGradient id="acIsik" cx="44%" cy="48%" r="34%" fx="41%" fy="47%"><stop offset="0%" stop-color="#ffb8aa"/><stop offset="28%" stop-color="#ff6b57"/><stop offset="68%" stop-color="#6e1418"/><stop offset="100%" stop-color="#1c0508"/></radialGradient>
+        <radialGradient id="acIkincil" cx="76%" cy="52%" r="30%"><stop offset="0%" stop-color="#ff6b57" stop-opacity=".55"/><stop offset="65%" stop-color="#4d0d11" stop-opacity=".22"/><stop offset="100%" stop-color="#050507" stop-opacity="0"/></radialGradient>
+        <linearGradient id="acTaramaIsigi" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffb8aa" stop-opacity="0"/><stop offset="50%" stop-color="#ffd5cc" stop-opacity=".34"/><stop offset="100%" stop-color="#ff6b57" stop-opacity="0"/></linearGradient>
+        @* Gren bir kez çizilip önbelleğe alınan gömülü bir resim: canlı filtre değil, dalışta büyürken yük getirmez *@
+        <pattern id="acGren" width="120" height="120" patternUnits="userSpaceOnUse"><image width="120" height="120" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E"/></pattern>
+      </defs>
+      <g clip-path="url(#acKesim)">
+        <rect x="160" y="180" width="640" height="240" fill="url(#acIsik)"/>
+        <rect x="160" y="180" width="640" height="240" fill="url(#acIkincil)"/>
+        <g class="ac-doku" fill="none" stroke-linecap="round">
+          <path d="M312 302 C306 244 374 222 430 250 C468 270 470 338 418 358 C360 378 316 346 312 302 Z" stroke="#ff6b57" stroke-opacity=".34" stroke-width="1.2"/>
+          <path d="M336 300 C332 258 382 242 422 264 C448 278 448 326 412 340 C372 354 340 332 336 300 Z" stroke="#ff9d8d" stroke-opacity=".46" stroke-width="1.4"/>
+          <path d="M362 298 C360 274 390 264 412 276 C428 286 426 314 404 322 C382 330 364 316 362 298 Z" stroke="#efe6da" stroke-opacity=".28" stroke-width="1"/>
+          <ellipse cx="478" cy="298" rx="42" ry="30" transform="rotate(-10 478 298)" stroke="#ff8d7a" stroke-opacity=".30" stroke-width="1.1"/>
+          <ellipse cx="478" cy="298" rx="22" ry="15" transform="rotate(-10 478 298)" stroke="#efe6da" stroke-opacity=".22" stroke-width=".9"/>
+          <path d="M510 296 C516 244 584 228 634 258 C668 278 662 338 610 356 C554 374 504 342 510 296 Z" stroke="#ff6b57" stroke-opacity=".32" stroke-width="1.2"/>
+          <path d="M534 296 C538 260 586 248 620 268 C644 282 638 326 602 338 C564 350 530 326 534 296 Z" stroke="#ff9d8d" stroke-opacity=".40" stroke-width="1.3"/>
+          <path d="M560 296 C562 276 590 268 608 280 C620 288 618 312 598 318 C578 324 558 312 560 296 Z" stroke="#efe6da" stroke-opacity=".24" stroke-width=".9"/>
+          <path d="M270 300 H690 M480 225 V370" stroke="#efe6da" stroke-opacity=".10" stroke-width=".7" stroke-dasharray="3 5"/>
+        </g>
+        <rect class="ac-tarama" x="240" y="210" width="480" height="54" fill="url(#acTaramaIsigi)"/>
+        <rect class="ac-gren" x="160" y="180" width="640" height="240" fill="url(#acGren)"/>
+      </g>
+      <text id="acKenar" x="480" y="328" text-anchor="middle" class="ac-tip" fill="none" stroke="rgba(239,230,218,.28)" stroke-width=".85">Corpus</text>
+    </svg>
+  </div>
+  <div class="glow" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="ust">
+    <a class="marka" href="/" aria-label="Corpus ana ekran"><span>Corpus</span></a>
+    <button class="metin-dugme" id="kaynaklarAc" type="button">Kaynaklar ve lisanslar</button>
+  </header>
+
+  <main class="giris" id="giris">
+    <p class="giris-ust" id="girisUst">Bir organ, kemik ya da sistem adı yaz.</p>
+    <form class="satir" id="form" autocomplete="off" role="search">
+      <label class="gizli" for="istek">Organ, kemik ya da sistem</label>
+      <input id="istek" name="istek" type="text" spellcheck="false" autocapitalize="off" enterkeyhint="go"
+             placeholder="akciğer" maxlength="60" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="oneriler">
+      <button class="gonder" type="submit" aria-label="Göster">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <span class="cizgi" aria-hidden="true"><i id="ilerleme"></i></span>
+      <ul class="oneri-liste" id="oneriler" role="listbox" aria-label="Öneriler" hidden></ul>
+    </form>
+    <div class="mesaj" id="mesaj" role="status" aria-live="polite"></div>
+    <div class="ipuclari" id="ipuclari" aria-label="Örnekler">
+      @foreach (var o in Model.Ornekler)
+      {
+        <button type="button" class="cip">@o</button>
+      }
+    </div>
+    <p class="giris-alt">@Model.OrganSayisi organ · @Model.SistemSayisi sistem · @Model.YapiSayisi.ToString("N0", new System.Globalization.CultureInfo("tr-TR")) yapı · açık lisanslı gerçek anatomi verisi</p>
+  </main>
+
+  <aside class="panel" id="panel" aria-label="Organ bilgisi" hidden>
+    <button class="panel-tutamak" id="panelTutamak" type="button" aria-label="Paneli aç ya da kapat"><span></span></button>
+    <div class="panel-ic">
+      <p class="panel-latin" id="organLatin"></p>
+      <h1 class="panel-baslik" id="organAd"></h1>
+      <p class="panel-ozet" id="organOzet"></p>
+      <dl class="olcu" id="organOlcu" hidden>
+        <div><dt>En</dt><dd id="olcuEn"></dd></div>
+        <div><dt>Boy</dt><dd id="olcuBoy"></dd></div>
+        <div><dt>Derinlik</dt><dd id="olcuDer"></dd></div>
+      </dl>
+      <div class="detay" id="detay" hidden>
+        <div class="detay-ust">
+          <span class="nokta" id="detayNokta"></span>
+          <div>
+            <h2 id="detayAd"></h2>
+            <p class="detay-latin" id="detayLatin"></p>
+          </div>
+          <button class="kapat" id="detayKapat" type="button" aria-label="Seçimi kaldır">×</button>
+        </div>
+        <p id="detayAciklama"></p>
+        <p class="detay-olcu" id="detayOlcu" hidden></p>
+        <div class="detay-dugmeler">
+          <button type="button" class="cip kucuk" id="detayKesit">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18L20 6M7 5h10a2 2 0 012 2v10a2 2 0 01-2 2H7a2 2 0 01-2-2V7a2 2 0 012-2z"/></svg>
+            Kesitini al</button>
+          <button type="button" class="cip kucuk vurgu" id="detayAc" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+            <span id="detayAcYazi">Organı aç</span></button>
+        </div>
+        <p class="not" id="detayNot" hidden>Bölge sınırı yaklaşıktır: kemik tek parça, bu bölge şekle göre hesaplandı.</p>
+      </div>
+      <h3 class="liste-baslik"><span id="listeAd">Parçalar</span> <span class="sayi" id="parcaSayi"></span></h3>
+      <ul class="parcalar" id="parcalar"></ul>
+      <div class="komsu" id="komsu" hidden>
+        <h3 class="liste-baslik">Çevresindeki organlar</h3>
+        <div class="komsu-cipler" id="komsuCip"></div>
+      </div>
+      <p class="panel-kaynak" id="organKaynak"></p>
+      <p class="panel-kaynak">Ölçüler modelin dayandığı yetişkin erkek referans bedeninden alındı; kişiden kişiye değişir.</p>
+    </div>
+  </aside>
+
+  @* Seçilen parçanın etiketi: modeldeki noktadan çıkan ince bir çizgi *@
+  <div class="etiket" id="etiket" aria-hidden="true" hidden>
+    <svg class="etiket-cizgi"><polyline id="etiketCizgi" points="" /></svg>
+    <span class="etiket-nokta" id="etiketNokta"></span>
+    <div class="etiket-kutu" id="etiketKutu"><b id="etiketAd"></b><i id="etiketLatin"></i></div>
+  </div>
+
+  @* Katman soyma: kaslardan iç organlara *@
+  <div class="katman" id="katman" hidden>
+    <div class="katman-adlar">
+      <button type="button" data-katman="0">Kaslar</button>
+      <button type="button" data-katman="1">İskelet</button>
+      <button type="button" data-katman="2">Organlar</button>
+    </div>
+    <input type="range" id="katmanDeger" min="0" max="2" step="0.01" value="0" aria-label="Katman soyma: kaslardan iç organlara">
+  </div>
+
+  <nav class="arac" id="arac" aria-label="Görünüm araçları" hidden>
+    <div class="kesit-ayar" id="kesitAyar" hidden>
+      <div class="eksenler" role="radiogroup" aria-label="Kesit yönü">
+        <button type="button" role="radio" data-eksen="z" aria-checked="true">Ön-arka</button>
+        <button type="button" role="radio" data-eksen="x" aria-checked="false">Sağ-sol</button>
+        <button type="button" role="radio" data-eksen="y" aria-checked="false">Üst-alt</button>
+      </div>
+      <label class="gizli" for="kesitDeger">Kesit konumu</label>
+      <input type="range" id="kesitDeger" min="-1.4" max="1.4" step="0.01" value="0">
+    </div>
+    <div class="arac-dugmeler">
+      <button type="button" class="arac-d" id="dPatlat" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v5M12 16v5M3 12h5M16 12h5M6 6l3 3M15 15l3 3M18 6l-3 3M9 15l-3 3"/></svg>
+        <span>Patlat</span></button>
+      <button type="button" class="arac-d" id="dKesit" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18L20 6M7 5h10a2 2 0 012 2v10a2 2 0 01-2 2H7a2 2 0 01-2-2V7a2 2 0 012-2z"/></svg>
+        <span>Kesit</span></button>
+      <button type="button" class="arac-d" id="dCevre" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.2"/><path d="M12 7.5v7M8 10h8M9.5 21l2.5-6.5 2.5 6.5"/></svg>
+        <span>Vücutta</span></button>
+      <button type="button" class="arac-d" id="dCanli" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg>
+        <span>Canlı</span></button>
+      <button type="button" class="arac-d" id="dSifirla">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 108-8 8 8 0 00-6 2.7M4 4v4h4"/></svg>
+        <span>Görünümü sıfırla</span></button>
+    </div>
+  </nav>
+
+  <div class="ipucu-balon" id="balon" hidden></div>
+  <p class="yardim" id="yardim" hidden>Sürükle: döndür · Kaydır ya da iki parmak: yakınlaş · Dokun: seç</p>
+
+  <dialog class="kaynaklar" id="kaynaklar" aria-labelledby="kaynakBaslik">
+    <div class="kaynaklar-ic">
+      <button class="kapat" id="kaynaklarKapat" type="button" aria-label="Kapat">×</button>
+      <h2 id="kaynakBaslik">Kaynaklar ve lisanslar</h2>
+      <p>Corpus'taki modellerin hiçbiri yapay zekâyla üretilmedi. Hepsi açık lisanslı gerçek anatomi verisinden geliyor.</p>
+      <ul id="kaynakListe"></ul>
+      <p class="not" id="kaynakDegisiklik"></p>
+    </div>
+  </dialog>
+
+@section Scripts {
+  <script type="module" src="~/js/main.js" asp-append-version="true"></script>
+}
+
+<noscript><p class="noscript">Corpus için JavaScript gerekli.</p></noscript>
