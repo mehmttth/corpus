@@ -8,11 +8,10 @@
       "url": "https://dbarchive.biosciencedbc.jp/en/bodyparts3d/",
       "kullanim": "Kalp, kafatası, beyin, akciğerin bronş ağacı ve damarları; ayrıca iskelet, böbrekler, idrar kesesi, mide, pankreas, dalak, bağırsaklar, karaciğerin damar ve safra ağacı, büyük damarlar, gırtlak ve diyafram. Hepsi @dagno/anatomy-model npm paketindeki BodyParts3D 4.0 kopyasından, aynı vücut koordinatlarında alındı.",
       "organlar": [
+        "akciger",
         "kalp",
         "kafatasi",
         "beyin",
-        "akciger",
-        "iskelet",
         "bobrek",
         "mesane",
         "mide",
@@ -22,7 +21,17 @@
         "karaciger",
         "damarlar",
         "girtlak",
-        "diyafram"
+        "diyafram",
+        "iskelet",
+        "goz",
+        "kulak",
+        "dil",
+        "ureme",
+        "hipofiz",
+        "timus",
+        "kaslar",
+        "tiroid",
+        "tukuruk"
       ]
     },
     {
@@ -42,9 +51,40 @@
       "lisans": "CC BY-SA 4.0",
       "lisansUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
       "url": "https://www.z-anatomy.com/",
-      "kullanim": "Akciğerin beş lob yüzeyi. @authorod/svitylo-3d-anatomy-data 1.2.0 paketinden alındı. Bu yüzden akciger.glb dosyası CC BY-SA 4.0 ile paylaşılır.",
+      "kullanim": "Akciğer lobları, tiroid ve paratiroid, omurilik, sinirler, tükürük bezleri, burun boşluğu ve yutak, lenf düğümleri, bademcikler, östaki borusu, yüz ve çiğneme kasları. Latince adların bir bölümü de buradan. @authorod/svitylo-3d-anatomy-data 1.2.0 paketinden alındı. Kafa sinirlerinin bir bölümü University of Dundee (CAHID) \"Cranial Nerves and Foramina\" modelinden (CC BY 4.0) uyarlanmıştır. Bu kaynaktan parça içeren dosyalar (akciger, kaslar, tiroid, omurilik, sinirler, ickulak, tukuruk, burun, lenfdugum ve atlas klasöründeki kas, sinir, duyu, solunum, sindirim, diger) CC BY-SA 4.0 ile paylaşılır.",
       "organlar": [
-        "akciger"
+        "akciger",
+        "kaslar",
+        "tiroid",
+        "omurilik",
+        "sinirler",
+        "ickulak",
+        "tukuruk",
+        "burun",
+        "lenfdugum"
+      ]
+    },
+    {
+      "ad": "OpenEar",
+      "yazar": "D. M. Sieber, S. A. W. Andersen, M. S. Sørensen, P. T. Mikkelsen",
+      "lisans": "CC BY 4.0",
+      "lisansUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "url": "https://doi.org/10.5281/zenodo.4362584",
+      "kullanim": "Kulak zarı, çekiç, örs, üzengi, salyangoz, vestibül ve yarım daire kanalları. Svitylo paketindeki, bedene yerleştirilmiş kopyası kullanıldı.",
+      "organlar": [
+        "ickulak"
+      ]
+    },
+    {
+      "ad": "Human Reference Atlas",
+      "yazar": "Kristen Browne, Heidi Schlehlein ve HuBMAP ekibi",
+      "lisans": "CC BY 4.0",
+      "lisansUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "url": "https://humanatlas.io/3d-reference-library",
+      "kullanim": "Rahim v1.2, yumurtalıklar v1.3, fallop tüpleri v1.2 ve sol meme bezi v1.1 (Visible Human Female). Atlastaki erkek bedene yerleştirilmedi, ayrı model olarak gösterilir.",
+      "organlar": [
+        "kadin",
+        "meme"
       ]
     },
     {
@@ -57,5 +97,5 @@
       "organlar": []
     }
   ],
-  "degisiklikler": "Parçalar birleştirildi ve gruplandı, her organ ortalanıp ölçeklendi; vücuttaki yerini korumak için her organın merkezi ve ölçeği ayrıca saklandı. İskeletin üçgen sayısı azaltıldı. Türkçe adlar ve açıklamalar eklendi. Uyluk kemiğinin bölgeleri (baş, boyun, trokanter, cisim, kondiller) geometriden hesaplandı; sınırları yaklaşıktır."
+  "degisiklikler": "Parçalar birleştirildi ve gruplandı, her organ ortalanıp ölçeklendi; vücuttaki yerini korumak için her organın merkezi ve ölçeği ayrıca saklandı. İskeletin üçgen sayısı azaltıldı. Türkçe adlar ve açıklamalar eklendi. Uyluk kemiğinin bölgeleri (baş, boyun, trokanter, cisim, kondiller) geometriden hesaplandı; sınırları yaklaşıktır. Z-Anatomy parçaları, iki sette ortak olan yapılara göre BodyParts3D bedenine hizalandı. Meme bezinin üçgen sayısı azaltıldı, yağ dokusu alınmadı."
 }

@@ -65,10 +65,12 @@ function makeMaterial(part) {
 function revealUniforms(color) {
   return { y: { value: 1e9 }, on: { value: 1 }, color: { value: new THREE.Color(color) }, band: { value: 0.08 }, sharp: { value: 0 } };
 }
-function patchReveal(mat, R) {
+// sis: çok ince parçalar (lenf düğümleri, sinirler) görünsün diye yüzeyi biraz şişirir
+function patchReveal(mat, R, sis = 0) {
   mat.onBeforeCompile = (sh) => {
     sh.uniforms.uRevY = R.y; sh.uniforms.uRevOn = R.on; sh.uniforms.uRevCol = R.color; sh.uniforms.uRevBand = R.band; sh.uniforms.uRevSharp = R.sharp;
-    sh.vertexShader = 'varying vec3 vRevPos;\n' + sh.vertexShader.replace('#include <project_vertex>',
+    sh.uniforms.uSis = { value: sis };
+    sh.vertexShader = 'varying vec3 vRevPos;\nuniform float uSis;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  transformed += normal * uSis;').replace('#include <project_vertex>',
       '#include <project_vertex>\n  vRevPos = (modelMatrix * vec4(transformed, 1.0)).xyz;');
     sh.fragmentShader = 'varying vec3 vRevPos;\nuniform float uRevY;\nuniform float uRevOn;\nuniform vec3 uRevCol;\nuniform float uRevBand;\nuniform float uRevSharp;\n' + sh.fragmentShader
       .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n  if (uRevOn > 0.5 && vRevPos.y < uRevY) discard;')
@@ -98,7 +100,8 @@ export function frameFor(organs) {
   const box = new THREE.Box3();
   for (const o of organs) box.union(organBox(o));
   const size = box.getSize(new THREE.Vector3());
-  return { c: box.getCenter(new THREE.Vector3()), s: FIT / Math.max(size.x, size.y, size.z) };
+  const s = FIT / Math.max(size.x, size.y, size.z);
+  return { c: box.getCenter(new THREE.Vector3()), s, b: size.multiplyScalar(s) };
 }
 
 export class Viewer {
@@ -203,6 +206,9 @@ export class Viewer {
     const W = this.canvas.clientWidth || window.innerWidth, H = this.canvas.clientHeight || window.innerHeight;
     const a = this.avail || { w: W, h: H };
     const tv = Math.tan(vfov / 2);
+    // Modelin gerçek en ve boyuna göre: uzun ince modeller (iskelet, sinirler) küçük kalmasın
+    const b = this.view && this.view.main.length && this.view.target.b;
+    if (b) return Math.max(b.y / 2 / (tv * a.h / H), Math.max(b.x, b.z * 0.8) / 2 / (tv * a.w / H)) * 1.12 + b.z / 2;
     const half = Math.min(Math.atan(tv * Math.max(0.2, a.w / H)), Math.atan(tv * Math.max(0.2, a.h / H)));
     return (r / Math.sin(half)) * 1.08;
   }
@@ -264,7 +270,8 @@ export class Viewer {
           mat.userData.baseTransparent = true; mat.userData.baseDepthWrite = false;
         } else {
           mat.clippingPlanes = [this.plane];
-          patchReveal(mat, this.reveal.main);
+          const kalin = organ.id === 'lenfdugum' ? 0.009 : organ.id === 'sinirler' || organ.id === 'yapi:sinir' ? 0.004 : 0;
+          patchReveal(mat, this.reveal.main, kalin * organ.yer.olcek / this.view.target.s);
         }
       }
       const geo = o.geometry;
@@ -538,6 +545,8 @@ export class Viewer {
     mat.opacity = op;
     mat.depthWrite = !transparent || ((mat.userData.baseDepthWrite || !baseTransparent) && !(this.selected.size && kind === 'main' && !this.selected.has(this.keyOf(m))));
     mat.emissive.copy(ACCENT).multiplyScalar(hot);
+    // Lenf düğümleri birkaç milimetre: uzaktan da seçilsin diye kendi renginde ışır
+    if (kind === 'main' && m.userData.organ.id === 'lenfdugum' && !hot) mat.emissive.copy(mat.color).multiplyScalar(0.75);
   }
 
   // v: 0 (kaslar) .. 2 (iç organlar)
@@ -600,7 +609,13 @@ export class Viewer {
     return box.isEmpty() ? null : box.getCenter(new THREE.Vector3());
   }
 
-  setExplode(on) { this.explodeTarget = on ? 1 : 0; }
+  setExplode(on) {
+    if (this.explodeTarget === (on ? 1 : 0)) return;
+    this.explodeTarget = on ? 1 : 0;
+    // Ayrılan parçalar yazılara taşmasın: aynı açıdan biraz geri çekil
+    const yon = this.camera.position.clone().sub(this.controls.target).normalize();
+    this.flyTo({ pos: yon.multiplyScalar(this.fitDistance() * (on ? 1.65 : 1)), target: new THREE.Vector3() }, 0.9);
+  }
 
   setLive(on) {
     this.live = on;

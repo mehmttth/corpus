@@ -1,6 +1,7 @@
 // Corpus 2 model üretimi: vücut koordinatlı organlar, iskelet, akış yolları, boyutlar ve sistemler.
-// Kullanım: node build_body.mjs <dagno_model_klasörü>
+// Kullanım: node build_body.mjs <dagno_model_klasörü> <z_anatomy_klasörü> <hra_klasörü>
 //   <dagno_model_klasörü>: @dagno/anatomy-model paketindeki model/ klasörü (atlas.json + body-*.bin.gz)
+//   <z_anatomy_klasörü>, <hra_klasörü>: ek_kaynak.mjs'in başında anlatılan dosyalar
 // Çıktı: ../Corpus.Web/wwwroot/models/<id>.glb, ../Corpus.Web/Data/organs.json güncellenir.
 import fs from 'node:fs';
 import zlib from 'node:zlib';
@@ -12,12 +13,14 @@ import { organs, existing, systems, missing } from './spec_body.mjs';
 import { organs as eskiOrganlar } from './spec.mjs';
 import { tr } from './tr.mjs';
 import { la } from './la.mjs';
+import { zAnatomy, hizala, hra } from './ek_kaynak.mjs';
+import { sade, trEk, laEk, HALK_EK } from './ek_ad.mjs';
 import { weld, incelt, alan, enBuyuk, boruY, derle, yumusat, normaller } from './yuzey.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'Corpus.Web');
 const MODELS = path.join(ROOT, 'wwwroot', 'models');
-const dagnoDir = process.argv[2];
-if (!dagnoDir) { console.error('Kullanım: node build_body.mjs <dagno_model_klasörü>'); process.exit(1); }
+const [dagnoDir, zDir, hraDir] = process.argv.slice(2);
+if (!hraDir) { console.error('Kullanım: node build_body.mjs <dagno_model_klasörü> <z_anatomy_klasörü> <hra_klasörü>'); process.exit(1); }
 await MeshoptSimplifier.ready;
 
 // --- BodyParts3D (dagno paketi) ---
@@ -31,6 +34,12 @@ const partsByName = new Map();
 for (const p of atlas.parts) { if (!partsByName.has(p.name)) partsByName.set(p.name, []); partsByName.get(p.name).push(p); }
 const partById = new Map(atlas.parts.map((p) => [p.id, p]));
 const conceptByName = new Map(atlas.concepts.map((c) => [c.name, c]));
+
+// --- Ek kaynaklar: Z-Anatomy (beden koordinatına hizalanır) ve Human Reference Atlas ---
+const Z = zAnatomy(zDir), HRA = await hra(hraDir);
+{ const h = hizala(Z, atlas.parts); for (const [id, l] of Z.geo) Z.geo.set(id, l.map(h)); }
+// z: yapının ya da üst gruplarından birinin kimliğiyle eşleşen düzenli ifade
+const zSec = (src) => [...Z.geo.keys()].filter((id) => Z.ata(id).some((a) => src.z.test(a)) && !(src.haric && src.haric.test(id)) && (!src.taraf || Z.taraf(id) === src.taraf));
 
 function dagnoGeom(p) {
   const buf = chunk(p.chunk);
@@ -53,6 +62,8 @@ function alanOf(p) {
 }
 
 function resolve(src) {
+  if (src.z) { const l = zSec(src); if (!l.length) throw new Error('boş kaynak: ' + src.z); return l.flatMap((id) => Z.geo.get(id)); }
+  if (src.h) return src.h.flatMap((n) => { if (!HRA.has(n)) throw new Error('HRA parçası yok: ' + n); return HRA.get(n); });
   if (src.sistem) {
     const pool = atlas.parts.filter((p) => p.system === src.sistem && !/papillary/i.test(p.name) && !(src.haric && src.haric.test(p.name)) && (!src.alan || alanOf(p) === src.alan));
     return pool.map(dagnoGeom);
@@ -241,7 +252,7 @@ for (const spec of organs) {
   const entry = {
     id: spec.id, ad: spec.ad, latince: spec.latince, esanlamlilar: spec.esanlamlilar, canli: spec.canli,
     ozet: spec.ozet, model: 'models/' + spec.id + '.glb', yerTutucu: false,
-    kaynaklar: ['BodyParts3D'],
+    kaynaklar: [...new Set(parts.flatMap((x) => x.g.srcs).map((s) => s.split(':')[0]))],
     kaynakParcalar: new Set(parts.flatMap((x) => x.g.srcs)).size,
     yer: { merkez: b.ctr.map(r4), olcek: r4(s) },
     boyut: cm(b.ext),
@@ -298,7 +309,7 @@ const GRUPLAR = [
 
 // Hangi yapı hangi hazır organın içinde: geniş organlar (iskelet, kaslar) en sona
 const organOf = new Map();
-const kaydet = (id, srcs) => { for (const src of srcs) { if (src.z || src.s || src.o) continue; for (const g of resolve(src)) for (const n of g.srcs) { const name = n.replace(/^BodyParts3D: /, ''); if (!organOf.has(name)) organOf.set(name, id); } } };
+const kaydet = (id, srcs) => { for (const src of srcs) { if (src.s || src.o || src.h || (src.z && !(src.z instanceof RegExp))) continue; for (const g of resolve(src)) for (const n of g.srcs) { const name = n.replace(/^[^:]+: /, ''); if (!organOf.has(name)) organOf.set(name, id); } } };
 for (const o of eskiOrganlar) for (const p of o.parcalar) if (p.src) kaydet(o.id, p.src);
 organOf.set('Right femur', 'uyluk'); organOf.set('Right patella', 'uyluk');
 const genis = ['iskelet', 'kaslar'];
@@ -337,6 +348,16 @@ const EXACT = new Set(atlas.parts.map((p) => sideless(p.name).toLowerCase()));
 const atlasDir = path.join(MODELS, 'atlas');
 fs.mkdirSync(atlasDir, { recursive: true });
 const yapilar = [];
+let ekSay = 0;
+const ATLAS_EK = {
+  kemik: [{ z: /^skeletal\.auditory_ossicles$/ }],
+  kas: [{ z: /^muscular\.(masticatory_muscles|epicranius_muscle|facial_muscles)$/ }],
+  sinir: [{ z: /^nervous\.(spinal_cord|autonomic_division_of_peripheral_nervous_system|peripheral_nervous_system)$/, haric: /central_canal|\.(optic|ophthalmic|trochlear)_nerve/ }],
+  duyu: [{ z: /^nervous\.ear$/ }],
+  solunum: [{ z: /^visceral\.(mucosa_of_nasal_cavity|pharynx)$/ }],
+  sindirim: [{ z: /^visceral\.(major_salivary_glands|gingiva|soft_palate|uvula_of_palate)$/, haric: /\.(submandibular|sublingual)_gland/ }],
+  diger: [{ z: /^(visceral\.(thyroid_gland|parathyroid_glands)|lymphoid\.(lymph_nodes|pharyngeal_lymphoid_ring))$/ }],
+};
 const gruplar = [];
 for (const gr of GRUPLAR) {
   const byName = new Map();
@@ -365,6 +386,19 @@ for (const gr of GRUPLAR) {
       ...(latince ? { latince } : {}),
       ...(halk ? { halk } : {}),
       ...(organOf.has(name) ? { organ: organOf.get(name) } : {}),
+    });
+  }
+  // Bu gruba ek kaynaktan gelen yapılar (kimlikler BodyParts3D yapılarından sonra gelsin diye 'e' ile numaralanır)
+  for (const src of ATLAS_EK[gr.id] || []) for (const zid of zSec(src)) {
+    let g = merge(Z.geo.get(zid)); const t = g.idx.length / 3;
+    if (t < 300) g = incelt(g, t * 3);
+    const id = 'e' + (++ekSay), b = bounds(g.pos), en = sade(Z.en(zid)), y = Z.taraf(zid), ad = trEk(Z.en(zid)), latince = laEk(Z.en(zid), Z.la(zid));
+    nodes.push({ key: id, pos: g.pos, nor: g.nor, idx: g.idx });
+    const kucuk = ad.charAt(0).toLocaleLowerCase('tr') + ad.slice(1), halk = HALK_EK[en.toLowerCase()] || (/düğümleri$/.test(ad) ? [ad.toLocaleLowerCase('tr').replace(/leri$/, 'ü')] : null), org = organOf.get(zid);
+    yapilar.push({
+      id, ad: y ? (y === 'l' ? 'Sol ' : 'Sağ ') + kucuk : ad, en: y ? (y === 'l' ? 'Left ' : 'Right ') + en.charAt(0).toLowerCase() + en.slice(1) : en, grup: gr.id, merkez: b.ctr.map(r4), boyut: cm(b.ext),
+      ...(y ? { taban: ad, tabanEn: en } : {}), ...(latince ? { latince } : {}), ...(halk ? { halk } : {}), ...(org ? { organ: org } : {}),
+      kaynak: Z.geo.get(zid)[0].srcs[0].split(':')[0],
     });
   }
   const size = await writeGlb('atlas/' + gr.id, nodes);

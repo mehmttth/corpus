@@ -4,6 +4,8 @@ import { loadCatalog } from './logic/catalog.js';
 import { match, matchStructure, matchMissing, suggest } from './logic/matcher.js';
 import { Viewer, frameFor } from './scene/viewer.js';
 import { UI } from './ui/ui.js';
+import { Quiz, quizItems, MIN_SORU } from './logic/quiz.js';
+import { QuizUI } from './ui/quiz-ui.js';
 
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const mobile = () => window.matchMedia('(max-width: 760px)').matches;
@@ -14,8 +16,10 @@ let busy = false;
 let lastRequest = null;
 
 const viewer = new Viewer(document.getElementById('sahne'), {
-  onHover: (d, x, y) => ui.tooltip(d ? tipText(d) : null, x, y),
+  // Sınavda ad ipucu olmasın
+  onHover: (d, x, y) => ui.tooltip(d && !quiz ? tipText(d) : null, x, y),
   onPick: (d) => {
+    if (quiz) { if (d) sinavCevap(current.mode === 'system' ? d.organ.id : d.part.key); return; }
     if (!d) return select(null);
     select(current.mode === 'system' ? d.organ.id : d.part.key);
   },
@@ -45,7 +49,12 @@ const ui = new UI({
     if (v !== null) ui.showSection(axis, v);
   },
   onOpen: (id) => { const o = catalog.byId.get(id); if (o) request(o.ad); },
-  onReset: () => { viewer.resetView(); ui.showSelection([], null); },
+  onReset: () => {
+    const secili = quiz ? [...viewer.selected] : [];
+    viewer.resetView(); ui.showSelection([], null);
+    if (secili.length) viewer.select(secili); // sınavda gösterilen cevap kaybolmasın
+  },
+  onQuiz: () => sinavAc(),
   onPeel: (v, animate) => viewer.setPeel(v, animate ? 0.9 : 0),
 });
 
@@ -57,7 +66,7 @@ function tipText(d) {
 function layout() {
   const W = window.innerWidth, H = window.innerHeight;
   if (mobile()) {
-    const top = 120, bottom = 150;
+    const top = 120, bottom = quiz ? 350 : 215; // sınav kartı alt paneli kaplar
     viewer.setLayout(0, Math.round((bottom - top) / 2), W, H - top - bottom);
   } else {
     const L = Math.min(340, W * 0.26) + 40;
@@ -92,6 +101,7 @@ function infoFor(key) {
 }
 
 function select(key, keys, label) {
+  if (quiz) return; // sınavda seçimi sınav yönetir
   const ks = keys || (key ? [key] : []);
   viewer.select(ks);
   const info = key ? infoFor(key) : null;
@@ -136,8 +146,8 @@ const GRUP_AD = { kemik: 'kemik', kas: 'kas', arter: 'atardamar', ven: 'toplarda
 function describe(y) {
   const org = y.organ && catalog.byId.get(y.organ);
   const tur = GRUP_AD[y.grup] || 'yapı';
-  const halk = y.halk && !y.ad.toLocaleLowerCase('tr').endsWith(y.halk[0]) ? ` Halk arasında: ${y.halk[0]}.` : '';
-  return `Bir ${tur}.${halk} Kaynaktaki (FMA) adı: ${y.en}.` + (org ? ` ${org.ad} modelinin içinde de yer alır.` : '');
+  const halk = y.halk && !y.ad.toLocaleLowerCase('tr').includes(y.halk[0].slice(0, -1)) ? ` Halk arasında: ${y.halk[0]}.` : '';
+  return `Bir ${tur}.${halk} Kaynaktaki ${y.kaynak ? 'İngilizce' : '(FMA)'} adı: ${y.en}.` + (org ? ` ${org.ad} modelinin içinde de yer alır.` : '');
 }
 
 // Yapı görünümü: seçilen yapılar parlak, aynı gruptan yakındakiler soluk
@@ -176,9 +186,10 @@ function structPlan(res) {
     boyut: items.length === 1 ? first.boyut : null,
     parcalar: mains.flatMap((o) => o.parcalar),
     komsular: owners,
-    kaynaklar: ['BodyParts3D'],
+    kaynaklar: [...new Set(items.map((y) => y.kaynak || 'BodyParts3D'))],
   };
-  const target = { c: center, s: 2.2 / view };
+  const olcek = 2.2 / view;
+  const target = { c: center, s: olcek, b: size.multiplyScalar(olcek).max(new THREE.Vector3(1.2, 1.2, 0.4)) };
   return {
     mode: 'organ', organ: head, focus: [], part: null, label: res.label, struct: true,
     scene: { mode: 'organ', main: mains, near, ghost: null, target },
@@ -224,8 +235,72 @@ function resolve(text) {
   return res;
 }
 
+// --- Sınav: açık organın ya da sistemin parçalarını adından bulma (Türkçe ya da Latince) ---
+let quiz = null;
+let sinavBekliyor = false; // seçilen konu yüklenince sınav başlasın
+let dil = 'tr';
+try { if (localStorage.getItem('sinav-dil') === 'la') dil = 'la'; } catch { /* gizli sekme */ }
+const KONULAR = ['kalp', 'beyin', 'kafatasi', 'iskelet', 'bobrek'];
+
+const quizUI = new QuizUI({
+  onDil: (d) => {
+    dil = d;
+    try { localStorage.setItem('sinav-dil', d); } catch { /* gizli sekme */ }
+    quizUI.dil(d);
+    if (quiz && !quiz.bitti && !quiz.cevaplandi) quizUI.soru(quiz, dil);
+  },
+  onBitir: () => sinavBitir(),
+  onBilmem: () => { if (!quiz) return; quiz.goster(); sinavGoster(); quizUI.sonucGeri(quiz, { durum: 'goster' }, dil); },
+  onSonraki: () => {
+    if (!quiz) return;
+    quiz.sonraki();
+    viewer.select([]); ui.setLabel(null);
+    if (quiz.bitti) quizUI.sonuc(quiz); else quizUI.soru(quiz, dil);
+  },
+  onYeniden: (yanlislar) => sinavBasla(yanlislar && quiz ? quiz.yanlislar : undefined),
+});
+
+function sinavAc() {
+  if (busy || !catalog || quiz) return;
+  if (quizItems(current).length >= MIN_SORU) { sinavBasla(); return; }
+  ui.showQuizTopics(KONULAR.map((id) => catalog.byId.get(id)).filter(Boolean), !!current, (o) => { sinavBekliyor = true; request(o.ad); });
+}
+
+function sinavBasla(sorular) {
+  const items = quizItems(current);
+  if (items.length < MIN_SORU) return;
+  if (!quiz) select(null);
+  quiz = new Quiz(items, { sorular });
+  viewer.select([]); ui.setLabel(null); ui.tooltip(null); ui.clearMessage();
+  quizUI.ac(); quizUI.dil(dil); quizUI.soru(quiz, dil);
+  if (mobile()) { layout(); viewer.flyTo(viewer.homeCamera(), 0.8); }
+}
+
+// Doğru parçayı parlat ve adını etikette göster
+function sinavGoster(key = quiz.soru.key) {
+  viewer.select([key]);
+  ui.setLabel(infoFor(key));
+}
+
+function sinavCevap(key) {
+  const r = quiz.cevapla(key, dil);
+  if (!r) return;
+  if (quiz.cevaplandi) sinavGoster(r.durum === 'dogru' ? key : undefined);
+  quizUI.sonucGeri(quiz, r, dil);
+}
+
+function sinavBitir() {
+  if (!quiz) return;
+  quiz = null;
+  viewer.select([]); ui.setLabel(null);
+  quizUI.kapat();
+  if (mobile()) { layout(); viewer.flyTo(viewer.homeCamera(), 0.8); }
+}
+
 async function request(text) {
   if (busy || !catalog) return;
+  const sinavla = sinavBekliyor;
+  sinavBekliyor = false;
   const res = resolve(text);
   if (res.status === 'empty') { ui.showEmpty(); return; }
   if (res.status === 'missing') { ui.showMissing(res.eksik, res.eksik.oneriler.map((id) => catalog.byId.get(id)).filter(Boolean)); return; }
@@ -235,6 +310,7 @@ async function request(text) {
     return;
   }
   ui.clearMessage();
+  sinavBitir();
   lastRequest = text;
   const plan = planFor(res);
   try { history.replaceState(null, '', '#' + encodeURIComponent(text.trim())); } catch { /* yerel dosyada olmayabilir */ }
@@ -286,8 +362,9 @@ async function request(text) {
   ui.clearMessage();
   ui.setBusy(false);
   ui.input.blur();
-  ui.showView(plan, catalog.byId);
+  ui.showView({ ...plan, sinav: quizItems(plan).length >= MIN_SORU }, catalog.byId);
   busy = false;
+  if (sinavla) { sinavBasla(); return; }
   if (plan.struct && plan.organ.parcalar.length === 1) setTimeout(() => select(plan.organ.parcalar[0].key), reduced ? 0 : 400);
   if (plan.mode === 'organ' && plan.focus.length) {
     setTimeout(() => select(plan.focus.length === 1 ? plan.focus[0] : null, plan.focus, plan.label), reduced ? 0 : 500);

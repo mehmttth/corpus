@@ -82,7 +82,7 @@
      "yaklasik": false,
      "boyut": [
       11.4,
-      21.1,
+      21.2,
       17.1
      ]
     },
@@ -96,7 +96,7 @@
      "kabuk": true,
      "yaklasik": false,
      "boyut": [
-      11.1,
+      11.2,
       19.4,
       18.2
      ]
@@ -128,7 +128,7 @@
      "boyut": [
       12.3,
       9.4,
-      3.7
+      3.8
      ]
     },
     {
@@ -172,7 +172,7 @@
      "yaklasik": false,
      "boyut": [
       10.8,
-      15.7,
+      15.8,
       7.5
      ]
     },
@@ -187,7 +187,7 @@
      "yaklasik": false,
      "boyut": [
       9,
-      18.2,
+      18.3,
       12.4
      ]
     },
@@ -217,7 +217,7 @@
      "yaklasik": false,
      "boyut": [
       24,
-      22.5,
+      22.6,
       15.1
      ]
     }
@@ -225,10 +225,10 @@
    "yer": {
     "merkez": [
      -0.0003,
-     1.3256,
+     1.3252,
      0.0052
     ],
-    "olcek": 7.4397
+    "olcek": 7.4325
    },
    "komsular": [
     "kalp",
@@ -237,7 +237,7 @@
    ],
    "boyut": [
     26.1,
-    29.6,
+    29.7,
     18.6
    ],
    "akislar": [
@@ -246,113 +246,113 @@
      "yol": [
       [
        0.0004,
-       1.0876,
-       -0.0388
+       1.0895,
+       -0.0387
       ],
       [
        0.0006,
-       1.044,
+       1.0459,
        -0.0174
       ],
       [
        -0.0017,
-       1.0064,
+       1.0084,
        -0.0249
       ],
       [
        -0.003,
-       0.9686,
+       0.9706,
        -0.0343
       ],
       [
        -0.0047,
-       0.9312,
+       0.9333,
        -0.037
       ],
       [
        -0.0037,
-       0.8955,
+       0.8976,
        -0.0457
       ],
       [
        -0.014,
-       0.8594,
+       0.8615,
        -0.0426
       ],
       [
        -0.0051,
-       0.8203,
-       -0.0498
+       0.8225,
+       -0.0497
       ],
       [
        -0.0026,
-       0.7821,
-       -0.0613
+       0.7843,
+       -0.0612
       ],
       [
        -0.0121,
-       0.7449,
-       -0.0631
+       0.7471,
+       -0.063
       ],
       [
        0.003,
-       0.7093,
-       -0.0753
+       0.7116,
+       -0.0752
       ],
       [
        -0.0016,
-       0.6714,
+       0.6737,
        -0.0727
       ],
       [
-       -0.0059,
-       0.6341,
-       -0.0859
+       -0.0058,
+       0.6364,
+       -0.0858
       ],
       [
        -0.0069,
-       0.5958,
-       -0.0896
+       0.5982,
+       -0.0895
       ],
       [
        0.0035,
-       0.5575,
-       -0.0969
+       0.5599,
+       -0.0968
       ],
       [
        -0.0056,
-       0.5224,
-       -0.1063
+       0.5248,
+       -0.1062
       ],
       [
        -0.0027,
-       0.4843,
-       -0.1104
+       0.4868,
+       -0.1103
       ],
       [
        -0.0056,
-       0.4483,
-       -0.1215
+       0.4508,
+       -0.1214
       ],
       [
        -0.0044,
-       0.4126,
-       -0.1308
+       0.4152,
+       -0.1307
       ],
       [
        0.006,
-       0.3733,
-       -0.141
+       0.3759,
+       -0.1409
       ],
       [
        -0.0005,
-       0.3372,
-       -0.157
+       0.3398,
+       -0.1568
       ],
       [
        0.0067,
-       0.2966,
-       -0.1665
+       0.2993,
+       -0.1664
       ]
      ]
     },
@@ -360,54 +360,54 @@
      "renk": "#bfe9ff",
      "yol": [
       [
-       -0.133,
-       0.3391,
-       -0.1658
+       -0.1328,
+       0.3417,
+       -0.1656
       ],
       [
-       -0.1335,
-       0.2723,
-       -0.1658
+       -0.1334,
+       0.275,
+       -0.1657
       ],
       [
-       -0.2052,
-       0.206,
-       -0.1655
+       -0.205,
+       0.2087,
+       -0.1653
       ],
       [
-       -0.173,
-       0.1353,
-       -0.1894
+       -0.1729,
+       0.1381,
+       -0.1892
       ],
       [
-       -0.1977,
-       0.063,
-       -0.1902
+       -0.1976,
+       0.0659,
+       -0.19
       ],
       [
-       -0.2501,
-       -0.019,
-       -0.1557
+       -0.2499,
+       -0.016,
+       -0.1555
       ],
       [
-       -0.2749,
-       -0.0767,
-       -0.1606
+       -0.2746,
+       -0.0737,
+       -0.1604
       ],
       [
-       -0.2936,
-       -0.1511,
-       -0.2451
+       -0.2933,
+       -0.148,
+       -0.2449
       ],
       [
-       -0.3171,
-       -0.2145,
-       -0.262
+       -0.3168,
+       -0.2114,
+       -0.2617
       ],
       [
-       -0.3443,
-       -0.3055,
-       -0.3047
+       -0.3439,
+       -0.3022,
+       -0.3044
       ]
      ]
     },
@@ -416,53 +416,53 @@
      "yol": [
       [
        0.0208,
-       0.2854,
-       -0.1694
+       0.2881,
+       -0.1692
       ],
       [
-       0.0895,
-       0.2778,
-       -0.1667
+       0.0894,
+       0.2805,
+       -0.1665
       ],
       [
-       0.1361,
-       0.2276,
-       -0.1887
+       0.136,
+       0.2304,
+       -0.1885
       ],
       [
-       0.1894,
-       0.1624,
-       -0.2079
+       0.1893,
+       0.1652,
+       -0.2077
       ],
       [
-       0.25,
-       0.096,
-       -0.2249
+       0.2497,
+       0.0989,
+       -0.2247
       ],
       [
-       0.3003,
-       0.0631,
-       -0.2338
+       0.3,
+       0.066,
+       -0.2336
       ],
       [
-       0.3572,
-       0.0215,
-       -0.2327
+       0.3569,
+       0.0245,
+       -0.2324
       ],
       [
-       0.4103,
-       0.014,
-       -0.2246
+       0.4099,
+       0.017,
+       -0.2244
       ],
       [
-       0.4587,
-       0.0374,
-       -0.2137
+       0.4583,
+       0.0404,
+       -0.2135
       ],
       [
-       0.5079,
-       -0.0194,
-       -0.235
+       0.5075,
+       -0.0165,
+       -0.2348
       ]
      ]
     }
@@ -534,7 +534,7 @@
      "yaklasik": false,
      "boyut": [
       10.2,
-      9.2,
+      9.1,
       9.3
      ]
     },
@@ -548,7 +548,7 @@
      "kabuk": false,
      "yaklasik": false,
      "boyut": [
-      6.8,
+      6.7,
       6.2,
       6.8
      ]
@@ -578,7 +578,7 @@
      "kabuk": false,
      "yaklasik": false,
      "boyut": [
-      5.1,
+      5,
       4.8,
       4.3
      ]
@@ -609,7 +609,7 @@
      "yaklasik": false,
      "boyut": [
       3.2,
-      2.1,
+      2,
       3.2
      ]
     },
@@ -625,7 +625,7 @@
      "boyut": [
       10.1,
       8.6,
-      9
+      8.9
      ]
     },
     {
@@ -638,7 +638,7 @@
      "kabuk": false,
      "yaklasik": false,
      "boyut": [
-      7.6,
+      7.5,
       7.5,
       9.1
      ]
@@ -684,7 +684,7 @@
      "yaklasik": false,
      "boyut": [
       2.3,
-      3.8,
+      3.7,
       2.4
      ]
     },
@@ -706,11 +706,11 @@
    ],
    "yer": {
     "merkez": [
-     0.0216,
-     1.2918,
-     0.0132
+     0.0215,
+     1.2919,
+     0.0133
     ],
-    "olcek": 10.6404
+    "olcek": 10.6698
    },
    "komsular": [
     "akciger",
@@ -718,9 +718,9 @@
     "diyafram"
    ],
    "boyut": [
-    11.6,
+    11.5,
     19,
-    12.7
+    12.6
    ],
    "dosya": 2020804
   },
@@ -817,7 +817,7 @@
      "yaklasik": true,
      "boyut": [
       4.6,
-      5.9,
+      5.8,
       6
      ]
     },
@@ -854,11 +854,11 @@
    ],
    "yer": {
     "merkez": [
-     -0.0909,
+     -0.091,
      0.6757,
      -0.0139
     ],
-    "olcek": 4.6574
+    "olcek": 4.6637
    },
    "komsular": [],
    "boyut": [
@@ -1082,8 +1082,8 @@
      "kabuk": false,
      "yaklasik": false,
      "boyut": [
-      10.6,
-      8.4,
+      10.7,
+      8.5,
       8.4
      ]
     },
@@ -1106,10 +1106,10 @@
    "yer": {
     "merkez": [
      -0.0007,
-     1.607,
-     -0.0136
+     1.6071,
+     -0.0135
     ],
-    "olcek": 10.2526
+    "olcek": 10.2461
    },
    "komsular": [
     "beyin"
@@ -4543,9 +4543,6 @@
     "dili",
     "tongue",
     "lingua",
-    "yutak",
-    "farinks",
-    "pharynx",
     "küçük dil",
     "yutkunma"
    ],
@@ -4641,7 +4638,7 @@
     "testes"
    ],
    "canli": "suzul",
-   "ozet": "Sperm ve erkeklik hormonu testosteron üreten organlar. Kullandığımız veri seti tek bir yetişkin erkek bedeninden oluştuğu için kadın üreme organları (rahim, yumurtalık) bu sürümde yok.",
+   "ozet": "Sperm ve erkeklik hormonu testosteron üreten organlar. Kadın üreme organları ayrı bir modeldir; \"rahim\" yazarak açabilirsin.",
    "model": "models/ureme.glb",
    "yerTutucu": false,
    "kaynaklar": [
@@ -4908,20 +4905,21 @@
    "model": "models/kaslar.glb",
    "yerTutucu": false,
    "kaynaklar": [
-    "BodyParts3D"
+    "BodyParts3D",
+    "Z-Anatomy"
    ],
-   "kaynakParcalar": 368,
+   "kaynakParcalar": 418,
    "yer": {
     "merkez": [
      0,
-     0.7948,
+     0.8427,
      0.001
     ],
-    "olcek": 1.3933
+    "olcek": 1.3137
    },
    "boyut": [
     63.9,
-    157.9,
+    167.5,
     25.1
    ],
    "komsular": [
@@ -4932,7 +4930,7 @@
      "key": "k_bas",
      "ad": "Baş ve boyun kasları",
      "latince": "Musculi capitis et colli",
-     "aciklama": "Başı çeviren, boynu dik tutan ve yutmaya yardım eden kaslar. Yüz ve çiğneme kasları kullandığımız veri setinde yok.",
+     "aciklama": "Başı çeviren, boynu dik tutan ve yutmaya yardım eden kaslar.",
      "renk": "#c9575a",
      "tur": "kas",
      "kabuk": false,
@@ -4941,6 +4939,29 @@
       29.2,
       22.1,
       17.6
+     ]
+    },
+    {
+     "key": "k_yuz",
+     "ad": "Yüz ve çiğneme kasları",
+     "latince": "Musculi faciei et masticatorii",
+     "esanlamlilar": [
+      "yüz kasları",
+      "yüz kası",
+      "mimik kasları",
+      "mimik kası",
+      "çiğneme kasları",
+      "facial muscles"
+     ],
+     "aciklama": "Yüz kasları deriye bağlanır ve gülme, kaş çatma gibi mimikleri yapar. Masseter ile şakak kası alt çeneyi kapatarak çiğnemeyi sağlar.",
+     "renk": "#d9685f",
+     "tur": "kas",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      15.3,
+      17.5,
+      20.5
      ]
     },
     {
@@ -4989,7 +5010,1156 @@
      ]
     }
    ],
-   "dosya": 4186780
+   "dosya": 4769428
+  },
+  {
+   "id": "tiroid",
+   "ad": "Tiroid bezi",
+   "latince": "Glandula thyroidea",
+   "esanlamlilar": [
+    "tiroid",
+    "tiroid bezi",
+    "tiroit",
+    "tiroit bezi",
+    "kalkan bezi",
+    "guatr",
+    "thyroid",
+    "thyroid gland",
+    "glandula thyroidea",
+    "glandula thyreoidea",
+    "paratiroid",
+    "paratiroid bezi",
+    "parathyroid"
+   ],
+   "canli": "suzul",
+   "ozet": "Boynun önünde, gırtlağın hemen altında soluk borusunu saran kelebek biçimli bez. Salgıladığı hormonlar vücudun enerji harcama hızını ayarlar. Arkasındaki dört küçük paratiroid bezi kandaki kalsiyumu dengeler.",
+   "model": "models/tiroid.glb",
+   "yerTutucu": false,
+   "kaynaklar": [
+    "Z-Anatomy",
+    "BodyParts3D"
+   ],
+   "kaynakParcalar": 7,
+   "yer": {
+    "merkez": [
+     -0.0006,
+     1.4362,
+     0.0016
+    ],
+    "olcek": 15.0913
+   },
+   "boyut": [
+    4.9,
+    14.6,
+    4.9
+   ],
+   "komsular": [
+    "girtlak"
+   ],
+   "parcalar": [
+    {
+     "key": "tiroid",
+     "ad": "Tiroid bezi",
+     "latince": "Glandula thyroidea",
+     "aciklama": "Sağ ve sol iki lob, ortada isthmus denen dar bir köprüyle birleşir. T3, T4 ve kalsitonin hormonlarını salgılar; hormon yapmak için iyot kullanır.",
+     "renk": "#c4574f",
+     "tur": "bez",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      4.9,
+      3.4,
+      4.1
+     ]
+    },
+    {
+     "key": "paratiroid",
+     "ad": "Paratiroid bezleri",
+     "latince": "Glandulae parathyroideae",
+     "aciklama": "Tiroidin arka yüzünde duran, genellikle dört tane mercimek büyüklüğünde bez. Parathormon salgılayarak kandaki kalsiyumu yükseltir.",
+     "renk": "#f0c070",
+     "tur": "bez",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      3.6,
+      2.2,
+      0.6
+     ]
+    },
+    {
+     "key": "tiroid_kikirdagi",
+     "ad": "Tiroid kıkırdağı",
+     "latince": "Cartilago thyroidea",
+     "aciklama": "Gırtlağın önündeki kalkan biçimli kıkırdak (âdemelması). Tiroid bezi adını bu kıkırdaktan alır ve hemen altında durur.",
+     "renk": "#cfe0dc",
+     "tur": "kikirdak",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      3.9,
+      4,
+      3.1
+     ]
+    },
+    {
+     "key": "soluk_borusu",
+     "ad": "Soluk borusu",
+     "latince": "Trachea",
+     "aciklama": "Tiroid bezi soluk borusunun üst halkalarına yapışıktır; bu yüzden yutkununca gırtlakla birlikte yukarı kalkar.",
+     "renk": "#7fd1c7",
+     "tur": "kikirdak",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      2.6,
+      11.1,
+      3.3
+     ]
+    }
+   ],
+   "dosya": 667692
+  },
+  {
+   "id": "omurilik",
+   "ad": "Omurilik",
+   "latince": "Medulla spinalis",
+   "esanlamlilar": [
+    "omurilik",
+    "omur ilik",
+    "spinal kord",
+    "spinal cord",
+    "medulla spinalis"
+   ],
+   "canli": "suzul",
+   "ozet": "Omurganın içindeki kanaldan aşağı inen, yaklaşık 45 cm uzunluğunda sinir dokusu. Beyinle beden arasında ileti taşır ve bazı refleksleri beyne sormadan yönetir. Kesitini alınca içteki kelebek biçimli boz madde görünür.",
+   "model": "models/omurilik.glb",
+   "yerTutucu": false,
+   "kaynaklar": [
+    "Z-Anatomy"
+   ],
+   "kaynakParcalar": 10,
+   "yer": {
+    "merkez": [
+     -0.0013,
+     1.2287,
+     -0.0526
+    ],
+    "olcek": 3.4118
+   },
+   "boyut": [
+    10.2,
+    64.5,
+    8.3
+   ],
+   "komsular": [
+    "beyin"
+   ],
+   "parcalar": [
+    {
+     "key": "ak_madde",
+     "ad": "Ak madde",
+     "latince": "Substantia alba medullae spinalis",
+     "aciklama": "Omuriliğin dış tabakası. Beyne çıkan duyu yollarını ve beyinden inen hareket yollarını taşır.",
+     "renk": "#efe2c6",
+     "tur": "beyin",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      1.5,
+      48.4,
+      6.2
+     ]
+    },
+    {
+     "key": "on_boynuz",
+     "ad": "Ön boynuzlar",
+     "latince": "Cornua anteriora",
+     "aciklama": "Boz maddenin ön bölümü. Kaslara emir gönderen hareket sinir hücreleri buradadır.",
+     "renk": "#c98a80",
+     "tur": "beyin",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      0.9,
+      48.3,
+      5.7
+     ]
+    },
+    {
+     "key": "arka_boynuz",
+     "ad": "Arka boynuzlar",
+     "latince": "Cornua posteriora",
+     "aciklama": "Boz maddenin arka bölümü. Dokunma, ağrı ve sıcaklık gibi duyu iletilerini karşılar.",
+     "renk": "#b98fae",
+     "tur": "beyin",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      0.8,
+      48.3,
+      6
+     ]
+    },
+    {
+     "key": "sinir_kokleri",
+     "ad": "Omurilik sinir kökleri ve gangliyonlar",
+     "latince": "Radices nervorum spinalium, ganglia spinalia",
+     "aciklama": "Ön kökler hareket, arka kökler duyu taşır. İkisi birleşip 31 çift omurilik sinirini oluşturur.",
+     "renk": "#e8c070",
+     "tur": "beyin",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      5.1,
+      46.4,
+      6.4
+     ]
+    },
+    {
+     "key": "at_kuyrugu",
+     "ad": "At kuyruğu",
+     "latince": "Cauda equina",
+     "aciklama": "Omurilik bel hizasında biter; altındaki sinir kökleri at kuyruğu gibi demet hâlinde aşağı iner.",
+     "renk": "#e0a860",
+     "tur": "beyin",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      10.2,
+      24.4,
+      8.3
+     ]
+    }
+   ],
+   "dosya": 1461576
+  },
+  {
+   "id": "sinirler",
+   "ad": "Sinirler",
+   "latince": "Nervi",
+   "esanlamlilar": [
+    "sinirler",
+    "sinir",
+    "sinir ağı",
+    "çevresel sinirler",
+    "çevresel sinir sistemi",
+    "periferik sinirler",
+    "periferik sinir sistemi",
+    "nerves",
+    "nervi",
+    "peripheral nerves",
+    "peripheral nervous system"
+   ],
+   "canli": "suzul",
+   "ozet": "Beyin ve omurilikten çıkıp bütün bedene dağılan sinirler. 12 çift kafa siniri ile 31 çift omurilik sinirinden oluşur. Tek bir siniri adıyla da arayabilirsin (örneğin \"siyatik sinir\").",
+   "model": "models/sinirler.glb",
+   "yerTutucu": false,
+   "kaynaklar": [
+    "Z-Anatomy"
+   ],
+   "kaynakParcalar": 248,
+   "yer": {
+    "merkez": [
+     -0.0008,
+     0.8372,
+     0.0087
+    ],
+    "olcek": 1.3206
+   },
+   "boyut": [
+    66.8,
+    166.6,
+    25.6
+   ],
+   "komsular": [
+    "omurilik",
+    "beyin"
+   ],
+   "parcalar": [
+    {
+     "key": "kafa_sinirleri",
+     "ad": "Kafa sinirleri",
+     "latince": "Nervi craniales",
+     "esanlamlilar": [
+      "kafa siniri",
+      "kafa sinirleri",
+      "kafa çiftleri",
+      "kraniyal sinirler",
+      "cranial nerves"
+     ],
+     "aciklama": "Doğrudan beyinden çıkan 12 çift sinir. Görme, işitme, yüz hareketleri ve yutmayı yönetir; vagus siniri karna kadar iner.",
+     "renk": "#f0c060",
+     "tur": "beyin",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      15.2,
+      55.9,
+      19.6
+     ]
+    },
+    {
+     "key": "kol_sinirleri",
+     "ad": "Kol sinirleri",
+     "latince": "Plexus brachialis",
+     "esanlamlilar": [
+      "kol siniri",
+      "kol sinirleri",
+      "kol sinir ağı",
+      "brakiyal pleksus"
+     ],
+     "aciklama": "Boyundan çıkan kökler koltuk altında örülüp kol sinir ağını kurar. Buradan median, ulnar ve radyal sinirler ele iner.",
+     "renk": "#e08a5a",
+     "tur": "beyin",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      66.8,
+      77.8,
+      23.5
+     ]
+    },
+    {
+     "key": "kaburga_sinirleri",
+     "ad": "Kaburgalar arası sinirler",
+     "latince": "Nervi intercostales",
+     "aciklama": "Kaburgaların alt kenarı boyunca öne uzanır; kaburgalar arası kasları ve göğüs derisini uyarır.",
+     "renk": "#d8b48a",
+     "tur": "beyin",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      27.5,
+      44.3,
+      20.2
+     ]
+    },
+    {
+     "key": "bacak_sinirleri",
+     "ad": "Bel ve bacak sinirleri",
+     "latince": "Plexus lumbosacralis",
+     "esanlamlilar": [
+      "bacak siniri",
+      "bacak sinirleri",
+      "bel sinirleri",
+      "lumbosakral pleksus"
+     ],
+     "aciklama": "Bel ve sağrı köklerinden doğar. En kalını, kalçadan bacağın arkasına inen siyatik sinirdir; insan bedeninin de en kalın siniridir.",
+     "renk": "#c9a03a",
+     "tur": "beyin",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      31.8,
+      139.3,
+      23.4
+     ]
+    },
+    {
+     "key": "sempatik",
+     "ad": "Sempatik zincir",
+     "latince": "Truncus sympathicus",
+     "aciklama": "Omurganın iki yanındaki sinir düğümü zinciri. Tehlike anında kalbi hızlandıran ve göz bebeğini büyüten sistemin parçasıdır.",
+     "renk": "#a9b8d8",
+     "tur": "beyin",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      5,
+      36.9,
+      9.2
+     ]
+    }
+   ],
+   "dosya": 2855784
+  },
+  {
+   "id": "ickulak",
+   "ad": "Orta ve iç kulak",
+   "latince": "Auris media et interna",
+   "esanlamlilar": [
+    "iç kulak",
+    "orta kulak",
+    "kulak zarı",
+    "salyangoz",
+    "koklea",
+    "cochlea",
+    "kemikçikler",
+    "kulak kemikçikleri",
+    "çekiç örs üzengi",
+    "yarım daire kanalları",
+    "östaki borusu",
+    "denge organı",
+    "auris interna",
+    "auris media",
+    "membrana tympani",
+    "inner ear",
+    "middle ear"
+   ],
+   "canli": "suzul",
+   "ozet": "Şakak kemiğinin içine gömülü işitme ve denge organı (burada sağ kulak). Ses kulak zarını titretir, üç küçük kemik bu titreşimi salyangoza iletir. Yarım daire kanalları başın dönüşünü algılar.",
+   "model": "models/ickulak.glb",
+   "yerTutucu": false,
+   "kaynaklar": [
+    "OpenEar",
+    "Z-Anatomy"
+   ],
+   "kaynakParcalar": 12,
+   "yer": {
+    "merkez": [
+     -0.0304,
+     1.5876,
+     -0.0112
+    ],
+    "olcek": 53.018
+   },
+   "boyut": [
+    4.1,
+    1.7,
+    2.9
+   ],
+   "komsular": [],
+   "parcalar": [
+    {
+     "key": "kulak_zari",
+     "ad": "Kulak zarı",
+     "latince": "Membrana tympani",
+     "aciklama": "Dış kulak yolunun sonundaki, yaklaşık 1 cm çapında ince zar. Ses dalgalarıyla titreşir.",
+     "renk": "#e8c9b0",
+     "tur": "organ",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      0.5,
+      1,
+      1
+     ]
+    },
+    {
+     "key": "cekic",
+     "ad": "Çekiç kemiği",
+     "latince": "Malleus",
+     "aciklama": "Kulak zarına yapışıktır; titreşimi alıp örs kemiğine aktarır.",
+     "renk": "#f2e8d2",
+     "tur": "kemik",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      0.4,
+      0.8,
+      0.3
+     ]
+    },
+    {
+     "key": "ors",
+     "ad": "Örs kemiği",
+     "latince": "Incus",
+     "aciklama": "Çekiç ile üzengi arasındaki ara kemik.",
+     "renk": "#e3d2ae",
+     "tur": "kemik",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      0.3,
+      0.7,
+      0.6
+     ]
+    },
+    {
+     "key": "uzengi",
+     "ad": "Üzengi kemiği",
+     "latince": "Stapes",
+     "aciklama": "İnsan bedeninin en küçük kemiği, yaklaşık 3 mm. Titreşimi iç kulağa aktarır.",
+     "renk": "#cfb98d",
+     "tur": "kemik",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      0.4,
+      0.2,
+      0.3
+     ]
+    },
+    {
+     "key": "salyangoz",
+     "ad": "Salyangoz",
+     "latince": "Cochlea",
+     "aciklama": "Yaklaşık iki buçuk tur sarılan, sıvı dolu kanal. İçindeki tüy hücreleri titreşimi sinir iletisine çevirir.",
+     "renk": "#7fb6d9",
+     "tur": "organ",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      0.5,
+      0.8,
+      1
+     ]
+    },
+    {
+     "key": "yarim_daire",
+     "ad": "Yarım daire kanalları",
+     "latince": "Canales semicirculares",
+     "aciklama": "Birbirine dik üç kanal. İçlerindeki sıvı baş dönünce hareket eder ve dönüş yönü anlaşılır.",
+     "renk": "#8fc9a3",
+     "tur": "organ",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      1,
+      1.3,
+      0.9
+     ]
+    },
+    {
+     "key": "vestibul",
+     "ad": "Vestibül",
+     "latince": "Vestibulum",
+     "aciklama": "Salyangozla kanallar arasındaki boşluk. Başın eğimini ve doğrusal hareketi algılar.",
+     "renk": "#b6a4d6",
+     "tur": "organ",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      0.8,
+      0.9,
+      0.7
+     ]
+    },
+    {
+     "key": "ostaki",
+     "ad": "Östaki borusu",
+     "latince": "Tuba auditiva",
+     "aciklama": "Orta kulağı yutağa bağlar. Yutkununca açılıp kulak zarının iki yanındaki basıncı eşitler.",
+     "renk": "#e3a08a",
+     "tur": "kanal",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      2.1,
+      0.8,
+      1.7
+     ]
+    }
+   ],
+   "dosya": 1143420
+  },
+  {
+   "id": "tukuruk",
+   "ad": "Tükürük bezleri",
+   "latince": "Glandulae salivariae",
+   "esanlamlilar": [
+    "tükürük bezi",
+    "tükürük bezleri",
+    "tükürük",
+    "parotis bezi",
+    "salivary gland",
+    "salivary glands",
+    "glandulae salivariae"
+   ],
+   "canli": "suzul",
+   "ozet": "Ağza tükürük salgılayan üç çift büyük bez. Günde yaklaşık 1 litre tükürük üretir; tükürük lokmayı ıslatır, nişastanın sindirimini başlatır ve dişleri korur.",
+   "model": "models/tukuruk.glb",
+   "yerTutucu": false,
+   "kaynaklar": [
+    "Z-Anatomy",
+    "BodyParts3D"
+   ],
+   "kaynakParcalar": 12,
+   "yer": {
+    "merkez": [
+     -0.0007,
+     1.5469,
+     0.0278
+    ],
+    "olcek": 16.9933
+   },
+   "boyut": [
+    12.9,
+    7.1,
+    7.2
+   ],
+   "komsular": [
+    "dil"
+   ],
+   "parcalar": [
+    {
+     "key": "kulakalti",
+     "ad": "Kulakaltı bezleri",
+     "latince": "Glandulae parotideae",
+     "aciklama": "En büyük tükürük bezi, kulağın önünde ve altında durur. Kabakulak hastalığında şişen bez budur.",
+     "renk": "#d99a6c",
+     "tur": "bez",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      12.9,
+      4.7,
+      4.7
+     ]
+    },
+    {
+     "key": "kulakalti_kanali",
+     "ad": "Kulakaltı bezi kanalları",
+     "latince": "Ductus parotidei",
+     "aciklama": "Yanağın içinden geçip üst ikinci büyük azı dişinin karşısında ağza açılır.",
+     "renk": "#f0d080",
+     "tur": "kanal",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      12.3,
+      1.8,
+      2.3
+     ]
+    },
+    {
+     "key": "cenealti",
+     "ad": "Çenealtı bezleri",
+     "latince": "Glandulae submandibulares",
+     "aciklama": "Alt çenenin iç kenarında durur. Dinlenirken salgılanan tükürüğün büyük kısmını üretir.",
+     "renk": "#c97f5c",
+     "tur": "bez",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      6.2,
+      2.3,
+      2.3
+     ]
+    },
+    {
+     "key": "cenealti_kanali",
+     "ad": "Çenealtı bezi kanalları",
+     "latince": "Ductus submandibulares",
+     "aciklama": "Dilin altından öne uzanır ve dil bağının iki yanında ağza açılır.",
+     "renk": "#e8bf5a",
+     "tur": "kanal",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      5,
+      1.6,
+      2.7
+     ]
+    },
+    {
+     "key": "dilalti",
+     "ad": "Dilaltı bezleri",
+     "latince": "Glandulae sublinguales",
+     "aciklama": "Üç büyük bezin en küçüğü. Ağız tabanında, dilin altında durur.",
+     "renk": "#e2b07e",
+     "tur": "bez",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      4.1,
+      1.3,
+      2.3
+     ]
+    }
+   ],
+   "dosya": 602568
+  },
+  {
+   "id": "burun",
+   "ad": "Burun boşluğu ve yutak",
+   "latince": "Cavitas nasi, pharynx",
+   "esanlamlilar": [
+    "burun boşluğu",
+    "burun içi",
+    "burun",
+    "yutak",
+    "farinks",
+    "pharynx",
+    "nasal cavity",
+    "cavitas nasi",
+    "geniz",
+    "boğaz"
+   ],
+   "canli": "suzul",
+   "ozet": "Havanın ilk geçtiği yer. Burun boşluğunun kıvrımlı duvarı havayı ısıtır, nemlendirir ve tozunu tutar. Yutak burnu ve ağzı gırtlakla yemek borusuna bağlar.",
+   "model": "models/burun.glb",
+   "yerTutucu": false,
+   "kaynaklar": [
+    "Z-Anatomy"
+   ],
+   "kaynakParcalar": 6,
+   "yer": {
+    "merkez": [
+     -0.0007,
+     1.5343,
+     0.0432
+    ],
+    "olcek": 15.9539
+   },
+   "boyut": [
+    6.6,
+    13.8,
+    10.9
+   ],
+   "komsular": [
+    "girtlak",
+    "dil"
+   ],
+   "parcalar": [
+    {
+     "key": "burun_mukozasi",
+     "ad": "Burun boşluğu mukozası",
+     "latince": "Tunica mucosa nasi",
+     "aciklama": "Boşluğu döşeyen nemli, damarı bol zar. Tavanındaki hücreler kokuyu algılar.",
+     "renk": "#d98a86",
+     "tur": "organ",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      2.7,
+      4.7,
+      6.6
+     ]
+    },
+    {
+     "key": "yutak_burun",
+     "ad": "Yutağın burun bölümü (geniz)",
+     "latince": "Pars nasalis pharyngis",
+     "aciklama": "Burun boşluğunun arkasında kalır. Östaki boruları buraya açılır.",
+     "renk": "#e0a48c",
+     "tur": "organ",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      3.5,
+      4.1,
+      3.6
+     ]
+    },
+    {
+     "key": "yutak_agiz",
+     "ad": "Yutağın ağız bölümü",
+     "latince": "Pars oralis pharyngis",
+     "aciklama": "Ağzın arkasındaki, hem havanın hem besinin geçtiği bölüm.",
+     "renk": "#cc7a6c",
+     "tur": "organ",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      6.6,
+      4.4,
+      6.8
+     ]
+    },
+    {
+     "key": "yutak_girtlak",
+     "ad": "Yutağın gırtlak bölümü",
+     "latince": "Pars laryngea pharyngis",
+     "aciklama": "Gırtlağın arkasından yemek borusuna iner.",
+     "renk": "#b8685e",
+     "tur": "organ",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      2.9,
+      5.1,
+      3.2
+     ]
+    },
+    {
+     "key": "yumusak_damak",
+     "ad": "Yumuşak damak ve küçük dil",
+     "latince": "Palatum molle, uvula palatina",
+     "aciklama": "Yutkunurken yukarı kalkıp genzi kapatır, lokmanın burna kaçmasını önler.",
+     "renk": "#e58e92",
+     "tur": "organ",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      3.5,
+      1.4,
+      4.3
+     ]
+    }
+   ],
+   "dosya": 909836
+  },
+  {
+   "id": "lenfdugum",
+   "ad": "Lenf düğümleri ve bademcikler",
+   "latince": "Nodi lymphatici, tonsillae",
+   "esanlamlilar": [
+    "lenf düğümü",
+    "lenf düğümleri",
+    "lenf bezi",
+    "lenf bezleri",
+    "lenf nodu",
+    "lenf nodları",
+    "lymph node",
+    "lymph nodes",
+    "nodus lymphaticus",
+    "nodi lymphatici"
+   ],
+   "canli": "suzul",
+   "ozet": "Lenf sıvısını süzen, fasulye biçimli küçük bağışıklık merkezleri. Bedende yüzlercesi vardır; en çok boyunda, koltuk altında, karında ve kasıkta toplanır. Enfeksiyonda şişip ele gelebilir.",
+   "model": "models/lenfdugum.glb",
+   "yerTutucu": false,
+   "kaynaklar": [
+    "Z-Anatomy"
+   ],
+   "kaynakParcalar": 160,
+   "yer": {
+    "merkez": [
+     -0.0016,
+     0.9623,
+     -0.0012
+    ],
+    "olcek": 1.7275
+   },
+   "boyut": [
+    45.6,
+    127.4,
+    20.6
+   ],
+   "komsular": [
+    "dalak",
+    "timus"
+   ],
+   "parcalar": [
+    {
+     "key": "lenf_bas",
+     "ad": "Baş ve boyun lenf düğümleri",
+     "latince": "Nodi lymphatici capitis et colli",
+     "aciklama": "Ağız, boğaz ve baş derisinden gelen lenfi süzer. Boğaz enfeksiyonunda çene altında şişenler bunlardır.",
+     "renk": "#8fc27a",
+     "tur": "bez",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      13.2,
+      18,
+      17.7
+     ]
+    },
+    {
+     "key": "lenf_kol",
+     "ad": "Koltuk altı ve kol lenf düğümleri",
+     "latince": "Nodi lymphatici membri superioris",
+     "aciklama": "Kolun ve memenin lenfini süzer. Meme kanserinde ilk bakılan düğümler koltuk altındadır.",
+     "renk": "#6fb59a",
+     "tur": "bez",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      45.6,
+      34.5,
+      9.8
+     ]
+    },
+    {
+     "key": "lenf_gogus",
+     "ad": "Göğüs lenf düğümleri",
+     "latince": "Nodi lymphatici thoracis",
+     "aciklama": "Soluk borusu, bronşlar ve kalp çevresinde dizilir; akciğerlerin lenfini süzer.",
+     "renk": "#b5c96a",
+     "tur": "bez",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      18.3,
+      29.9,
+      17.6
+     ]
+    },
+    {
+     "key": "lenf_karin",
+     "ad": "Karın lenf düğümleri",
+     "latince": "Nodi lymphatici abdominis",
+     "aciklama": "Aortun ve bağırsak damarlarının çevresinde durur. Bağırsaktan emilen yağlar lenfle buradan geçer.",
+     "renk": "#d6c35a",
+     "tur": "bez",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      18.7,
+      35.4,
+      11.2
+     ]
+    },
+    {
+     "key": "lenf_legen",
+     "ad": "Leğen lenf düğümleri",
+     "latince": "Nodi lymphatici pelvis",
+     "aciklama": "İliak damarlar boyunca uzanır; mesane, rektum ve üreme organlarının lenfini süzer.",
+     "renk": "#d9a05a",
+     "tur": "bez",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      11.9,
+      18.7,
+      12.6
+     ]
+    },
+    {
+     "key": "lenf_bacak",
+     "ad": "Kasık ve bacak lenf düğümleri",
+     "latince": "Nodi lymphatici membri inferioris",
+     "aciklama": "Bacağın lenfi diz arkasındaki ve kasıktaki düğümlerden geçer.",
+     "renk": "#7fa8d0",
+     "tur": "bez",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      22.2,
+      58,
+      10.6
+     ]
+    },
+    {
+     "key": "bademcikler",
+     "ad": "Bademcikler",
+     "latince": "Tonsillae palatinae",
+     "esanlamlilar": [
+      "bademcik",
+      "bademcikler",
+      "tonsil",
+      "tonsilla",
+      "tonsilla palatina",
+      "tonsils"
+     ],
+     "aciklama": "Boğazın iki yanındaki lenf dokusu. Ağızdan giren mikropları karşılar.",
+     "renk": "#d97a78",
+     "tur": "bez",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      6.3,
+      1,
+      1
+     ]
+    }
+   ],
+   "dosya": 1241984
+  },
+  {
+   "id": "kadin",
+   "ad": "Kadın üreme organları",
+   "latince": "Organa genitalia feminina",
+   "esanlamlilar": [
+    "kadın üreme organları",
+    "kadın üreme",
+    "kadın üreme sistemi",
+    "rahim",
+    "uterus",
+    "döl yatağı",
+    "yumurtalık",
+    "yumurtalıklar",
+    "over",
+    "ovary",
+    "ovaries",
+    "ovarium",
+    "fallop tüpü",
+    "fallop tüpleri",
+    "yumurta kanalı",
+    "tuba uterina",
+    "rahim ağzı",
+    "serviks",
+    "cervix",
+    "female reproductive system"
+   ],
+   "canli": "suzul",
+   "ozet": "Yumurtalıklar yumurta hücresi ve kadınlık hormonlarını üretir. Yumurta, fallop tüpünden rahme iner; gebelikte bebek rahimde büyür. Bu model başka bir veri setinden, gerçek bir kadın bedeninden gelir; bu yüzden atlastaki erkek bedenin içinde değil, tek başına açılır.",
+   "model": "models/kadin.glb",
+   "yerTutucu": false,
+   "kaynaklar": [
+    "Human Reference Atlas"
+   ],
+   "kaynakParcalar": 20,
+   "yer": {
+    "merkez": [
+     -0.013,
+     0.0439,
+     -0.0589
+    ],
+    "olcek": 17.2626
+   },
+   "boyut": [
+    12.7,
+    8.3,
+    6.3
+   ],
+   "komsular": [],
+   "parcalar": [
+    {
+     "key": "rahim",
+     "ad": "Rahim",
+     "latince": "Uterus",
+     "esanlamlilar": [
+      "uterus",
+      "rahim",
+      "döl yatağı"
+     ],
+     "aciklama": "Armut biçimli, kalın kas duvarlı organ. Gebelikte onlarca kat büyür, doğumda kasılarak bebeği dışarı iter.",
+     "renk": "#d0736f",
+     "tur": "organ",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      5.2,
+      3.6,
+      4.4
+     ]
+    },
+    {
+     "key": "rahim_agzi",
+     "ad": "Rahim ağzı",
+     "latince": "Cervix uteri",
+     "esanlamlilar": [
+      "rahim ağzı",
+      "serviks",
+      "cervix",
+      "cervix uteri"
+     ],
+     "aciklama": "Rahmin vajinaya açılan dar alt ucu. Smear testinde hücre örneği buradan alınır.",
+     "renk": "#e5a08e",
+     "tur": "organ",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      3.8,
+      3.3,
+      2.8
+     ]
+    },
+    {
+     "key": "fallop",
+     "ad": "Fallop tüpleri",
+     "latince": "Tubae uterinae",
+     "esanlamlilar": [
+      "fallop tüpü",
+      "fallop tüpleri",
+      "tuba uterina",
+      "yumurta kanalı",
+      "fallopian tube"
+     ],
+     "aciklama": "Yumurtayı yumurtalıktan rahme taşıyan iki ince kanal. Döllenme genellikle burada olur. Uçlarındaki saçaklar yumurtayı yakalar.",
+     "renk": "#e8b27a",
+     "tur": "kanal",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      12.4,
+      4.5,
+      2.4
+     ]
+    },
+    {
+     "key": "yumurtalik",
+     "ad": "Yumurtalıklar",
+     "latince": "Ovaria",
+     "esanlamlilar": [
+      "yumurtalık",
+      "yumurtalıklar",
+      "over",
+      "ovary",
+      "ovarium"
+     ],
+     "aciklama": "Badem büyüklüğünde iki bez. Her ay genellikle bir yumurta bırakır, östrojen ve progesteron salgılar.",
+     "renk": "#f0d3b0",
+     "tur": "bez",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      12.7,
+      2.4,
+      1.1
+     ]
+    }
+   ],
+   "dosya": 1672036
+  },
+  {
+   "id": "meme",
+   "ad": "Meme",
+   "latince": "Mamma",
+   "esanlamlilar": [
+    "meme",
+    "meme bezi",
+    "süt bezi",
+    "süt bezleri",
+    "mamma",
+    "glandula mammaria",
+    "mammary gland",
+    "breast"
+   ],
+   "canli": "suzul",
+   "ozet": "Süt üreten bez (burada sol meme). Loblarda oluşan süt, kanallarla meme ucuna taşınır. Bezi saran yağ dokusu iç yapı görünsün diye modele alınmadı. Gerçek bir kadın bedeninden gelen ayrı bir veri setidir.",
+   "model": "models/meme.glb",
+   "yerTutucu": false,
+   "kaynaklar": [
+    "Human Reference Atlas"
+   ],
+   "kaynakParcalar": 5,
+   "yer": {
+    "merkez": [
+     0.0938,
+     0.4135,
+     0.0555
+    ],
+    "olcek": 19.9427
+   },
+   "boyut": [
+    7.1,
+    11,
+    6.8
+   ],
+   "komsular": [],
+   "parcalar": [
+    {
+     "key": "meme_loblari",
+     "ad": "Süt bezi lobları",
+     "latince": "Lobi glandulae mammariae",
+     "aciklama": "Meme ucunun çevresinde ışınsal dizilen 15-20 lob. Süt bu lobların içindeki keseciklerde üretilir.",
+     "renk": "#e0a39a",
+     "tur": "bez",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      7.1,
+      11,
+      5.5
+     ]
+    },
+    {
+     "key": "sut_kanallari",
+     "ad": "Süt kanalları ve sinüsleri",
+     "latince": "Ductus et sinus lactiferi",
+     "aciklama": "Sütü loblardan meme ucuna taşır; uçtan hemen önce hafifçe genişler.",
+     "renk": "#f0d9a0",
+     "tur": "kanal",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      5.7,
+      10.1,
+      5.7
+     ]
+    },
+    {
+     "key": "meme_ucu",
+     "ad": "Meme ucu ve areola",
+     "latince": "Papilla mammaria, areola mammae",
+     "aciklama": "Süt kanallarının açıldığı uç ve çevresindeki koyu halka.",
+     "renk": "#b8706a",
+     "tur": "organ",
+     "kabuk": false,
+     "yaklasik": false,
+     "boyut": [
+      2.4,
+      2.5,
+      1.3
+     ]
+    }
+   ],
+   "dosya": 643140
   }
  ],
  "sistemler": [
@@ -4998,6 +6168,7 @@
    "ad": "Solunum sistemi",
    "latince": "Systema respiratorium",
    "organlar": [
+    "burun",
     "girtlak",
     "akciger",
     "diyafram"
@@ -5011,7 +6182,7 @@
     "respiratory system",
     "respiratuar sistem"
    ],
-   "ozet": "Havayı içeri alıp oksijeni kana geçiren, karbondioksiti dışarı atan organlar. Hava gırtlaktan soluk borusuna, oradan bronşlarla akciğerlere iner; diyafram bu hareketi sağlar."
+   "ozet": "Havayı içeri alıp oksijeni kana geçiren, karbondioksiti dışarı atan organlar. Hava burun boşluğundan ve gırtlaktan soluk borusuna, oradan bronşlarla akciğerlere iner; diyafram bu hareketi sağlar."
   },
   {
    "id": "dolasim",
@@ -5037,6 +6208,7 @@
    "ad": "Sindirim sistemi",
    "latince": "Systema digestorium",
    "organlar": [
+    "tukuruk",
     "mide",
     "karaciger",
     "pankreas",
@@ -5154,6 +6326,7 @@
    "latince": "Systema endocrinum",
    "organlar": [
     "hipofiz",
+    "tiroid",
     "timus",
     "pankreas",
     "bobrek"
@@ -5166,13 +6339,14 @@
     "hormonlar",
     "endocrine system"
    ],
-   "ozet": "Kana hormon salgılayan bezler. Hipofiz diğer bezleri yönetir; pankreastaki adacıklar insülin salgılar; böbreklerin tepesindeki böbreküstü bezleri adrenalin ve kortizol üretir. Tiroid bezi bu veri setinde bulunmuyor."
+   "ozet": "Kana hormon salgılayan bezler. Hipofiz diğer bezleri yönetir; tiroid enerji harcama hızını ayarlar; pankreastaki adacıklar insülin salgılar; böbreklerin tepesindeki böbreküstü bezleri adrenalin ve kortizol üretir."
   },
   {
    "id": "lenf",
    "ad": "Lenf ve bağışıklık sistemi",
    "latince": "Systema lymphoideum",
    "organlar": [
+    "lenfdugum",
     "dalak",
     "timus"
    ],
@@ -5185,7 +6359,7 @@
     "lymphatic system",
     "bağışıklık"
    ],
-   "ozet": "Mikroplara karşı savunmayı yürüten organlar. Dalak kanı süzer ve eskiyen alyuvarları ayıklar; timus T hücrelerini olgunlaştırır. Lenf düğümleri ve damarları bu veri setinde bulunmuyor."
+   "ozet": "Mikroplara karşı savunmayı yürüten organlar. Dalak kanı süzer ve eskiyen alyuvarları ayıklar; timus T hücrelerini olgunlaştırır. Lenf düğümleri lenf sıvısını süzer. Lenf damarları bu veri setinde bulunmuyor."
   },
   {
    "id": "duyu",
@@ -5194,7 +6368,9 @@
    "organlar": [
     "goz",
     "kulak",
-    "dil"
+    "ickulak",
+    "dil",
+    "burun"
    ],
    "esanlamlilar": [
     "duyu",
@@ -5204,137 +6380,65 @@
     "sense organs",
     "duyular"
    ],
-   "ozet": "Görme, işitme ve tat duyusunun organları. Koku duyusu ise burun boşluğunun tavanındaki hücrelerdedir."
+   "ozet": "Görme, işitme, koku ve tat duyusunun organları. Koku, burun boşluğunun tavanındaki hücrelerle algılanır."
   },
   {
    "id": "sinir",
    "ad": "Sinir sistemi",
    "latince": "Systema nervosum",
    "organlar": [
-    "beyin"
+    "beyin",
+    "omurilik",
+    "sinirler"
    ],
    "esanlamlilar": [
     "sinir sistemi",
     "merkezi sinir sistemi",
-    "nervous system",
-    "sinirler"
+    "nervous system"
    ],
-   "ozet": "Bu sürümde sinir sisteminden yalnızca beyin modellendi."
+   "ozet": "Beyin ve omurilik merkezi sinir sistemini kurar; sinirler buradan bütün bedene dağılır. Duyuları toplar, kararı verir, kaslara emir gönderir."
   }
  ],
  "eksikler": [
   {
-   "ad": "Tiroid bezi",
+   "ad": "Vajina",
    "esanlamlilar": [
-    "tiroid",
-    "tiroid bezi",
-    "kalkan bezi",
-    "thyroid",
-    "thyroid gland",
-    "glandula thyroidea"
-   ],
-   "oneriler": [
-    "girtlak",
-    "hipofiz"
-   ]
-  },
-  {
-   "ad": "Omurilik",
-   "esanlamlilar": [
-    "omurilik",
-    "spinal kord",
-    "spinal cord",
-    "medulla spinalis"
-   ],
-   "oneriler": [
-    "iskelet",
-    "beyin"
-   ]
-  },
-  {
-   "ad": "İç ve orta kulak",
-   "esanlamlilar": [
-    "iç kulak",
-    "orta kulak",
-    "kulak zarı",
-    "salyangoz",
-    "koklea",
-    "cochlea",
-    "kemikçikler",
-    "çekiç örs üzengi",
-    "auris interna",
-    "auris media",
-    "membrana tympani"
-   ],
-   "oneriler": [
-    "kulak",
-    "kafatasi"
-   ]
-  },
-  {
-   "ad": "Kadın üreme organları",
-   "esanlamlilar": [
-    "rahim",
-    "uterus",
-    "yumurtalık",
-    "over",
-    "ovary",
     "vajina",
-    "fallop tüpü",
-    "meme",
-    "ovarium",
-    "vagina",
-    "tuba uterina",
-    "mamma"
+    "vagina"
    ],
    "oneriler": [
-    "ureme",
+    "kadin",
     "mesane"
    ]
   },
   {
-   "ad": "Lenf düğümleri",
+   "ad": "Lenf damarları",
    "esanlamlilar": [
-    "lenf düğümü",
-    "lenf bezi",
-    "lenf nodu",
-    "lymph node",
-    "bademcik",
-    "tonsil",
-    "nodus lymphaticus",
-    "nodi lymphatici",
-    "tonsilla"
+    "lenf damarı",
+    "lenf damarları",
+    "lymphatic vessel",
+    "göğüs kanalı",
+    "ductus thoracicus",
+    "thoracic duct"
    ],
    "oneriler": [
-    "dalak",
-    "timus"
+    "lenfdugum",
+    "dalak"
    ]
   },
   {
-   "ad": "Tükürük bezleri",
+   "ad": "Burun sinüsleri",
    "esanlamlilar": [
-    "tükürük bezi",
-    "parotis",
-    "salivary gland",
-    "glandula parotidea",
-    "glandula parotis"
-   ],
-   "oneriler": [
-    "dil"
-   ]
-  },
-  {
-   "ad": "Burun boşluğu",
-   "esanlamlilar": [
-    "burun boşluğu",
     "sinüs",
     "sinüsler",
-    "nasal cavity",
-    "cavitas nasi"
+    "burun sinüsü",
+    "burun sinüsleri",
+    "paranasal sinus",
+    "sinus paranasales"
    ],
    "oneriler": [
-    "kafatasi",
-    "girtlak"
+    "burun",
+    "kafatasi"
    ]
   }
  ]

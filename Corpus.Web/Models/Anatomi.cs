@@ -71,7 +71,8 @@ public sealed record Yapi(
     string? TabanEn = null,
     string? Latince = null,
     string[]? Halk = null,
-    string? Organ = null);
+    string? Organ = null,
+    string? Kaynak = null);
 
 public sealed record YapiAtlasi(IReadOnlyList<YapiGrubu> Gruplar, IReadOnlyList<Yapi> Yapilar);
 

@@ -67,6 +67,10 @@ export class UI {
     $('detayAc').addEventListener('click', () => this.current && this.current.ac && h.onOpen(this.current.ac));
     $('panelTutamak').addEventListener('click', () => this.panel.classList.toggle('acik'));
 
+    // Sınav
+    $('sinavAc').addEventListener('click', () => h.onQuiz());
+    $('panelSinav').addEventListener('click', () => h.onQuiz());
+
     // Kaynaklar penceresi
     const dlg = $('kaynaklar');
     $('kaynaklarAc').addEventListener('click', () => dlg.showModal());
@@ -275,6 +279,20 @@ export class UI {
     this.msg.replaceChildren(p, row);
   }
 
+  // Sınav konusu seçimi. acik: ekranda soru çıkmayan bir görünüm var
+  showQuizTopics(organs, acik, onPick) {
+    this.msg.dataset.tur = 'bilinmiyor';
+    const p = document.createElement('p');
+    p.textContent = acik ? 'Bu görünümde sınav için yeterli parça yok. Şunlardan birini seç:' : 'Neyi çalışalım?';
+    const row = document.createElement('div'); row.className = 'oneriler';
+    row.append(...organs.map((o) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'cip'; b.textContent = o.ad;
+      b.addEventListener('click', () => onPick(o));
+      return b;
+    }));
+    this.msg.replaceChildren(p, row);
+  }
+
   showEmpty() {
     this.msg.dataset.tur = 'bilinmiyor';
     this.msg.textContent = 'Önce bir organ, kemik ya da sistem adı yaz.';
@@ -305,6 +323,8 @@ export class UI {
     $('organAd').textContent = head.ad;
     $('organLatin').textContent = head.latince;
     $('organOzet').textContent = head.ozet;
+
+    $('panelSinav').hidden = !view.sinav;
 
     // Ölçü: yalnızca organ görünümünde
     const olcu = $('organOlcu');
@@ -341,6 +361,9 @@ export class UI {
 
     const src = isSys ? [...new Set(view.organs.flatMap((o) => o.kaynaklar))] : head.kaynaklar;
     $('organKaynak').textContent = `Model: ${src.join(' ve ')}`;
+    // Kadın organları ayrı bir veri setinden gelir
+    const kadin = src.length > 0 && src.every((s) => s === 'Human Reference Atlas');
+    $('olcuNotu').textContent = `Ölçüler modelin dayandığı yetişkin ${kadin ? 'kadın' : 'erkek'} referans bedeninden alındı; kişiden kişiye değişir.`;
 
     $('detay').hidden = true;
     this.current = null;

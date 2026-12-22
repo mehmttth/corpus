@@ -15,6 +15,8 @@
         @* Gren bir kez çizilip önbelleğe alınan gömülü bir resim: canlı filtre değil, dalışta büyürken yük getirmez *@
         <pattern id="acGren" width="120" height="120" patternUnits="userSpaceOnUse"><image width="120" height="120" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E"/></pattern>
       </defs>
+      @* Kenar çizgisi dolgunun altında: harflerin üst üste binen iç çizgileri görünmesin *@
+      <text id="acKenar" x="480" y="328" text-anchor="middle" class="ac-tip" fill="none" stroke="rgba(239,230,218,.28)" stroke-width=".85">Corpus</text>
       <g clip-path="url(#acKesim)">
         <rect x="160" y="180" width="640" height="240" fill="url(#acIsik)"/>
         <rect x="160" y="180" width="640" height="240" fill="url(#acIkincil)"/>
@@ -32,7 +34,6 @@
         <rect class="ac-tarama" x="240" y="210" width="480" height="54" fill="url(#acTaramaIsigi)"/>
         <rect class="ac-gren" x="160" y="180" width="640" height="240" fill="url(#acGren)"/>
       </g>
-      <text id="acKenar" x="480" y="328" text-anchor="middle" class="ac-tip" fill="none" stroke="rgba(239,230,218,.28)" stroke-width=".85">Corpus</text>
     </svg>
   </div>
   <div class="glow" aria-hidden="true"></div>
@@ -40,7 +41,10 @@
 
   <header class="ust">
     <a class="marka" href="/" aria-label="Corpus ana ekran"><span>Corpus</span></a>
-    <button class="metin-dugme" id="kaynaklarAc" type="button">Kaynaklar ve lisanslar</button>
+    <div class="ust-sag">
+      <button class="metin-dugme" id="sinavAc" type="button">Sınav modu</button>
+      <button class="metin-dugme" id="kaynaklarAc" type="button">Kaynaklar<span class="uzun"> ve lisanslar</span></button>
+    </div>
   </header>
 
   <main class="giris" id="giris">
@@ -71,6 +75,7 @@
       <p class="panel-latin" id="organLatin"></p>
       <h1 class="panel-baslik" id="organAd"></h1>
       <p class="panel-ozet" id="organOzet"></p>
+      <button type="button" class="cip kucuk vurgu panel-sinav" id="panelSinav" hidden>Kendini sına</button>
       <dl class="olcu" id="organOlcu" hidden>
         <div><dt>En</dt><dd id="olcuEn"></dd></div>
         <div><dt>Boy</dt><dd id="olcuBoy"></dd></div>
@@ -104,9 +109,42 @@
         <div class="komsu-cipler" id="komsuCip"></div>
       </div>
       <p class="panel-kaynak" id="organKaynak"></p>
-      <p class="panel-kaynak">Ölçüler modelin dayandığı yetişkin erkek referans bedeninden alındı; kişiden kişiye değişir.</p>
+      <p class="panel-kaynak" id="olcuNotu">Ölçüler modelin dayandığı yetişkin erkek referans bedeninden alındı; kişiden kişiye değişir.</p>
     </div>
   </aside>
+
+  @* Sınav kartı: bilgi panelinin yerine gelir, sorulan parça modelde bulunur *@
+  <section class="sinav" id="sinav" aria-label="Sınav" hidden>
+    <div class="sinav-ust">
+      <div class="sinav-dil" role="radiogroup" aria-label="Soru dili">
+        <button type="button" role="radio" data-dil="tr" aria-checked="true">Türkçe</button>
+        <button type="button" role="radio" data-dil="la" aria-checked="false">Latince</button>
+      </div>
+      <button class="kapat" id="sinavKapat" type="button" aria-label="Sınavı kapat">×</button>
+    </div>
+    <div class="sinav-cubuk" aria-hidden="true"><i id="sinavIlerleme"></i></div>
+    <div id="sinavSoruAlani">
+      <p class="sinav-sayi"><span id="sinavSira"></span><span id="sinavPuan"></span></p>
+      <p class="sinav-komut">Modelde göster</p>
+      <h2 class="sinav-soru" id="sinavSoru" aria-live="polite"></h2>
+      <p class="sinav-geri" id="sinavGeri" role="status"></p>
+      <div class="sinav-dugmeler">
+        <button type="button" class="cip kucuk" id="sinavBilmem">Bilmiyorum, göster</button>
+        <button type="button" class="cip kucuk vurgu" id="sinavSonraki" hidden>Sonraki soru</button>
+      </div>
+      <p class="not sinav-not">İçeride kalan parçalar için Patlat ya da Kesit'i kullan.</p>
+    </div>
+    <div id="sinavSonuc" hidden>
+      <h2 class="sinav-soru" id="sinavSonucPuan"></h2>
+      <p class="sinav-geri" id="sinavSonucNot"></p>
+      <ul class="sinav-liste" id="sinavListe"></ul>
+      <div class="sinav-dugmeler">
+        <button type="button" class="cip kucuk vurgu" id="sinavYanlislar">Bilemediklerimi sor</button>
+        <button type="button" class="cip kucuk" id="sinavYeniden">Baştan başla</button>
+        <button type="button" class="cip kucuk" id="sinavCik">Bitir</button>
+      </div>
+    </div>
+  </section>
 
   @* Seçilen parçanın etiketi: modeldeki noktadan çıkan ince bir çizgi *@
   <div class="etiket" id="etiket" aria-hidden="true" hidden>
