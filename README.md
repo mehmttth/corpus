@@ -1,5 +1,7 @@
 # Corpus
 
+**Canlı site:** https://mehmttth.github.io/corpus/
+
 Etkileşimli 3B anatomi atlası. Ortadaki kutuya bir organ ya da sistem adı yazılır. Kutu sola çekilir, istenen organ ortada taranarak oluşur, çevresindeki organlar yarı saydam gelir. Parçalara dokunulunca Türkçe adı, Latincesi, açıklaması ve boyutu çıkar; tek dokunuşla o parçanın kesiti alınır.
 
 Web II (BİLP2135) final projesi. **Teknoloji:** HTML, CSS, JavaScript (ES modülleri) ve Three.js r170. Sunucu kodu, veritabanı ve derleme adımı yok.
