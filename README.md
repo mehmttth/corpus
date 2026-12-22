@@ -2,7 +2,7 @@
 
 Etkileşimli 3B anatomi atlası. Ortadaki kutuya bir organ ya da sistem adı yazılır. Kutu sola çekilir, istenen organ ortada taranarak oluşur, çevresindeki organlar yarı saydam gelir. Parçalara dokunulunca Türkçe adı, Latincesi, açıklaması ve boyutu çıkar; tek dokunuşla o parçanın kesiti alınır.
 
-Web II (BİLP2135) final projesi. **Teknoloji:** ASP.NET Core MVC (.NET 10), Three.js r170.
+Web II (BİLP2135) final projesi. **Teknoloji:** HTML, CSS, JavaScript (ES modülleri) ve Three.js r170. Sunucu kodu, veritabanı ve derleme adımı yok.
 
 ## Neler yapılabiliyor
 
@@ -23,9 +23,9 @@ Web II (BİLP2135) final projesi. **Teknoloji:** ASP.NET Core MVC (.NET 10), Thr
 - **Patlat:** organ görünümünde parçalar, sistem görünümünde organlar birbirinden ayrılır.
 - Yazım hatası, eş anlamlı ve Latince tolere edilir: `akcigr`, `pankreaz`, `lung`, `yürek`, `idrar kesesi`.
 - Bilinmeyen istekte ("ejderha kalbi") en yakın üç öneri gösterilir; model yüklenemezse "Tekrar dene" çıkar.
-- Adres paylaşılabilir: `/#pankreas`, `/#boşaltım sistemi`.
+- Adres paylaşılabilir: `#pankreas`, `#boşaltım sistemi`.
 - Telefonda yazı kutusu üstte, bilgi paneli alttan açılan bir sayfa olur.
-- Yapay zekâ API'si yok; veri sunucudaki API'den gelir, eşleştirme tarayıcıda çalışır.
+- Yapay zekâ API'si yok; veri `data/` klasöründeki JSON dosyalarından okunur, eşleştirme tarayıcıda çalışır.
 
 ## Deneme adımları
 
@@ -35,57 +35,40 @@ Web II (BİLP2135) final projesi. **Teknoloji:** ASP.NET Core MVC (.NET 10), Thr
 4. Kutuya `kalp` yaz, **Kendini sına**'ya bas, soru dilini **Latince** yap ve sorulan parçaya dokun.
 5. Hata durumu için `ejderha kalbi` yaz.
 
-## .NET SDK ile çalıştırma
+## Bilgisayarda çalıştırma
 
-Gereken: .NET 10 SDK. Veritabanı yok; katalog `Corpus.Web/Data/organs.json` dosyasından okunur.
+Site `docs/` klasöründeki dosyalardan oluşur. JavaScript modülleri dosyaya çift tıklayınca açılmaz, küçük bir yerel sunucu gerekir:
 
 ```bash
-cd Corpus.Web
-dotnet run --launch-profile http
+python -m http.server 5180 --directory docs
 ```
 
 Site: http://localhost:5180
 
-Railway gibi bir platformda Dockerfile gerekmez: platform .NET projesini kendisi derler, uygulama verilen `PORT` değişkenini dinler.
+## Yayınlama
 
-## API
-
-| Uç | Ne döner |
-|---|---|
-| `GET /api/katalog` | tüm organlar (parçalar, vücuttaki yer, boyut, komşular, akış yolları) ve sistemler; sayfa açılırken bir kez çekilir |
-| `GET /api/organlar` | organ listesi (kısa) |
-| `GET /api/organlar/{id}` | tek organ, örn. `/api/organlar/pankreas`; yoksa `404` ve Türkçe hata |
-| `GET /api/sistemler` | sistem listesi |
-| `GET /api/sistemler/{id}` | sistem ve organları, örn. `/api/sistemler/bosaltim` |
-| `GET /api/yapilar` | Yapı atlası: 2.205 yapı ve grup modelleri |
-| `GET /api/yapilar/{id}` | Tek yapı |
-| `GET /api/kaynaklar` | model kaynakları ve lisansları |
-| `GET /health` | sağlık kontrolü |
+`docs/` herhangi bir statik barındırıcıya olduğu gibi konabilir. GitHub Pages için: **Settings → Pages → Deploy from a branch → `main` / `docs`**. Dosya yolları göreli olduğu için `/corpus/` gibi bir alt adreste de çalışır.
 
 ## Proje yapısı
 
 ```
-Corpus.Web/
-  Controllers/
-    HomeController.cs         tek sayfa (Index) ve hata sayfası
-    AnatomiApiController.cs   /api uçları
-  Services/AnatomiKatalogu.cs Data/organs.json'u açılışta okur, denetler, bellekte tutar
-  Models/Anatomi.cs           Organ, Parca, Sistem, Yer, Akis kayıtları
-  Infrastructure/             güvenlik başlıkları (CSP, nonce)
-  Data/                       organs.json (katalog), kaynaklar.json (lisanslar)
-  Views/                      Razor: _Layout, Home/Index, Shared/Error
-  wwwroot/
-    css/style.css             görünüm
-    js/main.js                istek -> görünüm planı -> sahne + panel
-    js/logic/                 eşleştirme (organ, parça, sistem) ve katalog yükleme; arayüzden bağımsız
-    js/scene/                 Three.js sahnesi (viewer.js) ve akış parçacıkları (flows.js)
-    js/ui/ui.js               yalnızca DOM: giriş satırı, panel, araç çubuğu
-    models/*.glb              organ modelleri
-    vendor/three/             Three.js r170 (MIT), yerel kopya
-tools/                        modelleri açık anatomi verisinden yeniden üreten Node betikleri (siteye girmez)
+docs/                         site (yayınlanan klasör)
+  index.html                  tek sayfa
+  404.html                    bulunamayan adresler
+  css/style.css               görünüm
+  data/                       organs.json (katalog), yapilar.json (2.205 yapı), kaynaklar.json (lisanslar)
+  js/main.js                  istek -> görünüm planı -> sahne + panel
+  js/logic/                   eşleştirme (organ, parça, sistem), sınav ve katalog yükleme; arayüzden bağımsız
+  js/scene/                   Three.js sahnesi (viewer.js) ve akış parçacıkları (flows.js)
+  js/ui/                      yalnızca DOM: giriş satırı, panel, araç çubuğu, sınav kartı
+  models/*.glb                organ modelleri
+  vendor/three/               Three.js r170 (MIT), yerel kopya
+tools/                        modelleri açık anatomi verisinden yeniden üreten Node betikleri ve testler (siteye girmez)
 ```
 
-Sorumluluklar ayrıdır: sunucu veriyi ve sayfayı sunar; tarayıcıda `js/logic` isteği çözer, `js/scene` 3B sahneyi çizer, `js/ui` yalnızca DOM'a dokunur ve hepsi `main.js`'te birleşir.
+Sorumluluklar ayrıdır: `js/logic` isteği çözer, `js/scene` 3B sahneyi çizer, `js/ui` yalnızca DOM'a dokunur ve hepsi `main.js`'te birleşir.
+
+Testler: `cd tools` ve ardından `node test_match.mjs`, `node test_struct.mjs`, `node test_quiz.mjs`, `node test_veri.mjs`.
 
 ## Vücut koordinatı nasıl çalışıyor
 
@@ -103,7 +86,7 @@ node build_body.mjs <açılan_paket>/package/model <z_anatomy> <hra>
 - `<z_anatomy>`: `@authorod/svitylo-3d-anatomy-data` 1.2.0 paketinin `manifest.json`, `names/` ve `standard/` içeriği.
 - `<hra>`: Human Reference Atlas'ın kadın modellerinden rahim, sol ve sağ yumurtalık, sol ve sağ fallop tüpü, sol meme bezi (`.glb`).
 
-Çıktı `Corpus.Web/wwwroot/models/*.glb` ve `Corpus.Web/Data/organs.json`'a yazılır. `spec_body.mjs` yeni organları, iskelet bölgelerini, akış yollarını ve sistemleri tanımlar. İlk beş organ (`build.mjs`, `spec.mjs`) ayrı üretilir; `build_body.mjs` onların vücuttaki yerini bir referans parçadan hesaplar ve az üçgenli parçalarını inceltir.
+Çıktı `docs/models/*.glb` ve `docs/data/organs.json`'a yazılır. `spec_body.mjs` yeni organları, iskelet bölgelerini, akış yollarını ve sistemleri tanımlar. İlk beş organ (`build.mjs`, `spec.mjs`) ayrı üretilir; `build_body.mjs` onların vücuttaki yerini bir referans parçadan hesaplar ve az üçgenli parçalarını inceltir.
 
 `tr.mjs` yapıların Türkçe, `la.mjs` Latince adını üretir. `ek_kaynak.mjs` ek iki kaynağı okur ve Z-Anatomy parçalarını, iki sette de bulunan yapılara bakarak BodyParts3D bedenine oturtur; bu yüzden sinir ve lenf düğümlerinin yeri yaklaşıktır. `ek_ad.mjs` bu parçaların Türkçe ve Latince adlarını verir. `yuzey.mjs` yüzeyleri düzeltir: köşeli görünen az üçgenli parçalar eğriye oturan yeni üçgenlerle inceltilir, çok sık olanlar sadeleştirilir.
 

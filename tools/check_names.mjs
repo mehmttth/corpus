@@ -1,7 +1,7 @@
 import { NodeIO } from '@gltf-transform/core';
 import fs from 'fs';
 const dir = process.argv[2];
-const org = JSON.parse(fs.readFileSync(dir + '/Corpus.Web/Data/organs.json', 'utf8')).organlar;
+const org = JSON.parse(fs.readFileSync(dir + '/docs/data/organs.json', 'utf8')).organlar;
 const io = new NodeIO();
 for (const o of org) {
   const doc = await io.read(dir + '/' + o.model);

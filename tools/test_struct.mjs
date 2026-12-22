@@ -1,8 +1,8 @@
 // Yapı araması denemesi: node test_struct.mjs
 import fs from 'node:fs';
-import { match, buildIndex, buildStructIndex, matchStructure, matchMissing } from '../Corpus.Web/wwwroot/js/logic/matcher.js';
-const kat = JSON.parse(fs.readFileSync('../Corpus.Web/Data/organs.json', 'utf8'));
-const atlas = JSON.parse(fs.readFileSync('../Corpus.Web/Data/yapilar.json', 'utf8'));
+import { match, buildIndex, buildStructIndex, matchStructure, matchMissing } from '../docs/js/logic/matcher.js';
+const kat = JSON.parse(fs.readFileSync('../docs/data/organs.json', 'utf8'));
+const atlas = JSON.parse(fs.readFileSync('../docs/data/yapilar.json', 'utf8'));
 const idx = buildIndex(kat.organlar, kat.sistemler), sidx = buildStructIndex(atlas);
 for (const q of process.argv.slice(2)) {
   const r = match(q, idx, kat.organlar, kat.sistemler);

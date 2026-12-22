@@ -2,7 +2,7 @@
 // Kullanım: node build_body.mjs <dagno_model_klasörü> <z_anatomy_klasörü> <hra_klasörü>
 //   <dagno_model_klasörü>: @dagno/anatomy-model paketindeki model/ klasörü (atlas.json + body-*.bin.gz)
 //   <z_anatomy_klasörü>, <hra_klasörü>: ek_kaynak.mjs'in başında anlatılan dosyalar
-// Çıktı: ../Corpus.Web/wwwroot/models/<id>.glb, ../Corpus.Web/Data/organs.json güncellenir.
+// Çıktı: ../docs/models/<id>.glb, ../docs/data/organs.json güncellenir.
 import fs from 'node:fs';
 import zlib from 'node:zlib';
 import path from 'node:path';
@@ -17,8 +17,8 @@ import { zAnatomy, hizala, hra } from './ek_kaynak.mjs';
 import { sade, trEk, laEk, HALK_EK } from './ek_ad.mjs';
 import { weld, incelt, alan, enBuyuk, boruY, derle, yumusat, normaller } from './yuzey.mjs';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'Corpus.Web');
-const MODELS = path.join(ROOT, 'wwwroot', 'models');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'docs');
+const MODELS = path.join(ROOT, 'models');
 const [dagnoDir, zDir, hraDir] = process.argv.slice(2);
 if (!hraDir) { console.error('Kullanım: node build_body.mjs <dagno_model_klasörü> <z_anatomy_klasörü> <hra_klasörü>'); process.exit(1); }
 await MeshoptSimplifier.ready;
@@ -151,7 +151,7 @@ async function writeGlb(id, parts) {
   return bin.length;
 }
 
-const orgPath = path.join(ROOT, 'Data', 'organs.json');
+const orgPath = path.join(ROOT, 'data', 'organs.json');
 const data = JSON.parse(fs.readFileSync(orgPath, 'utf8'));
 // Tanımı kalkan organlar katalogdan ve model klasöründen de silinir
 data.organlar = data.organlar.filter((o) => existing[o.id] || organs.some((x) => x.id === o.id));
@@ -405,7 +405,7 @@ for (const gr of GRUPLAR) {
   gruplar.push({ id: gr.id, ad: gr.ad, tur: gr.tur, renk: gr.renk, model: 'models/atlas/' + gr.id + '.glb', dosya: size });
   console.log('atlas', gr.id, 'yapı', nodes.length, 'üçgen', nodes.reduce((n, x) => n + x.idx.length / 3, 0), (size / 1024 / 1024).toFixed(1), 'MB');
 }
-fs.writeFileSync(path.join(ROOT, 'Data', 'yapilar.json'), JSON.stringify({ gruplar, yapilar }));
+fs.writeFileSync(path.join(ROOT, 'data', 'yapilar.json'), JSON.stringify({ gruplar, yapilar }));
 console.log('yapı', yapilar.length, 'hazır organa bağlı', yapilar.filter((y) => y.organ).length);
 
 data.eksikler = missing;

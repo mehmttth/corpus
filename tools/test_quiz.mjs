@@ -1,8 +1,8 @@
 // Sınav mantığı: node test_quiz.mjs
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { Quiz, quizItems, shuffle } from '../Corpus.Web/wwwroot/js/logic/quiz.js';
-const kat = JSON.parse(fs.readFileSync(new URL('../Corpus.Web/Data/organs.json', import.meta.url)));
+import { Quiz, quizItems, shuffle } from '../docs/js/logic/quiz.js';
+const kat = JSON.parse(fs.readFileSync(new URL('../docs/data/organs.json', import.meta.url)));
 const organ = (id) => ({ mode: 'organ', organ: kat.organlar.find((o) => o.id === id) });
 const kalp = quizItems(organ('kalp'));
 assert.equal(kalp.length, 14);

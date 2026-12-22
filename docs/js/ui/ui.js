@@ -20,7 +20,7 @@ export class UI {
     this.axis = 'z';
     this.current = null; // ayrıntısı açık öğe
 
-    // Örnekler sunucuda çizilir (Views/Home/Index.cshtml); yoksa buradaki listeyle oluşturulur
+    // Örnekler index.html içinde yazılı; yoksa buradaki listeyle oluşturulur
     const chips = $('ipuclari');
     if (chips.children.length) for (const b of chips.children) b.addEventListener('click', () => this.submit(b.textContent.trim()));
     else this.renderChips(chips, ORNEKLER, (t) => this.submit(t));
