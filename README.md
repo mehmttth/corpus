@@ -45,10 +45,6 @@ python -m http.server 5180 --directory docs
 
 Site: http://localhost:5180
 
-## Yayınlama
-
-`docs/` herhangi bir statik barındırıcıya olduğu gibi konabilir. GitHub Pages için: **Settings → Pages → Deploy from a branch → `main` / `docs`**. Dosya yolları göreli olduğu için `/corpus/` gibi bir alt adreste de çalışır.
-
 ## Proje yapısı
 
 ```
