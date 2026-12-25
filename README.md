@@ -2,39 +2,40 @@
 
 **Canlı site:** https://mehmttth.github.io/corpus/
 
-Etkileşimli 3B anatomi atlası. Ortadaki kutuya bir organ ya da sistem adı yazılır. Kutu sola çekilir, istenen organ ortada taranarak oluşur, çevresindeki organlar yarı saydam gelir. Parçalara dokunulunca Türkçe adı, Latincesi, açıklaması ve boyutu çıkar; tek dokunuşla o parçanın kesiti alınır.
+Etkileşimli 3B anatomi atlası. Ortadaki kutuya bir organ ya da sistem adı yazılır. Kutu sola çekilir, istenen organ karanlıktan ortaya gelir. Alttaki oynatıcı o organın ya da sistemin nasıl çalıştığını adım adım anlatır; adımda geçen parça öne çıkar, kanın, havanın ya da idrarın yolu modelin içinde çizilir. Parçalara dokunulunca Türkçe adı, Latincesi, açıklaması ve boyutu çıkar; tek dokunuşla o parçanın kesiti alınır.
 
 Web II (BİLP2135) final projesi. **Teknoloji:** HTML, CSS, JavaScript (ES modülleri) ve Three.js r170. Sunucu kodu, veritabanı ve derleme adımı yok.
 
 ## Neler yapılabiliyor
 
-- **Organ (32):** `böbrek`, `pankreas`, `kalp`, `akciğer`, `mide`, `dalak`, `karaciğer`, `bağırsak`, `mesane`, `gırtlak`, `diyafram`, `aort`, `uyluk kemiği`, `kafatası`, `beyin`, `iskelet`, `göz`, `kulak`, `dil`, `kaslar`, `hipofiz`, `timus`, `üreme organları`, `tiroid`, `omurilik`, `sinirler`, `iç kulak`, `tükürük bezi`, `burun`, `lenf düğümü`, `rahim`, `meme`. Organ, soluk komşularıyla gösterilir; kadın üreme organları ve meme ayrı bir kadın bedeninden geldiği için tek başına açılır. **Çevresi** düğmesi komşuları açıp kapatır; komşu organlara paneldeki düğmelerden geçilir. Soluk görünen parçalar dokunuşa kapalıdır.
+- **Organ (32):** `böbrek`, `pankreas`, `kalp`, `akciğer`, `mide`, `dalak`, `karaciğer`, `bağırsak`, `mesane`, `gırtlak`, `diyafram`, `aort`, `uyluk kemiği`, `kafatası`, `beyin`, `iskelet`, `göz`, `kulak`, `dil`, `kaslar`, `hipofiz`, `timus`, `üreme organları`, `tiroid`, `omurilik`, `sinirler`, `iç kulak`, `tükürük bezi`, `burun`, `lenf düğümü`, `rahim`, `meme`. Organ tek başına gelir; **Çevresi** satırı komşu organları soluk olarak ekler. Komşulara ve organın içinde olduğu sistemlere soldaki listeden geçilir. Kadın üreme organları ve meme ayrı bir kadın bedeninden geldiği için komşusuz açılır. Soluk görünen parçalar dokunuşa kapalıdır.
+- **Nasıl çalışır (22 anlatım, 136 adım):** 11 organın (kalp, akciğer, böbrek, mide, bağırsak, karaciğer, pankreas, beyin, göz, iç kulak, tiroid) ve 11 sistemin çalışması oynatılır. Her adımda altyazı değişir, ilgili parçalar öne çıkar ve kamera onlara yaklaşır; adım başka bir organda geçiyorsa (görme kabuğu gibi) o organ da sahneye gelir. Metinler tıp ve ders kitabı kaynaklarından özetlendi, hepsinin bağlantısı **Kaynaklar** ekranında.
 - **Yazarken öneri:** iki harften sonra organ, sistem ve yapı adları açılır bir listede çıkar; ok tuşları ve Enter'la seçilir. Halk adıyla bulunan yapıda eşleşen ad da yazılır (`pazı` → *Biceps brachii*).
 - **Vücut katmanları:** `vücut` ya da `katmanlar` yazınca bütün beden açılır; alttaki kaydırıcıyla kaslar ve iskelet sırayla soyulur, organlara inilince kamera gövdeye yaklaşır.
 - **Etiket:** seçilen parçaya modeldeki noktadan ince bir çizgiyle ad etiketi bağlanır; model dönerken etiket de izler.
-- **Geçiş:** yeni bir şey istenince eski model söner ve uzaklaşır, yenisi bu arada yüklenir.
-- **Sistem (12):** `solunum`, `dolaşım sistemi`, `sindirim sistemi`, `boşaltım sistemi`, `endokrin sistem`, `bağışıklık sistemi`, `duyu organları`, `kas sistemi`, `üreme sistemi`, `vücut katmanları`, `iskelet sistemi`, `sinir sistemi`. Yalnızca o sistemin organları kurulur; bir organa dokununca ayrıntısı ve **Organı aç** düğmesi çıkar. `iskelet sistemi` tek organlı olduğu için doğrudan iskeleti açar.
+- **Geçiş:** yeni bir şey istenince eski model söner ve uzaklaşır, yenisi bu arada yüklenir. Model gelirken yapılan arama sıraya girer.
+- **Sistem (12):** `solunum`, `dolaşım sistemi`, `sindirim sistemi`, `boşaltım sistemi`, `endokrin sistem`, `bağışıklık sistemi`, `duyu organları`, `kas sistemi`, `üreme sistemi`, `vücut katmanları`, `iskelet sistemi`, `sinir sistemi`. Yalnızca o sistemin organları kurulur; bir organa dokununca ayrıntısı ve organın kendi modelini açan düğme çıkar. `iskelet sistemi` tek organlı olduğu için doğrudan iskeleti açar.
 - **Tek tek yapılar (2.205):** veri setindeki her kemik, kas, atardamar, toplardamar, sinir, lenf düğümü grubu ve beyin bölgesi Türkçe adıyla, kaynaktaki İngilizce adıyla ya da halk arasındaki adıyla aranabilir: `deltoid`, `pazı kası`, `femoral arter`, `kürek kemiği`, `atlas omuru`, `talamus`, `azı dişi`, `siyatik sinir`, `vagus`. `sol`/`sağ` yazılırsa yalnızca o taraf gelir. Yapı parlak, aynı türden yakındaki yapılar soluk gösterilir; boyutu ve hangi organ modelinde de bulunduğu yazar.
 - **Veri setinde olmayanlar:** `vajina`, `sinüs`, `lenf damarı` gibi isteklerde bunun veri setinde olmadığı söylenir ve yakın organlar önerilir.
 - **Latince:** organ, parça ve yapıların Latince adı Türkçesinin altında yazar (2.205 yapının 1.886'sında; yerleşik Latincesi olmayan damar segmentleri gibi bölümlerde boş kalır). Latince aranabilir de: `hepar`, `arteria femoralis`, `musculus deltoideus`, `os sacrum`, `arteria renalis sinistra`. `arteria`, `musculus`, `nervus`, `os` aramayı o türe daraltır.
 - **Parça:** `safra kesesi`, `sağ böbrek`, `mitral kapak`, `yemek borusu`, `omurga` gibi isteklerde organ açılır ve parça seçili gelir.
 - **Boyut:** her organ ve parça için en × boy × derinlik (cm), modelin dayandığı yetişkin bedenden ölçülür (kadın üreme organları ve meme kadın, ötekiler erkek).
-- **Kesit:** araç çubuğundan ya da seçili parçanın **Kesitini al** düğmesiyle; ön-arka, sağ-sol, üst-alt. Kesit açıkken sürüklemek modeli döndürür; kesit, yuvarlak tutamakla ya da kaydırıcıyla ilerletilir.
+- **Kesit:** sağdaki **Kesit** satırından ya da seçili parçanın **Kesitini al** düğmesiyle; ön-arka, sağ-sol, üst-alt. Kesit açıkken sürüklemek modeli döndürür; kesit, yuvarlak tutamakla ya da kaydırıcıyla ilerletilir.
 - **Canlı:** akciğer nefes alır, diyafram iner kalkar, kalp atar; böbrekte idrar üreterlerden iner ve kan böbrek atardamarlarından akar, aortta ve ana toplardamarlarda kan akışı görünür.
-- **Sınav modu:** paneldeki **Kendini sına** ya da üstteki **Sınav modu** düğmesiyle açılır. Parça adı Türkçe ya da Latince sorulur (`Sol böbrek` / `Ren sinister`), parça modelde dokunularak bulunur. Her soruda iki deneme var; bir turda en çok 10 soru çıkar, sonunda ilk denemede bilinenler sayılır ve bilinemeyenler yeniden sorulabilir. En az üç parçalı organlarda ve sistemlerde çalışır, `vücut katmanları` görünümünde çalışmaz.
+- **Sınav modu:** üstteki **Sınav modu** düğmesiyle açılır. Parça adı Türkçe ya da Latince sorulur (`Sol böbrek` / `Ren sinister`), parça modelde dokunularak bulunur. Her soruda iki deneme var; bir turda en çok 10 soru çıkar, sonunda ilk denemede bilinenler sayılır ve bilinemeyenler yeniden sorulabilir. En az üç parçalı organlarda ve sistemlerde çalışır, `vücut katmanları` görünümünde çalışmaz.
 - **Patlat:** organ görünümünde parçalar, sistem görünümünde organlar birbirinden ayrılır.
 - Yazım hatası, eş anlamlı ve Latince tolere edilir: `akcigr`, `pankreaz`, `lung`, `yürek`, `idrar kesesi`.
 - Bilinmeyen istekte ("ejderha kalbi") en yakın üç öneri gösterilir; model yüklenemezse "Tekrar dene" çıkar.
 - Adres paylaşılabilir: `#pankreas`, `#boşaltım sistemi`.
-- Telefonda yazı kutusu üstte, bilgi paneli alttan açılan bir sayfa olur.
+- Telefonda yazı kutusu üstte durur; bilgi, parçalar ve araçlar ayrı bir sayfada açılır.
 - Yapay zekâ API'si yok; veri `data/` klasöründeki JSON dosyalarından okunur, eşleştirme tarayıcıda çalışır.
 
 ## Deneme adımları
 
-1. Sayfayı aç, kutuya `böbrek` yaz, Enter'a bas. Kutu sola çekilir, böbrekler ortada taranarak oluşur, komşu organlar soluk gelir.
-2. Paneldeki **Sağ böbrek**'e dokun: boyutu (yaklaşık 5,7 × 10,4 × 4,7 cm) ve açıklaması çıkar. **Kesitini al**'a bas.
-3. Kutuya `boşaltım sistemi` yaz: yalnızca böbrekler ve idrar kesesi kurulur. **İdrar kesesi**ne dokunup **Organı aç**'a bas.
-4. Kutuya `kalp` yaz, **Kendini sına**'ya bas, soru dilini **Latince** yap ve sorulan parçaya dokun.
+1. Sayfayı aç, kutuya `böbrek` yaz, Enter'a bas. Kutu sola çekilir, böbrekler ortaya gelir. Soldaki oynat düğmesine bas: kanın böbreğe girişinden idrarın çıkışına altı adım izlenir.
+2. Listedeki **Sağ böbrek**'e dokun: boyutu ve açıklaması çıkar. **Kesitini al**'a bas.
+3. Kutuya `boşaltım sistemi` yaz: yalnızca böbrekler ve idrar kesesi kurulur. **İdrar kesesi**ne dokunup **İdrar kesesi modelini aç**'a bas.
+4. Kutuya `kalp` yaz, **Sınav modu**'na bas, soru dilini **Latince** yap ve sorulan parçaya dokun.
 5. Hata durumu için `ejderha kalbi` yaz.
 
 ## Bilgisayarda çalıştırma
@@ -54,11 +55,12 @@ docs/                         site (yayınlanan klasör)
   index.html                  tek sayfa
   404.html                    bulunamayan adresler
   css/style.css               görünüm
-  data/                       organs.json (katalog), yapilar.json (2.205 yapı), kaynaklar.json (lisanslar)
+  data/                       organs.json (katalog), yapilar.json (2.205 yapı), anlatimlar.json (nasıl çalışır), kaynaklar.json (lisanslar)
   js/main.js                  istek -> görünüm planı -> sahne + panel
   js/logic/                   eşleştirme (organ, parça, sistem), sınav ve katalog yükleme; arayüzden bağımsız
-  js/scene/                   Three.js sahnesi (viewer.js) ve akış parçacıkları (flows.js)
-  js/ui/                      yalnızca DOM: giriş satırı, panel, araç çubuğu, sınav kartı
+  js/scene/                   Three.js sahnesi (viewer.js), gölge (golge.js), yüzey dokusu (doku.js), anlatım yolları (yol.js), akış parçacıkları (flows.js)
+  js/ui/                      yalnızca DOM: arama ve bilgi (ui.js), anlatım oynatıcısı (film-ui.js), sınav (quiz-ui.js)
+  img/                        açılış yazısının içindeki kalp görüntüsü (sitenin kendi modelinden)
   models/*.glb                organ modelleri
   vendor/three/               Three.js r170 (MIT), yerel kopya
 tools/                        modelleri açık anatomi verisinden yeniden üreten Node betikleri ve testler (siteye girmez)
@@ -66,11 +68,15 @@ tools/                        modelleri açık anatomi verisinden yeniden ürete
 
 Sorumluluklar ayrıdır: `js/logic` isteği çözer, `js/scene` 3B sahneyi çizer, `js/ui` yalnızca DOM'a dokunur ve hepsi `main.js`'te birleşir.
 
-Testler: `cd tools` ve ardından `node test_match.mjs`, `node test_struct.mjs`, `node test_quiz.mjs`, `node test_veri.mjs`.
+Testler: `cd tools` ve ardından `node test_match.mjs`, `node test_struct.mjs`, `node test_quiz.mjs`, `node test_veri.mjs`, `node test_anlatim.mjs`. Anlatım metinleri `anlatim_kaynak.json`'dan `node anlatim.mjs anlatim_kaynak.json` ile üretilir.
 
 ## Vücut koordinatı nasıl çalışıyor
 
-Her model kendi merkezine göre ortalanıp yaklaşık 2,2 birime ölçeklenmiş olarak saklanır. `organs.json`'daki `yer.merkez` (metre) ve `yer.olcek` bu dönüşümü geri almaya yeter: sahnede her organ `merkez` noktasına `1 / olcek` ölçeğiyle konur, böylece hepsi aynı bedende doğru yere oturur. Kamera sabit kalır; yaklaşma, tüm dünyanın ölçeği ve merkezi canlandırılarak yapılır. Tarama efekti, malzemelere eklenen küçük bir shader parçasıdır: belli bir yüksekliğin altındaki pikseller çizilmez, sınırda mercan renkli bir çizgi parlar.
+Her model kendi merkezine göre ortalanıp yaklaşık 2,2 birime ölçeklenmiş olarak saklanır. `organs.json`'daki `yer.merkez` (metre) ve `yer.olcek` bu dönüşümü geri almaya yeter: sahnede her organ `merkez` noktasına `1 / olcek` ölçeğiyle konur, böylece hepsi aynı bedende doğru yere oturur. Kamera sabit kalır; yaklaşma, tüm dünyanın ölçeği ve merkezi canlandırılarak yapılır.
+
+## Işık ve gölge
+
+Her köşe noktasının gökyüzünü, ana ışığı ve kenar ışığını ne kadar gördüğü ekran kartında bir kez hesaplanıp küçük bir dokuda saklanır (`golge.js`). Model dururken her karede gölge çizilmez; kesit, seçim, patlatma ya da ışığın yönü değişince birkaç kare içinde yenilenir. Yüzeydeki ince pürüz ve renk değişimi hazır resim değildir, shader içinde hesaplanır (`doku.js`). Ekran kartı yetişemezse çözünürlük kendiliğinden düşer.
 
 ## Modelleri yeniden üretmek
 

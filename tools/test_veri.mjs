@@ -19,7 +19,7 @@ for (const y of yapilar) {
   if (!grup.has(y.grup)) hata.push(`${y.id}: bilinmeyen grup ${y.grup}`);
   if (y.organ && !org.has(y.organ)) hata.push(`${y.id}: bilinmeyen organ ${y.organ}`);
 }
-const sayilar = `${organlar.length} organ · ${sistemler.length} sistem · ${yapilar.length.toLocaleString('tr-TR')} yapı`;
+const sayilar = `${organlar.length} organ, ${sistemler.length} sistem ve ${yapilar.length.toLocaleString('tr-TR')} yapı`;
 if (!oku('index.html').includes(sayilar)) hata.push(`index.html'deki sayılar eski, doğrusu: ${sayilar}`);
 console.log(hata.length ? hata.join('\n') : `Katalog tamam: ${sayilar}`);
 process.exit(hata.length ? 1 : 0);

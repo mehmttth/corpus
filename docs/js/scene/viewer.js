@@ -1,86 +1,33 @@
-// 3B sahne: modelleri vücut koordinatında yerleştirme, oluşum (tarama) animasyonu,
-// organ/sistem görünümü, seçim, patlatma, kesit, canlı animasyon ve akışlar.
+// 3B sahne: modelleri vücut koordinatında yerleştirme, kamera ve ışık,
+// organ/sistem görünümü, seçim, patlatma, kesit, canlı animasyon, akışlar ve anlatım yolları.
 // DOM'a dokunmaz; olayları geri çağrılarla bildirir.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { Flow } from './flows.js';
+import { Yol } from './yol.js';
+import { Golge } from './golge.js';
+import { malzeme } from './doku.js';
 
-const ACCENT = new THREE.Color('#ff6b57');
 const AXES = { x: new THREE.Vector3(-1, 0, 0), y: new THREE.Vector3(0, -1, 0), z: new THREE.Vector3(0, 0, -1) };
 const FIT = 2.2; // görünümdeki hedef boy (birim)
-const NEAR_OPACITY = 0.13;
-const GHOST_OPACITY = 0.3;
+const NEAR_OPACITY = 0.12;
+const FOV = 25;
+const KESIT_SON = 1.4;
 // Katman soyma: kaslar 0, iskelet 1; diğer organlar hep görünür. Kaydırıcı 0 (kaslar) .. 2 (organlar)
 const PEEL = { kaslar: 0, iskelet: 1 };
 const PEEL_MAX = 2;
 const ease = (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
-const easeOut = (k) => 1 - Math.pow(1 - k, 3);
+const easeOut = (k) => 1 - Math.pow(1 - k, 4);
+const rad = THREE.MathUtils.degToRad;
+const bekle = (sn) => new Promise((r) => setTimeout(r, sn * 1000));
 
-function makeMaterial(part) {
-  const color = new THREE.Color(part.renk);
-  const common = { color, side: THREE.DoubleSide };
-  let m;
-  switch (part.tur) {
-    case 'kabuk':
-      m = new THREE.MeshPhysicalMaterial({ ...common, roughness: 0.32, clearcoat: 0.8, clearcoatRoughness: 0.3, transparent: true, opacity: 0.26, depthWrite: false });
-      break;
-    case 'kas':
-      m = new THREE.MeshPhysicalMaterial({ ...common, roughness: 0.5, sheen: 0.35, sheenRoughness: 0.55, sheenColor: new THREE.Color('#e88a7c'), clearcoat: 0.3, clearcoatRoughness: 0.42 });
-      break;
-    case 'organ': case 'bez':
-      m = new THREE.MeshPhysicalMaterial({ ...common, roughness: 0.46, sheen: 0.3, sheenRoughness: 0.55, sheenColor: new THREE.Color('#f0a898'), clearcoat: 0.4, clearcoatRoughness: 0.36 });
-      break;
-    case 'arter': case 'ven':
-      m = new THREE.MeshPhysicalMaterial({ ...common, roughness: 0.3, clearcoat: 0.7, clearcoatRoughness: 0.2 });
-      break;
-    case 'kanal':
-      m = new THREE.MeshPhysicalMaterial({ ...common, roughness: 0.35, clearcoat: 0.6, clearcoatRoughness: 0.25 });
-      break;
-    case 'kapak': case 'kikirdak': case 'brons':
-      m = new THREE.MeshPhysicalMaterial({ ...common, roughness: 0.55, sheen: 0.6, sheenColor: new THREE.Color('#ffffff') });
-      break;
-    case 'dis':
-      m = new THREE.MeshPhysicalMaterial({ ...common, roughness: 0.18, clearcoat: 1 });
-      break;
-    case 'sivi':
-      m = new THREE.MeshPhysicalMaterial({ ...common, roughness: 0.1, clearcoat: 1, transparent: true, opacity: 0.75 });
-      break;
-    case 'beyin':
-      m = new THREE.MeshPhysicalMaterial({ ...common, roughness: 0.62, sheen: 0.8, sheenRoughness: 0.6, sheenColor: new THREE.Color('#fff0ea') });
-      break;
-    default: // kemik
-      m = new THREE.MeshPhysicalMaterial({ ...common, roughness: 0.68, clearcoat: 0.15, clearcoatRoughness: 0.6 });
-  }
-  m.userData.baseOpacity = m.opacity;
-  m.userData.baseTransparent = m.transparent;
-  m.userData.baseDepthWrite = m.depthWrite;
-  m.emissive = new THREE.Color(0x000000);
-  return m;
-}
-
-// Tarama: model yukarıdan aşağı, parlayan bir çizginin arkasında belirir.
-// Eşik dünya koordinatında y'dir; aynı katmandaki tüm malzemeler aynı uniform nesnelerini paylaşır.
-function revealUniforms(color) {
-  return { y: { value: 1e9 }, on: { value: 1 }, color: { value: new THREE.Color(color) }, band: { value: 0.08 }, sharp: { value: 0 } };
-}
-// sis: çok ince parçalar (lenf düğümleri, sinirler) görünsün diye yüzeyi biraz şişirir
-function patchReveal(mat, R, sis = 0) {
-  mat.onBeforeCompile = (sh) => {
-    sh.uniforms.uRevY = R.y; sh.uniforms.uRevOn = R.on; sh.uniforms.uRevCol = R.color; sh.uniforms.uRevBand = R.band; sh.uniforms.uRevSharp = R.sharp;
-    sh.uniforms.uSis = { value: sis };
-    sh.vertexShader = 'varying vec3 vRevPos;\nuniform float uSis;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  transformed += normal * uSis;').replace('#include <project_vertex>',
-      '#include <project_vertex>\n  vRevPos = (modelMatrix * vec4(transformed, 1.0)).xyz;');
-    sh.fragmentShader = 'varying vec3 vRevPos;\nuniform float uRevY;\nuniform float uRevOn;\nuniform vec3 uRevCol;\nuniform float uRevBand;\nuniform float uRevSharp;\n' + sh.fragmentShader
-      .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n  if (uRevOn > 0.5 && vRevPos.y < uRevY) discard;')
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  if (uRevOn > 0.5) { float rd = vRevPos.y - uRevY;'
-        // Açılış taraması: ince parlak çekirdek ve arkasında sönen sıcak iz. Organ geçişlerinde eski geniş bant.
-        + ' if (uRevSharp > 0.5) { float core = 1.0 - smoothstep(0.0, uRevBand * 0.18, rd); float trail = 1.0 - smoothstep(0.0, uRevBand, rd); totalEmissiveRadiance += uRevCol * (core * 4.0 + trail * 0.85); }'
-        + ' else { totalEmissiveRadiance += uRevCol * (1.0 - smoothstep(0.0, uRevBand, rd)) * 3.0; } }');
-  };
-  mat.customProgramCacheKey = () => 'corpus-reveal';
-}
+// Işık düzenleri: kameraya göre yönler. makro: açılıştaki yandan gelen sert ışık; normal: incelerken önden gelen
+const ISIK = {
+  makro: { ana: [-4.14, 1.6, -0.53], kenar: [4.63, 2, -0.57], g: 4.2, kg: 2.4, gok: 0.3 },
+  normal: { ana: [-2.6, 3, 4.6], kenar: [4, 1, -3], g: 3, kg: 2, gok: 0.62 },
+};
 
 function base64ToBuffer(b64) {
   if (Uint8Array.fromBase64) return Uint8Array.fromBase64(b64).buffer;
@@ -109,32 +56,41 @@ export class Viewer {
     this.canvas = canvas;
     this.onHover = onHover || (() => {});
     this.onPick = onPick || (() => {});
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, this.lowPower() ? 1.5 : 2));
-    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.05;
+    this.zayif = this.lowPower();
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    this.oran = Math.min(window.devicePixelRatio, this.zayif ? 1.5 : 2);
+    this.renderer.setPixelRatio(this.oran);
+    this.renderer.setClearColor(0x000000, 1);
+    this.renderer.toneMapping = THREE.CustomToneMapping;
+    this.renderer.toneMappingExposure = 0.62;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.localClippingEnabled = true;
 
     this.scene = new THREE.Scene();
     const pmrem = new THREE.PMREMGenerator(this.renderer);
     this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    this.scene.environmentIntensity = 0.55;
+    this.scene.environmentIntensity = 0.22;
 
-    this.camera = new THREE.PerspectiveCamera(32, 1, 0.05, 100);
+    this.camera = new THREE.PerspectiveCamera(FOV, 1, 0.05, 100);
     this.camera.position.set(0, 0.15, 7.5);
 
-    const key = new THREE.DirectionalLight('#fff1e6', 2.2); key.position.set(3, 4, 5);
-    const rim = new THREE.DirectionalLight('#9fc4ff', 1.6); rim.position.set(-4, 2, -5);
-    const fill = new THREE.HemisphereLight('#ffe9e0', '#1a0d10', 0.6);
-    this.scene.add(key, rim, fill);
+    // Sıra önemli: gölgelendirici ilk yönlü ışığa ana, ikincisine kenar gölgesini uygular
+    this.ana = new THREE.DirectionalLight('#fff3ea', 3);
+    this.kenar = new THREE.DirectionalLight('#ff4a30', 2);
+    this.gok = new THREE.HemisphereLight('#dfe6ff', '#4a3230', 0.6);
+    this.scene.add(this.ana, this.kenar, this.gok);
+    this.golge = new Golge(this.renderer, { az: this.zayif });
+    this.ortak = { ...this.golge.u, uOlcek: { value: 1 } };
+    this.isikYon = null;     // gölgesi hesaplanmış yönler
+    this.makro = 0;          // 1: açılış ışığı, 0: inceleme ışığı
 
     this.controls = new OrbitControls(this.camera, canvas);
     this.controls.enableDamping = true;
     this.controls.dampingFactor = 0.07;
-    this.controls.minDistance = 1.6;
-    this.controls.maxDistance = 14;
+    this.controls.minDistance = 1.2;
+    this.controls.maxDistance = 22;
     this.controls.enabled = false;
+    this.controls.addEventListener('start', () => { this.camAnim = null; });
 
     // Dünya grubu: vücut koordinatını (metre) görünüme çevirir; ölçek ve merkez canlandırılabilir
     this.world = new THREE.Group();
@@ -151,18 +107,17 @@ export class Viewer {
     this.hovered = null;
     this.explode = 0; this.explodeTarget = 0;
     this.live = true;
-    this.context = true;
-    this.layer = { main: 1, near: 0, ghost: 0 };
-    this.layerAnims = [];
-    this.scans = [];
-    this.waits = [];
+    this.context = false;
     this.flows = [];
-    this.reveal = { main: revealUniforms('#ff6b57'), ghost: revealUniforms('#ffc2a8') };
-    this.section = { on: false, axis: 'z', value: 0 };
+    this.yollar = [];
+    this.vurgu = null;        // anlatım adımı: organ id -> parça anahtarları (boş küme: bütün organ)
+    this.kay = 0;             // gölge dokusundaki sıradaki yer
+    this.golgeAn = Infinity;  // gölgenin yeniden hesaplanacağı an
+    this.section = { on: false, axis: 'z', value: 0, haric: new Set() };
     this.plane = new THREE.Plane(AXES.z.clone(), 100);
+    this.bosPlane = new THREE.Plane(AXES.z.clone(), 100); // kesilmeyen parçalar için
     this.clock = new THREE.Clock();
     this.camAnim = null;
-    this.tickers = new Set();
 
     this.raycaster = new THREE.Raycaster();
     this.pointer = new THREE.Vector2();
@@ -189,37 +144,84 @@ export class Viewer {
     this.camera.updateProjectionMatrix();
   }
 
-  // Paneller yer kaplarken modeli boş alanın ortasına koy.
-  // x, y: kaydırma (piksel); w, h: modelin sığacağı boş alan (piksel)
-  setLayout(x, y, w, h) {
-    this.offset = { x, y };
+  // Yazılar yer kaplarken modeli boş alanın ortasına koy.
+  // x, y: kaydırma (piksel); w, h: modelin sığacağı boş alan (piksel). sn: kaydırma kamerayla birlikte sürsün
+  setLayout(x, y, w, h, sn = 0) {
     this.avail = { w, h };
+    if (sn > 0) { this.kayAnim = { t: 0, d: sn, a: { ...(this.offset || { x: 0, y: 0 }) }, b: { x, y } }; return; }
+    this.kayAnim = null;
+    this.offset = { x, y };
     this.resize();
   }
 
   // Modelin ekrandaki ortası, ekran ortasına göre kaç piksel kaymış
   viewOffsetX() { return -((this.offset && this.offset.x) || 0); }
 
-  fitDistance() {
-    const r = 1.35;
-    const vfov = THREE.MathUtils.degToRad(this.camera.fov);
+  // b boyutundaki bir kutunun boş alana sığdığı uzaklık
+  uzaklik(b) {
     const W = this.canvas.clientWidth || window.innerWidth, H = this.canvas.clientHeight || window.innerHeight;
-    const a = this.avail || { w: W, h: H };
-    const tv = Math.tan(vfov / 2);
-    // Modelin gerçek en ve boyuna göre: uzun ince modeller (iskelet, sinirler) küçük kalmasın
-    const b = this.view && this.view.main.length && this.view.target.b;
-    if (b) return Math.max(b.y / 2 / (tv * a.h / H), Math.max(b.x, b.z * 0.8) / 2 / (tv * a.w / H)) * 1.12 + b.z / 2;
-    const half = Math.min(Math.atan(tv * Math.max(0.2, a.w / H)), Math.atan(tv * Math.max(0.2, a.h / H)));
-    return (r / Math.sin(half)) * 1.08;
+    const a = this.avail || { w: W, h: H }, tv = Math.tan(rad(FOV) / 2);
+    return Math.max(b.y / 2 / (tv * a.h / H), Math.max(b.x, b.z * 0.8) / 2 / (tv * a.w / H)) * 1.06 + b.z / 2;
   }
 
-  homeCamera() {
-    const d = this.fitDistance();
-    return { pos: new THREE.Vector3(d * 0.12, d * 0.05, d), target: new THREE.Vector3(0, 0, 0) };
+  fitDistance() {
+    const v = this.view;
+    if (!v || !v.target.b) return 7;
+    // Kadrajdan taşma geniş ekranda güzel; dik ekranda yazıya değmesin diye azaltılır
+    const tasma = (v.kadraj && v.kadraj.tasma) || 1;
+    return this.uzaklik(v.target.b) / (this.camera.aspect < 0.9 ? 1 + (tasma - 1) * 0.35 : tasma);
   }
 
-  flyTo({ pos, target }, dur = 1.2) {
-    this.camAnim = { t: 0, d: dur, p0: this.camera.position.clone(), p1: pos, t0: this.controls.target.clone(), t1: target };
+  // Kameranın yeri: hedefe göre açı (derece) ve uzaklık
+  yerden([az, el], d, hedef = new THREE.Vector3()) {
+    const a = rad(az), e = rad(el);
+    return { pos: new THREE.Vector3(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)).multiplyScalar(d).add(hedef), target: hedef };
+  }
+
+  homeCamera() { return this.yerden((this.view && this.view.kadraj && this.view.kadraj.yon) || [7, 3], this.fitDistance()); }
+
+  // Yeni model çok yakından başlar
+  yakinKamera() { return this.yerden([26, 6], this.fitDistance() * 0.4, new THREE.Vector3(0.1, 0.1, 0)); }
+
+  // Açılış ekranı: kalbin yüzeyi, çok yakından
+  makroKamera() {
+    const dik = this.camera.aspect < 0.9;
+    return this.yerden([24, 2], dik ? 3.3 : 2.7, new THREE.Vector3(dik ? 0.05 : 0.12, dik ? 0.02 : -0.05, 0));
+  }
+
+  koy({ pos, target }) { this.camAnim = null; this.camera.position.copy(pos); this.controls.target.copy(target); this.controls.update(); }
+
+  // Hedefin çevresinde dönerek ilerler; modelin içinden geçmez
+  flyTo({ pos, target }, dur = 1.2, fn = easeOut) {
+    const k = (p, t) => new THREE.Spherical().setFromVector3(p.clone().sub(t));
+    const a = k(this.camera.position, this.controls.target), b = k(pos, target);
+    while (b.theta - a.theta > Math.PI) b.theta -= 2 * Math.PI;
+    while (a.theta - b.theta > Math.PI) b.theta += 2 * Math.PI;
+    this.camAnim = { t: 0, d: dur, a, b, t0: this.controls.target.clone(), t1: target.clone(), fn };
+  }
+
+  // Verilen parçaları kadraja al: bakış yönü korunur, kamera onlara yaklaşır. Liste boşsa bütün model
+  cercevele(meshler, sn = 1.6) {
+    const home = this.homeCamera(), yon = this.camera.position.clone().sub(this.controls.target).normalize();
+    let hedef = new THREE.Vector3(), d = this.fitDistance();
+    if (meshler.length) {
+      const kutu = new THREE.Box3(), b = new THREE.Box3();
+      this.world.updateMatrixWorld(true);
+      for (const m of meshler) kutu.union(b.copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld));
+      const c = kutu.getCenter(new THREE.Vector3()), s = kutu.getSize(new THREE.Vector3());
+      const konuk = meshler.some((m) => m.userData.kind === 'konuk');
+      const uz = this.uzaklik(s) * 1.35;
+      // Çok küçük parçada (hipofiz) bile çevresinden bir şey görünsün
+      d = konuk ? uz : THREE.MathUtils.clamp(uz, home.pos.length() * (this.mode === 'system' ? 0.24 : 0.36), home.pos.length());
+      // Çok yaklaşılınca arada kalan soluk organlar (iç kulağın önündeki göz gibi) görüşü kapatmasın
+      if (!konuk && d < home.pos.length() * 0.3) {
+        const isin = new THREE.Ray(c, yon), p = new THREE.Vector3();
+        this.engel = new Set(this.meshler((m) => m.userData.kind === 'main' && !this.vurgulu(m) && isin.intersectBox(b.copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld), p) && p.distanceTo(c) < d));
+        this.styleAll();
+      }
+      hedef = konuk ? c : c.multiplyScalar(Math.min(1, 1 - (d / home.pos.length() - 0.5) * 0.9));
+    }
+    this.flyTo({ pos: hedef.clone().addScaledVector(yon, d), target: hedef }, sn, ease);
   }
 
   // --- Yükleme ---
@@ -242,7 +244,7 @@ export class Viewer {
     return p;
   }
 
-  // Bir organı vücuttaki yerine koy. kind: 'main' | 'near' | 'ghost'
+  // Bir organı vücuttaki yerine koy. kind: 'main' | 'near' (soluk komşu) | 'konuk' (yalnızca anlatımda görünür)
   place(organ, src, kind) {
     const wrap = new THREE.Group();
     wrap.position.fromArray(organ.yer.merkez);
@@ -250,37 +252,23 @@ export class Viewer {
     const inner = new THREE.Group();
     wrap.add(inner);
     const byKey = new Map(organ.parcalar.map((p) => [p.key, p]));
+    // Lenf düğümleri ve sinirler çok ince: uzaktan da seçilsin diye yüzeyleri biraz şişirilir
+    const kalin = organ.id === 'lenfdugum' ? 0.009 : organ.id === 'sinirler' || organ.id === 'yapi:sinir' ? 0.004 : 0;
     src.traverse((o) => {
       if (!o.isMesh) return;
       const part = byKey.get(o.name) || byKey.get(o.name.replace(/_\d+$/, '')) || byKey.get(o.parent?.name);
       if (!part) return;
-      let mat;
-      if (kind === 'ghost') {
-        mat = new THREE.MeshPhysicalMaterial({ color: '#efe2cf', roughness: 0.55, transparent: true, opacity: GHOST_OPACITY, depthWrite: false, side: THREE.FrontSide });
-        mat.userData.baseOpacity = GHOST_OPACITY; mat.userData.baseTransparent = true; mat.userData.baseDepthWrite = false;
-        mat.emissive = new THREE.Color(0);
-        patchReveal(mat, this.reveal.ghost);
-      } else {
-        mat = makeMaterial(part);
-        if (kind === 'near') {
-          // Komşular soluk ve rengi kısılmış: göz ana organda kalsın
-          mat.color.lerp(new THREE.Color('#d9c9bf'), 0.55);
-          mat.side = THREE.FrontSide;
-          mat.userData.baseOpacity = Math.min(mat.userData.baseOpacity, NEAR_OPACITY);
-          mat.userData.baseTransparent = true; mat.userData.baseDepthWrite = false;
-        } else {
-          mat.clippingPlanes = [this.plane];
-          const kalin = organ.id === 'lenfdugum' ? 0.009 : organ.id === 'sinirler' || organ.id === 'yapi:sinir' ? 0.004 : 0;
-          patchReveal(mat, this.reveal.main, kalin * organ.yer.olcek / this.view.target.s);
-        }
-      }
-      const geo = o.geometry;
+      const geo = o.geometry, soluk = kind === 'near';
+      const kay = soluk || part.tur === 'kabuk' || part.tur === 'sivi' ? -1 : this.kay;
+      if (kay >= 0) this.kay += geo.attributes.position.count;
+      const mat = malzeme(part, this.ortak, { soluk, kay, sis: kind === 'main' ? kalin * organ.yer.olcek / this.view.target.s : 0 });
+      if (soluk) mat.userData.baseOpacity = Math.min(mat.userData.baseOpacity, NEAR_OPACITY);
       const m = new THREE.Mesh(geo, mat);
       m.name = o.name;
       if (!geo.boundingBox) geo.computeBoundingBox();
       const c = geo.boundingBox.getCenter(new THREE.Vector3());
-      m.userData = { part, organ, kind, center: c, dir: c.clone().multiplyScalar(0.9).add(c.clone().normalize().multiplyScalar(0.35)) };
-      m.renderOrder = kind === 'ghost' ? 0 : kind === 'near' ? 3 : (part.kabuk ? 2 : 1);
+      m.userData = { part, organ, kind, golgeKay: kay, dir: c.clone().multiplyScalar(0.9).add(c.clone().normalize().multiplyScalar(0.35)), op: kind === 'main' ? mat.userData.baseOpacity : 0 };
+      m.renderOrder = soluk ? 3 : (part.kabuk ? 2 : 1);
       inner.add(m);
     });
     wrap.userData = { organ, inner, kind, base: wrap.position.clone() };
@@ -289,52 +277,58 @@ export class Viewer {
     return wrap;
   }
 
-  // Bir görünümü kur. view: { mode, main: organ[], near: organ[], ghost: organ|null, target: {c,s} }
-  // Eski görünüm çekilir: katmanlar söner, model biraz uzaklaşır. Yeni model bu arada yüklenir.
-  fadeOut(dur = 0.5) {
-    if (!this.wraps.length) return Promise.resolve();
-    this.idle = false;
-    this.label = null;
-    this.fading = true;
-    for (const f of this.flows) f.points.visible = false;
-    for (const k of ['main', 'near', 'ghost']) this.fadeLayer(k, 0, dur);
-    if (this.frameNow) this.toFrame({ c: this.frameNow.c, s: this.frameNow.s * 0.86 }, dur);
-    this.controls.enabled = false;
-    return this.wait(dur);
+  meshler(kosul = () => true) {
+    const l = [];
+    for (const w of this.wraps) for (const m of w.userData.inner.children) if (m.isMesh && m.userData.part && kosul(m)) l.push(m);
+    return l;
   }
 
+  // Sahneyi karart ya da aç (arka plan siyah, tuvalin saydamlığı yeter)
+  perde(op, sn) {
+    this.canvas.style.transition = sn > 0 ? `opacity ${sn}s ease` : 'none';
+    this.canvas.style.opacity = op;
+    return bekle(sn);
+  }
+
+  // Eski görünüm çekilir: kamera içeri dalarken sahne kararır. Yeni model bu arada yüklenir.
+  fadeOut(dur = 0.5) {
+    if (!this.wraps.length) { this.perde(0, 0); return Promise.resolve(); }
+    this.idle = false;
+    this.label = null;
+    this.controls.enabled = false;
+    const yon = this.camera.position.clone().sub(this.controls.target);
+    this.flyTo({ pos: yon.multiplyScalar(0.72).add(this.controls.target), target: this.controls.target.clone() }, dur * 1.3, (k) => k * k);
+    return this.perde(0, dur);
+  }
+
+  // Bir görünümü kur. view: { mode, main: organ[], near: organ[], target: {c,s,b}, kadraj }
   async show(view, onProgress, before = null) {
-    const all = [...view.main, ...view.near, ...(view.ghost ? [view.ghost] : [])];
+    const all = view.main;
     const prog = new Map(all.map((o) => [o.id, [0, o.dosya || 1]]));
     const report = () => {
       let a = 0, b = 0; for (const [l, t] of prog.values()) { a += l; b += t; }
       onProgress && onProgress(b ? a / b : 1);
     };
     const scenes = await Promise.all(all.map((o) => this.loadModel(o, (l, t) => { prog.set(o.id, [l, t]); report(); })));
-    const srcOf = new Map(all.map((o, i) => [o.id, scenes[i]]));
     if (before) await before; // eski görünümün çekilmesini bekle
 
     this.clear();
     this.idle = false;
-    this.world.rotation.set(0, 0, 0);
     this.peel = view.peel ? 0 : null;
     this.peelInside = false;
-    this.fading = false;
     this.view = view;
     this.mode = view.mode;
-    if (view.ghost) this.place(view.ghost, srcOf.get(view.ghost.id), 'ghost');
-    for (const o of view.main) this.place(o, srcOf.get(o.id), 'main');
-    for (const o of view.near) this.place(o, srcOf.get(o.id), 'near');
+    this.context = false;
+    this.ortak.uOlcek.value = view.target.s / view.main[0].yer.olcek;
+    view.main.forEach((o, i) => this.place(o, scenes[i], 'main'));
 
     // Seçim anahtarları: organ görünümünde parça, sistem görünümünde organ
+    for (const m of this.meshler()) {
+      const k = this.keyOf(m);
+      if (!this.parts.has(k)) this.parts.set(k, []);
+      this.parts.get(k).push(m);
+    }
     for (const w of this.wraps) {
-      if (w.userData.kind !== 'main') continue;
-      for (const m of w.userData.inner.children) {
-        const k = this.keyOf(m);
-        if (!this.parts.has(k)) this.parts.set(k, []);
-        this.parts.get(k).push(m);
-      }
-      // Akışlar
       const o = w.userData.organ;
       if (o.akislar && (o.canli === 'akis' || o.canli === 'nefes')) {
         for (const a of o.akislar) {
@@ -345,11 +339,31 @@ export class Viewer {
       }
     }
     this.sysCenter = view.target.c.clone();
-    this.layer = { main: 1, near: 0, ghost: 1 };
-    this.reveal.main.on.value = 1; this.reveal.main.y.value = 1e9;
-    this.reveal.ghost.on.value = 1; this.reveal.ghost.y.value = 1e9;
+    this.applyFrame(view.target);
     this.applySection();
+    this.styleAll(true);
+    this.golge.kur(this.meshler((m) => m.userData.golgeKay >= 0));
+  }
+
+  // Işığı ve gölgeyi hemen hesapla, gölgelendiriciyi derle: model ekrana takılmadan gelsin
+  async hazirla() {
+    this.world.updateMatrixWorld(true);
+    this.golge.iste('gok');
+    this.isikGuncelle(true);
+    this.golge.tam();
+    try { await this.renderer.compileAsync(this.scene, this.camera); } catch { /* eski tarayıcı: ilk karede derlenir */ }
+  }
+
+  // Komşular ya da anlatımdaki başka organlar sonradan yüklenir
+  async ekle(organlar, kind) {
+    const v = this.view;
+    const yeni = organlar.filter((o) => !this.wraps.some((w) => w.userData.organ.id === o.id && w.userData.kind === kind));
+    if (!yeni.length) return;
+    const srcs = await Promise.all(yeni.map((o) => this.loadModel(o)));
+    if (this.view !== v) return;
+    yeni.forEach((o, i) => { if (!this.wraps.some((w) => w.userData.organ.id === o.id && w.userData.kind === kind)) this.place(o, srcs[i], kind); });
     this.styleAll();
+    if (kind === 'konuk') { this.golge.kur(this.meshler((m) => m.userData.golgeKay >= 0)); this.golge.iste('gok'); this.isikGuncelle(true); this.golge.tam(); }
   }
 
   keyOf(m) { return this.mode === 'system' ? m.userData.organ.id : m.userData.part.key; }
@@ -360,14 +374,20 @@ export class Viewer {
       this.world.remove(w);
     }
     for (const f of this.flows) f.dispose();
+    for (const y of this.yollar) y.yol.dispose();
+    this.golge.birak();
     this.flows = [];
+    this.yollar = [];
     this.wraps = [];
+    this.kay = 0;
+    this.vurgu = this.engel = null;
     this.parts.clear();
     this.selected.clear();
     this.label = null; this.lastHit = null;
     this.hovered = null;
     this.explode = this.explodeTarget = 0;
-    this.layerAnims = []; this.scans = [];
+    this.secAnim = null; this.golgeAn = Infinity;
+    this.section.on = false; this.section.haric = new Set();
   }
 
   // --- Çerçeve (vücuttan görünüme) ---
@@ -383,128 +403,59 @@ export class Viewer {
     });
   }
 
-  wait(sec) { return new Promise((resolve) => this.waits.push({ t: 0, d: sec, done: resolve })); }
-
-  // Katmanı yukarıdan aşağı tara
-  scan(kind, dur, opts = {}) {
-    const R = this.reveal[kind];
-    const box = new THREE.Box3();
-    this.world.updateMatrixWorld(true);
-    for (const w of this.wraps) if (w.userData.kind === kind) box.expandByObject(w);
-    if (box.isEmpty()) { R.on.value = 0; return Promise.resolve(); }
-    const band = Math.max(0.03, (box.max.y - box.min.y) * 0.07);
-    R.band.value = band; R.on.value = 1;
-    return new Promise((resolve) => {
-      // Işık hemen modelin tepesinden başlar, bant ayakların altına tamamen inince söner
-      R.sharp.value = opts.sharp ? 1 : 0;
-      this.scans.push({
-        R, y0: box.max.y + band * 0.05, y1: box.min.y - band, t: 0, d: dur, even: !!opts.even, onY: opts.onY || null,
-        cx: (box.min.x + box.max.x) / 2, cz: (box.min.z + box.max.z) / 2,
-        done: () => { R.on.value = 0; R.sharp.value = 0; resolve(); },
-      });
-    });
-  }
-
-  fadeLayer(kind, to, dur) {
-    this.layerAnims = this.layerAnims.filter((a) => a.kind !== kind);
-    if (dur <= 0) { this.layer[kind] = to; this.styleAll(); return; }
-    this.layerAnims.push({ kind, from: this.layer[kind], to, t: 0, d: dur });
-  }
-
-  // Organ kadrajda taranarak oluşur, ardından soluk komşuları gelir
+  // Model karanlıktan, çok yakından açılır; kamera geri çekilince bütünü görünür
   async intro(reduced) {
-    const v = this.view;
-    this.camAnim = null;
-    const home = this.homeCamera();
-    this.camera.position.copy(home.pos); this.controls.target.copy(home.target);
-    this.controls.enabled = false;
-    if (reduced) {
-      this.applyFrame(v.target);
-      this.reveal.main.on.value = 0; this.reveal.ghost.on.value = 0;
-      this.layer = { main: 1, near: 1, ghost: 0 };
-      if (!this.context) this.layer.near = 0;
-      this.styleAll();
-      this.controls.enabled = true;
-      return;
-    }
-    this.applyFrame(v.target);
-    this.reveal.ghost.on.value = 0;
-    await this.scan('main', this.mode === 'system' ? 1.6 : 1.4);
-    if (this.context) this.fadeLayer('near', 1, 0.8);
+    this.applyFrame(this.view.target);
+    this.koy(reduced ? this.homeCamera() : this.yakinKamera());
+    this.makro = 0;
+    await this.hazirla();
+    if (reduced) { this.perde(1, 0); this.controls.enabled = true; return; }
+    this.perde(1, 0.7);
+    this.flyTo(this.homeCamera(), 1.9, ease);
+    await bekle(1.5);
     this.controls.enabled = true;
   }
 
-  // --- Açılış ekranı: yalnızca iskelet ---
-  // İskeleti yerleştirir (görünmez, taramayı bekler) ve tepesinin ekrandaki y konumunu (piksel) döndürür
-  // canPlace: yükleme bitince hâlâ açılış ekranında mıyız (kullanıcı bu arada bir organ açtıysa iskelet konmaz)
-  async introPlace(skeleton, canPlace = () => true) {
-    const src = await this.loadModel(skeleton);
-    if (!canPlace()) return null;
-    this.clear();
-    this.idle = false;
-    this.world.rotation.set(0, 0, 0);
-    this.view = { mode: 'organ', main: [], near: [], ghost: skeleton, target: frameFor([skeleton]) };
-    this.mode = 'organ';
-    this.place(skeleton, src, 'ghost');
-    this.layer = { main: 1, near: 0, ghost: 1 };
-    this.reveal.ghost.on.value = 1; this.reveal.ghost.y.value = 1e9;
-    this.applyFrame(this.view.target);
-    const home = this.homeCamera();
-    this.camera.position.copy(home.pos); this.controls.target.copy(home.target); this.controls.update();
-    this.camera.updateMatrixWorld(true); // project() bir sonraki karenin değil, şimdiki kameranın matrisini kullansın
+  // --- Açılış ekranı: kalbin yüzeyi çok yakından ---
+  // canPlace: yükleme bitince hâlâ açılış ekranında mıyız (kullanıcı bu arada bir organ açtıysa konmaz)
+  async makroKur(plan, canPlace = () => true) {
+    await this.loadModel(plan.main[0]);
+    if (!canPlace()) return false;
+    this.canvas.style.transition = 'none'; this.canvas.style.opacity = 0;
+    await this.show(plan);
+    if (!canPlace()) return false;
+    this.makro = 1;
+    this.koy(this.makroKamera());
     this.controls.enabled = false;
-    this.styleAll();
-    this.world.updateMatrixWorld(true);
-    // Gölgelendiriciyi şimdi derle: ilk tarama karesinde takılma olmasın
-    try { await this.renderer.compileAsync(this.scene, this.camera); } catch { /* eski tarayıcı: ilk karede derlenir */ }
-    if (!canPlace()) return null;
-    const box = new THREE.Box3().setFromObject(this.world);
-    const top = new THREE.Vector3((box.min.x + box.max.x) / 2, box.max.y, (box.min.z + box.max.z) / 2).project(this.camera);
-    const r = this.canvas.getBoundingClientRect();
-    return r.top + (1 - (top.y + 1) / 2) * r.height;
+    await this.hazirla();
+    return canPlace();
   }
 
-  // İskelet arayüze yer açar: soluklaşır
-  introRecede(dur = 1.05) { if (Math.abs(this.layer.ghost - 0.17) > 0.005) this.fadeLayer('ghost', 0.17, dur); }
-
-  // Tarama bitti: iskelet soluk kalır ve arka planda çok yavaş salınır ("hareketi azalt" açıksa durur)
-  introRest(dur = 0.65, salinim = true) {
-    const azalt = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    this.introRecede(azalt ? 0 : dur);
-    if (salinim) { this.idle = !azalt; this.idleT = 0; }
+  // dalis: kamera "o"nun içinden geçip yüzeye yaklaşarak durur
+  makroAc(sn = 1.2, dalis = false) {
+    const m = this.makroKamera();
+    if (dalis) {
+      this.koy({ pos: m.target.clone().add(m.pos.clone().sub(m.target).multiplyScalar(1.55)), target: m.target });
+      this.flyTo(m, 1.9, easeOut);
+    }
+    this.perde(1, sn);
+    this.idle = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.idleT = 0;
   }
 
-  // Açılışı atla: iskelet hemen soluk hâline geçer
-  introSkip() {
-    for (const sc of this.scans) sc.done();
-    this.scans = [];
-    // Henüz gizliyse (tarama eşiği yukarıda) önce tam saydam yap: parlak hâliyle bir an görünmesin
-    if (this.reveal.ghost.on.value > 0.5) { this.layer.ghost = 0; this.styleAll(); }
-    this.reveal.ghost.on.value = 0;
-    this.introRest(0.5);
+  // Açılıştaki kalp zaten sahnede: kesintisiz geri çekil
+  async makrodanCik(reduced) {
+    this.idle = false;
+    this.makroAnim = reduced ? null : { t: 0, d: 1.8 };
+    if (reduced) { this.makro = 0; this.koy(this.homeCamera()); } else { this.flyTo(this.homeCamera(), 2, ease); await bekle(1.7); }
+    this.controls.enabled = true;
   }
 
-  // Açılış dalışı: kamera harfin içinden geçerken iskelet derinden öne (küçükten büyüğe) odaklanır
-  introEmerge(dur = 0.76) {
-    const t = this.view && this.view.target;
-    if (!t) { this.introSkip(); return; }
-    this.reveal.ghost.on.value = 0;
-    this.layer.ghost = 0; this.styleAll();
-    this.applyFrame({ c: t.c, s: t.s * 0.84 });
-    // Hızlı başlar, yumuşakça oturur; salınım ancak iskelet yerine oturunca başlar
-    this.introRest(dur, false);
-    this.toFrame(t, dur, easeOut).then(() => {
-      if (!this.fading && this.view && !this.view.main.length) {
-        this.idle = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        this.idleT = 0;
-      }
-    });
-  }
-
-  // Çevredeki soluk organları aç/kapat
-  setContext(on) {
+  // Çevredeki soluk organları aç/kapat (ilk açılışta yüklenir)
+  async setContext(on) {
     this.context = on;
-    this.fadeLayer('near', on ? 1 : 0, 0.6);
+    if (on) await this.ekle(this.view.near, 'near');
+    this.styleAll();
   }
 
   resetView() {
@@ -515,39 +466,82 @@ export class Viewer {
   }
 
   // --- Görünüm ---
-  styleAll() {
-    for (const w of this.wraps) for (const m of w.userData.inner.children) if (m.isMesh) this.styleMesh(m);
+  // Anlatım adımı: verilen organ ve parçalar öne çıkar, ötekiler solar. liste: [{ organ, parcalar }] ya da null
+  setVurgu(liste) {
+    this.vurgu = liste && liste.length ? new Map(liste.map((x) => [x.organ, new Set(x.parcalar)])) : null;
+    this.engel = null;
+    this.styleAll();
+    this.golgeIste(0.45);
   }
 
-  styleMesh(m) {
-    const mat = m.material;
-    const kind = m.userData.kind;
-    let base = mat.userData.baseOpacity;
-    let baseTransparent = mat.userData.baseTransparent;
-    let hot = 0;
-    if (this.peel !== null && kind === 'main') {
-      const L = PEEL[m.userData.organ.id];
-      if (L !== undefined) {
-        base *= THREE.MathUtils.clamp(L + 1 - this.peel, 0, 1);
-      }
-    }
-    let op = base * this.layer[kind];
-    if (kind === 'main') {
-      const key = this.keyOf(m);
-      const sel = this.selected.size > 0;
-      const isSel = this.selected.has(key);
-      if (sel && !isSel) op *= m.userData.part.kabuk ? 0.35 : 0.14;
-      hot = isSel ? 0.32 : (this.hovered === key ? 0.14 : 0);
-    }
-    m.visible = op > 0.004;
-    const transparent = baseTransparent || op < 0.999;
-    if (mat.transparent !== transparent) { mat.transparent = transparent; mat.needsUpdate = true; }
-    mat.opacity = op;
-    mat.depthWrite = !transparent || ((mat.userData.baseDepthWrite || !baseTransparent) && !(this.selected.size && kind === 'main' && !this.selected.has(this.keyOf(m))));
-    mat.emissive.copy(ACCENT).multiplyScalar(hot);
-    // Lenf düğümleri birkaç milimetre: uzaktan da seçilsin diye kendi renginde ışır
-    if (kind === 'main' && m.userData.organ.id === 'lenfdugum' && !hot) mat.emissive.copy(mat.color).multiplyScalar(0.75);
+  vurgulu(m) {
+    const v = this.vurgu && this.vurgu.get(m.userData.organ.id);
+    return !!v && (!v.size || v.has(m.userData.part.key));
   }
+
+  // Parçanın varacağı saydamlık; frame() oraya yumuşakça götürür
+  styleAll(hemen = false) {
+    for (const m of this.meshler()) {
+      const { kind, part, organ } = m.userData;
+      let op = m.material.userData.baseOpacity, hot = 0;
+      if (kind === 'near') op = this.context ? op : 0;
+      else if (kind === 'konuk') op = this.vurgulu(m) ? op : 0;
+      else {
+        if (this.peel !== null && PEEL[organ.id] !== undefined) op *= THREE.MathUtils.clamp(PEEL[organ.id] + 1 - this.peel, 0, 1);
+        const key = this.keyOf(m), sel = this.selected.size > 0, isSel = this.selected.has(key);
+        if (sel ? !isSel : this.vurgu && !this.vurgulu(m)) op *= this.engel && this.engel.has(m) ? 0.03 : part.kabuk ? 0.35 : 0.13;
+        hot = isSel ? 0.1 : this.hovered === key ? 0.16 : 0;
+      }
+      m.userData.hedefOp = op;
+      if (hemen || Math.abs(m.userData.op - op) < 0.003) this.opaklik(m, op);
+      const mat = m.material;
+      mat.emissive.copy(mat.color).multiplyScalar(hot);
+      // Lenf düğümleri birkaç milimetre: uzaktan da seçilsin diye kendi renginde ışır
+      if (kind !== 'near' && organ.id === 'lenfdugum' && !hot) mat.emissive.copy(mat.color).multiplyScalar(0.55);
+    }
+  }
+
+  opaklik(m, op) {
+    const mat = m.material;
+    m.userData.op = op;
+    m.visible = op > 0.004;
+    const saydam = op < 0.995;
+    if (mat.transparent !== saydam) { mat.transparent = saydam; mat.needsUpdate = true; }
+    mat.opacity = op;
+    mat.depthWrite = op > 0.6;
+  }
+
+  // Gölgeyi sn saniye sonra yeniden hesapla (geçiş bitsin diye)
+  golgeIste(sn = 0) { this.golgeAn = this.clock.elapsedTime + sn; }
+
+  // Işık kamerayla birlikte döner; gölgesi hazır olunca yönü değişir
+  isikGuncelle(hemen = false) {
+    const a = Math.atan2(this.camera.position.x - this.controls.target.x, this.camera.position.z - this.controls.target.z);
+    const k = this.makro, Y = new THREE.Vector3(0, 1, 0);
+    const yon = (ad) => new THREE.Vector3().fromArray(ISIK.normal[ad]).normalize().lerp(new THREE.Vector3().fromArray(ISIK.makro[ad]).normalize(), k).normalize().applyAxisAngle(Y, a);
+    const kar = (ad) => ISIK.normal[ad] + (ISIK.makro[ad] - ISIK.normal[ad]) * k;
+    this.ana.intensity = kar('g'); this.kenar.intensity = kar('kg'); this.gok.intensity = kar('gok');
+    const y = { ana: yon('ana'), kenar: yon('kenar') };
+    if (!hemen && this.isikYon && this.isikYon.ana.angleTo(y.ana) < 0.025) return;
+    if (!hemen && this.golge.mesgul('isik')) return;
+    this.isikYon = y;
+    this.golge.iste('isik', { isik: y, bitti: () => { this.ana.position.copy(y.ana).multiplyScalar(7); this.kenar.position.copy(y.kenar).multiplyScalar(7); } });
+  }
+
+  // --- Anlatım yolları ---
+  // liste: [{ adim, organ, renk, noktalar }] (noktalar organın kendi koordinatında)
+  yolKur(liste) {
+    for (const x of liste) {
+      const w = this.wraps.find((q) => q.userData.organ.id === x.organ && q.userData.kind !== 'near');
+      if (!w) continue;
+      const yol = new Yol(x.noktalar, x.renk, 0.0145 * x.kalin * w.userData.organ.yer.olcek / this.view.target.s);
+      w.userData.inner.add(yol.mesh);
+      this.yollar.push({ ...x, yol });
+    }
+  }
+
+  // n. adıma kadarki yollar çizili kalır, n parlaktır; -1 hepsini siler
+  yolGoster(n) { for (const y of this.yollar) y.yol.ayarla(y.adim === n ? 'simdi' : y.adim < n && !y.gecici ? 'gecti' : 'gizli'); }
 
   // v: 0 (kaslar) .. 2 (iç organlar)
   setPeel(v, dur = 0) {
@@ -557,6 +551,7 @@ export class Viewer {
     this.peel = v;
     this.peelZoom();
     this.styleAll();
+    this.golgeIste(0.3);
   }
 
   // Organlara inilince kamera gövdeye yaklaşır, geri çıkınca bütün beden görünür
@@ -572,6 +567,7 @@ export class Viewer {
   select(keys) {
     this.selected = new Set(keys || []);
     this.styleAll();
+    this.golgeIste(0.45);
     this.setLabelTarget(keys && keys.length === 1 ? keys[0] : null);
   }
 
@@ -614,7 +610,8 @@ export class Viewer {
     this.explodeTarget = on ? 1 : 0;
     // Ayrılan parçalar yazılara taşmasın: aynı açıdan biraz geri çekil
     const yon = this.camera.position.clone().sub(this.controls.target).normalize();
-    this.flyTo({ pos: yon.multiplyScalar(this.fitDistance() * (on ? 1.65 : 1)), target: new THREE.Vector3() }, 0.9);
+    this.flyTo({ pos: yon.multiplyScalar(this.fitDistance() * (on ? 1.65 : 1)), target: new THREE.Vector3() }, 1.1);
+    this.golgeIste(1.2);
   }
 
   setLive(on) {
@@ -627,47 +624,67 @@ export class Viewer {
     return this.wraps.some((w) => w.userData.kind === 'main' && ['nefes', 'atis', 'akis'].includes(w.userData.organ.canli));
   }
 
+  // haric: kesilmeyen parçaların anahtarları (ör. kalbin kapakları kesit açıkken de bütün görünür)
   setSection(opts) {
+    this.secAnim = null;
+    if (opts.haric) opts = { ...opts, haric: new Set(opts.haric) };
+    else if (opts.on === false || (opts.axis && opts.axis !== this.section.axis)) opts = { ...opts, haric: new Set() };
     Object.assign(this.section, opts);
     this.applySection();
+    this.golgeIste(0);
+  }
+
+  // Kesit düzlemi önden girip yerine kayar
+  kesitAc({ axis, value, haric = [] }, sn = 1.4) {
+    this.setSection({ on: true, axis, value: sn > 0 ? 1.15 : value, haric });
+    if (sn > 0) this.secAnim = { t: 0, d: sn, a: 1.15, b: value };
   }
 
   // Seçilen parçanın ortasından kesit
   sectionThrough(keys, axis = 'z') {
     const c = this.centerOf(keys);
     if (!c) return null;
-    const value = THREE.MathUtils.clamp(c[axis], -1.4, 1.4);
-    this.setSection({ on: true, axis, value });
+    const value = THREE.MathUtils.clamp(c[axis], -KESIT_SON, KESIT_SON);
+    this.setSection({ on: true, axis, value, haric: [] });
     return value;
   }
 
   applySection() {
-    const { on, axis, value } = this.section;
+    const { on, axis, value, haric } = this.section;
     this.plane.normal.copy(AXES[axis]);
     this.plane.constant = on ? value : 100;
+    for (const m of this.meshler((x) => x.userData.kind === 'main')) {
+      const p = haric.has(m.userData.part.key) ? this.bosPlane : this.plane;
+      if (!m.material.clippingPlanes || m.material.clippingPlanes[0] !== p) m.material.clippingPlanes = [p];
+    }
     this.planeHelper.visible = on;
     if (on) {
       this.planeHelper.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), AXES[axis].clone().negate());
       this.planeHelper.position.copy(AXES[axis]).multiplyScalar(-value);
-      // Tutamak üst kenarın ortasında; yatay kesitte öne bakan kenarın ortasında
-      const uc = axis === 'y' ? new THREE.Vector3(0, 0, 1.6) : new THREE.Vector3(0, 1.6, 0);
-      this.grip.position.copy(uc.applyQuaternion(this.planeHelper.quaternion.clone().invert()));
+      this.tutamakYeri();
     }
+  }
+
+  // Tutamak düzlemin üstünde, ekranın boş köşesine yakın durur; uzaklık değişse de boyu aynı kalır
+  tutamakYeri() {
+    const { axis } = this.section, d = this.camera.position.distanceTo(this.controls.target);
+    const H = this.canvas.clientHeight || window.innerHeight, y = Math.min(1.3, d * Math.tan(rad(FOV) / 2) * 0.8 * ((this.avail ? this.avail.h : H) / H)), x = y * 0.72;
+    const yer = axis === 'z' ? new THREE.Vector3(x, y, 0) : axis === 'x' ? new THREE.Vector3(0, y, x) : new THREE.Vector3(x, 0, y);
+    this.grip.position.copy(yer.applyQuaternion(this.planeHelper.quaternion.clone().invert()));
+    this.grip.scale.setScalar(d / 8);
   }
 
   buildPlaneHelper() {
     const g = new THREE.Group();
-    const quad = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 3.2),
-      new THREE.MeshBasicMaterial({ color: '#ff6b57', transparent: true, opacity: 0.06, side: THREE.DoubleSide, depthWrite: false }));
-    const edge = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(3.2, 3.2)),
-      new THREE.LineBasicMaterial({ color: '#ff6b57', transparent: true, opacity: 0.7 }));
+    this.kenarCizgi = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(2.7, 2.7)),
+      new THREE.LineBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0, toneMapped: false }));
     // Düzlem yandan çizgi gibi görünürken de tutulabilsin diye tutamak bir küre; görünmez kılıfı dokunmayı kolaylaştırır
-    const grip = new THREE.Mesh(new THREE.SphereGeometry(0.055, 24, 16), new THREE.MeshBasicMaterial({ color: '#ff6b57' }));
-    grip.add(new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.01, 12, 48), grip.material));
-    const kilif = new THREE.Mesh(new THREE.SphereGeometry(0.17, 12, 8), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
-    grip.add(kilif);
+    const beyaz = new THREE.MeshBasicMaterial({ color: '#ffffff', toneMapped: false });
+    const grip = new THREE.Mesh(new THREE.SphereGeometry(0.045, 24, 16), beyaz);
+    grip.add(new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.007, 12, 48), beyaz));
+    grip.add(new THREE.Mesh(new THREE.SphereGeometry(0.17, 12, 8), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })));
     this.grip = grip;
-    g.add(quad, edge, grip);
+    g.add(this.kenarCizgi, grip);
     g.visible = false;
     g.renderOrder = 5;
     this.planeHelper = g;
@@ -701,8 +718,9 @@ export class Viewer {
       if (drag) {
         const p = this.raycaster.ray.intersectPlane(drag.plane, new THREE.Vector3());
         if (p) {
-          const v = THREE.MathUtils.clamp(drag.v0 + p.sub(drag.start).dot(drag.axis), -1.4, 1.4);
+          const v = THREE.MathUtils.clamp(drag.v0 + p.sub(drag.start).dot(drag.axis), -KESIT_SON, KESIT_SON);
           this.setSection({ value: v });
+          this.cizgiAn = this.clock.elapsedTime;
           this.onSectionDrag && this.onSectionDrag(v);
         }
         return;
@@ -719,21 +737,20 @@ export class Viewer {
     el.addEventListener('pointerleave', () => { if (this.hovered) { this.hovered = null; this.styleAll(); this.onHover(null); } });
   }
 
-  // Yalnızca net görünen parçalar tutulur. Soluk olanlar (seçim dışı kalan parçalar, komşular, iskelet)
+  // Yalnızca net görünen parçalar tutulur. Soluk olanlar (seçim dışı kalan parçalar, komşular)
   // dokunuşu yutmaz: arkalarındaki net parça seçilir; arkada bir şey yoksa `soluk` döner ve seçim yerinde kalır.
   hit() {
     if (!this.controls.enabled) return { h: null, soluk: false };
     const net = [], soluk = [];
-    for (const w of this.wraps) {
-      if (w.userData.kind === 'ghost') continue;
-      for (const m of w.userData.inner.children) {
-        if (!m.isMesh || !m.visible) continue;
-        const secimDisi = w.userData.kind === 'near' || (this.selected.size && !this.selected.has(this.keyOf(m)));
-        (secimDisi || (!m.userData.part.kabuk && m.material.opacity < 0.5) ? soluk : net).push(m);
-      }
+    for (const m of this.meshler((x) => x.visible && x.userData.kind !== 'konuk')) {
+      const secimDisi = m.userData.kind === 'near' || (this.selected.size && !this.selected.has(this.keyOf(m)));
+      (secimDisi || (!m.userData.part.kabuk && m.material.opacity < 0.5) ? soluk : net).push(m);
     }
-    const isabet = (l) => { const hs = this.raycaster.intersectObjects(l, false); return this.section.on ? hs.filter((h) => h.object.userData.kind !== 'main' || this.plane.distanceToPoint(h.point) >= 0) : hs; };
-    const hits = isabet(net);
+    const kesik = (h) => this.section.on && h.object.userData.kind === 'main' && !this.section.haric.has(h.object.userData.part.key) && this.plane.distanceToPoint(h.point) < 0;
+    const isabet = (l) => this.raycaster.intersectObjects(l, false).filter((h) => !kesik(h));
+    let hits = isabet(net);
+    // Anlatım sırasında solan parçalar da seçilebilir: önlerinde net bir parça yoksa
+    if (!hits.length && this.vurgu && !this.selected.size) hits = isabet(soluk.filter((m) => m.userData.kind === 'main'));
     if (!hits.length) return { h: null, soluk: isabet(soluk).length > 0 };
     const inner = hits.find((h) => !h.object.userData.part.kabuk);
     if (hits[0].object.userData.part.kabuk && inner && inner.distance - hits[0].distance < 0.9) return { h: inner, soluk: false };
@@ -764,12 +781,32 @@ export class Viewer {
     const dt = Math.min(raw, 0.05);
     const t = this.clock.elapsedTime;
 
+    if (this.kayAnim) {
+      const a = this.kayAnim; a.t += raw;
+      const k = Math.min(a.t / a.d, 1), e = ease(k);
+      this.offset = { x: a.a.x + (a.b.x - a.a.x) * e, y: a.a.y + (a.b.y - a.a.y) * e };
+      this.resize();
+      if (k >= 1) this.kayAnim = null;
+    }
     if (this.camAnim) {
       const a = this.camAnim; a.t += raw;
-      const k = Math.min(a.t / a.d, 1), e = 1 - Math.pow(1 - k, 4);
-      this.camera.position.lerpVectors(a.p0, a.p1, e);
+      const k = Math.min(a.t / a.d, 1), e = a.fn(k);
+      const r = Math.exp(Math.log(a.a.radius) + (Math.log(a.b.radius) - Math.log(a.a.radius)) * e);
       this.controls.target.lerpVectors(a.t0, a.t1, e);
+      this.camera.position.setFromSphericalCoords(r, a.a.phi + (a.b.phi - a.a.phi) * e, a.a.theta + (a.b.theta - a.a.theta) * e).add(this.controls.target);
       if (k >= 1) this.camAnim = null;
+    } else if (this.idle) {
+      // Açılış ekranında kamera yüzeyin üstünde çok yavaş gezinir
+      this.idleT += dt;
+      const m = this.makroKamera(), s = Math.sin(this.idleT * 0.16);
+      this.camera.position.copy(m.pos).sub(m.target).applyAxisAngle(new THREE.Vector3(0, 1, 0), s * 0.09).multiplyScalar(1 - 0.035 * (1 - Math.cos(this.idleT * 0.11))).add(m.target);
+      this.controls.target.copy(m.target);
+    }
+    if (this.makroAnim) {
+      const a = this.makroAnim; a.t += raw;
+      const k = Math.min(a.t / a.d, 1);
+      this.makro = 1 - ease(k);
+      if (k >= 1) this.makroAnim = null;
     }
     if (this.frameAnim) {
       const a = this.frameAnim; a.t += raw;
@@ -778,25 +815,20 @@ export class Viewer {
       // Hedef nokta ekranda düz bir çizgide ortaya gelsin: (c1 - c) * s = (1 - e) * (c1 - c0) * s0
       const c = a.c1.clone().sub(a.c1.clone().sub(a.c0).multiplyScalar((1 - e) * a.s0 / s));
       this.applyFrame({ c, s });
-      if (k >= 1) { this.applyFrame({ c: a.c1, s: a.s1 }); this.frameAnim = null; a.done(); }
+      if (k >= 1) { this.applyFrame({ c: a.c1, s: a.s1 }); this.frameAnim = null; a.done(); this.golgeIste(0); }
     }
-    for (const sc of this.scans) {
-      sc.t += raw;
-      const k = Math.min(sc.t / sc.d, 1);
-      // Açılışta ışık kafadan ayağa neredeyse sabit hızla iner; organ geçişlerinde başta hızlı, sonda yavaş
-      const e = sc.even ? k * 0.75 + k * k * (3 - 2 * k) * 0.25 : 1 - Math.pow(1 - k, 2.2);
-      sc.R.y.value = sc.y0 + (sc.y1 - sc.y0) * e;
-      if (k >= 1) sc.done();
+    if (this.secAnim) {
+      const a = this.secAnim; a.t += raw;
+      const k = Math.min(a.t / a.d, 1);
+      this.section.value = a.a + (a.b - a.a) * ease(k);
+      this.applySection();
+      this.onSectionDrag && this.onSectionDrag(this.section.value);
+      if (!this.golge.mesgul('gok')) this.golgeIste(0);
+      if (k >= 1) { this.secAnim = null; this.golgeIste(0); }
     }
-    this.scans = this.scans.filter((sc) => sc.t < sc.d);
-    if (this.layerAnims.length) {
-      for (const a of this.layerAnims) {
-        a.t += raw;
-        const k = Math.min(a.t / a.d, 1);
-        this.layer[a.kind] = a.from + (a.to - a.from) * ease(k);
-      }
-      this.layerAnims = this.layerAnims.filter((a) => a.t < a.d);
-      this.styleAll();
+    if (this.section.on) {
+      this.tutamakYeri();
+      this.kenarCizgi.material.opacity = 0.5 * Math.max(0, 1 - Math.max(0, t - (this.cizgiAn || -9) - 0.4) / 0.6);
     }
     if (this.peelAnim) {
       const a = this.peelAnim; a.t += raw;
@@ -805,12 +837,22 @@ export class Viewer {
       this.styleAll();
       this.onPeel && this.onPeel(this.peel);
       this.peelZoom();
-      if (k >= 1) this.peelAnim = null;
+      if (k >= 1) { this.peelAnim = null; this.golgeIste(0.2); }
     }
-    for (const wt of this.waits) { wt.t += raw; if (wt.t >= wt.d) wt.done(); }
-    // Açılış ekranında iskelet sağa sola yavaşça döner
-    if (this.idle) { this.idleT += dt; this.world.rotation.y = Math.sin(this.idleT * 0.24) * 0.16; }
-    this.waits = this.waits.filter((wt) => wt.t < wt.d);
+    // Saydamlık geçişleri
+    for (const w of this.wraps) {
+      for (const m of w.userData.inner.children) {
+        const u = m.userData;
+        if (!m.isMesh || !u.part || u.op === u.hedefOp) continue;
+        const f = u.hedefOp - u.op;
+        this.opaklik(m, Math.abs(f) < 0.004 ? u.hedefOp : u.op + f * Math.min(1, raw * 9));
+      }
+    }
+    if (this.wraps.length) {
+      if (t >= this.golgeAn) { this.golgeAn = Infinity; this.golge.iste('gok'); this.isikGuncelle(true); }
+      this.isikGuncelle();
+      this.golge.adim();
+    }
 
     // Patlatılmış görünüm
     if (Math.abs(this.explode - this.explodeTarget) > 0.001) {
@@ -821,7 +863,7 @@ export class Viewer {
           const off = w.userData.base.clone().sub(this.sysCenter).multiplyScalar(0.7 * this.explode);
           w.position.copy(w.userData.base).add(off);
         } else {
-          for (const m of w.userData.inner.children) if (m.isMesh) m.position.copy(m.userData.dir).multiplyScalar(this.explode);
+          for (const m of w.userData.inner.children) if (m.userData.part) m.position.copy(m.userData.dir).multiplyScalar(this.explode);
         }
       }
     }
@@ -831,7 +873,6 @@ export class Viewer {
       const ph = (t * 1.15) % 1;                     // dakikada ~70 atış
       const beat = Math.exp(-Math.pow((ph - 0.08) / 0.05, 2)) + 0.6 * Math.exp(-Math.pow((ph - 0.3) / 0.06, 2));
       for (const w of this.wraps) {
-        if (w.userData.kind === 'ghost') continue;
         const { organ, inner } = w.userData;
         if (organ.canli === 'nefes') {
           if (organ.id === 'diyafram') inner.position.y = -0.12 * breath;
@@ -841,12 +882,33 @@ export class Viewer {
         }
       }
       // Katman soyma görünümünde akışlar yalnızca organlara inilince görünür (derinlik testi yok, kasların üstüne taşar)
-      const flowsOn = !this.fading && (this.peel === null || this.peel > PEEL_MAX - 0.4);
+      const flowsOn = (this.peel === null || this.peel > PEEL_MAX - 0.4) && !this.selected.size && !this.vurgu && !this.akisGizli;
       for (const f of this.flows) { f.points.visible = flowsOn; f.tick(dt); }
     }
-    for (const f of this.tickers) f(dt, t);
+    for (const y of this.yollar) y.yol.tick(dt, this.live);
+    this.uyarla(raw);
     this.controls.update();
     this.renderer.render(this.scene, this.camera);
     if (this.onLabel) this.onLabel(this.labelPoint());
+  }
+
+  // Kare süresi uzun sürerse çözünürlüğü kademeli düşür: zayıf ekran kartında da akıcı kalsın.
+  // Düşürmek hızlandırmadıysa darboğaz ekran kartı değildir (arka plandaki sekme, pil tasarrufu): eski netliğe dönülür
+  uyarla(raw) {
+    if (document.hidden || raw > 0.2 || this.uyarlaBitti) return;
+    this.olc = (this.olc || 0) * 0.95 + raw * 0.05;
+    this.olcN = (this.olcN || 0) + 1;
+    if (this.olcN < 90) return;
+    if (this.onceki && this.olc > this.onceki.olc * 0.92) { this.uyarlaBitti = true; this.oranKur(this.onceki.oran); return; }
+    this.onceki = null;
+    if (this.olc < 0.03 || this.oran <= 0.8) return;
+    this.onceki = { oran: this.oran, olc: this.olc };
+    this.oranKur(Math.max(0.8, this.oran * 0.8));
+  }
+
+  oranKur(oran) {
+    this.oran = oran; this.olcN = 0; this.olc = 0;
+    this.renderer.setPixelRatio(oran);
+    this.resize();
   }
 }
