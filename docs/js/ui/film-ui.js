@@ -1,7 +1,20 @@
 // Çalışma anlatımı: "Nasıl çalışır" düğmesi, film ekranı (iri tek cümle, ince ilerleme çizgisi). Sahneyi bilmez; adım değişince haber verir.
 const $ = (id) => document.getElementById(id);
-const SEKIL = { oynat: 'M5 2.5v15l12-7.5z', duraklat: 'M5 3h4v14H5zM11 3h4v14h-4z', bastan: 'M10 3.6V1L5.4 4.9 10 8.8V6a4.8 4.8 0 1 1-4.8 4.8H2.8A7.2 7.2 0 1 0 10 3.6z' };
 const GIRIS = 3400; // film, bütün modelin üstünde tek cümlelik özetle açılır
+const azHareket = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const GEC = 'cubic-bezier(.7, 0, .12, 1)';
+const CIK = 'cubic-bezier(.16, 1, .3, 1)';
+
+// Daireyi eski yerinden yeni yerine kaydırır (FLIP)
+function daireKaydir(el, bas, sure) {
+  if (!bas || !bas.width || azHareket()) return;
+  const son = el.getBoundingClientRect();
+  if (!son.width) return;
+  const dx = bas.left + bas.width / 2 - (son.left + son.width / 2);
+  const dy = bas.top + bas.height / 2 - (son.top + son.height / 2);
+  el.getAnimations().forEach((a) => a.cancel());
+  el.animate([{ transform: `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${(bas.width / son.width).toFixed(3)})` }, { transform: 'none' }], { duration: sure, easing: GEC });
+}
 
 export class FilmUI {
   // onAdim(i): -1 özet, 0.. adım. onAcik(on): film ekranı açıldı ya da kapandı
@@ -30,7 +43,7 @@ export class FilmUI {
     $('film').setAttribute('aria-label', anlatim.baslik);
     $('adimlar').replaceChildren(...anlatim.adimlar.map((s, i) => {
       const b = document.createElement('button'); b.type = 'button';
-      const d = document.createElement('span'); d.className = 'dolgu'; d.setAttribute('aria-hidden', 'true');
+      const d = document.createElement('span'); d.className = 'dolgu'; d.style.setProperty('--i', i); d.setAttribute('aria-hidden', 'true');
       const c = document.createElement('i'); c.style.setProperty('--renk', renk(i)); d.append(c);
       const ad = document.createElement('span'); ad.className = 'adim-ad'; ad.textContent = s.baslik;
       b.append(d, ad);
@@ -45,11 +58,17 @@ export class FilmUI {
 
   ac() {
     if (!this.a || this.acik) return;
+    const bas = $('filmAc').querySelector('.yuv').getBoundingClientRect();
     this.acik = true;
     $('adimlar').classList.remove('fare');
+    $('oynat').dataset.durum = 'oynat';
     document.body.classList.add('is-film');
+    daireKaydir($('oynat'), bas, 750);
     this.onAcik(true);
-    this.oynuyor = true; this.dugme();
+    this.oynuyor = true;
+    // Oynat üçgeni, daire kayarken duraklat çizgilerine dönüşür
+    void $('oynat').offsetWidth;
+    this.dugme();
     this.git(-1);
     this.saat = setTimeout(() => this.ilerle(0), GIRIS);
     $('oynat').focus({ preventScroll: true });
@@ -57,10 +76,15 @@ export class FilmUI {
 
   cik(bildir = true) {
     if (!this.acik) return;
+    const bas = bildir ? $('oynat').getBoundingClientRect() : null;
     this.duraklat();
     this.acik = false; this.n = -1;
     document.body.classList.remove('is-film');
     if (!bildir) return;
+    const ac = $('filmAc'), yuv = ac.querySelector('.yuv'), yazi = ac.querySelector('span');
+    ac.style.transition = 'none'; void ac.offsetWidth; ac.style.transition = '';
+    daireKaydir(yuv, bas, 680);
+    if (!azHareket()) yazi.animate([{ opacity: 0, transform: 'translateX(-14px)' }, { opacity: 1, transform: 'none' }], { delay: 280, duration: 450, easing: CIK, fill: 'backwards' });
     this.onAcik(false);
     $('filmAc').focus({ preventScroll: true });
   }
@@ -116,7 +140,7 @@ export class FilmUI {
 
   dugme() {
     const son = !this.oynuyor && this.a && this.n === this.a.adimlar.length - 1, ad = this.oynuyor ? 'duraklat' : son ? 'bastan' : 'oynat';
-    $('oynatSekil').setAttribute('d', SEKIL[ad]);
+    $('oynat').dataset.durum = ad;
     $('oynat').setAttribute('aria-label', { duraklat: 'Duraklat', bastan: 'Baştan izle', oynat: 'Oynat' }[ad]);
   }
 }

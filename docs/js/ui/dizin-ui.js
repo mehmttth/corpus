@@ -32,7 +32,7 @@ export class DizinUI {
     this.poster = new IkiKat($('poster'));
     this.vucut = new IkiKat($('vucut'));
     this.cark = new Cark($('dizinListe'), { boya: (li, d) => { li.firstChild.style.color = ton(d); }, onOrta: (i) => this.sec(this.tab, i, false) });
-    for (const b of $('sekme').children) b.addEventListener('click', () => { if (+b.dataset.tab !== this.tab) this.h.onSekme(+b.dataset.tab); });
+    for (const b of $('sekme').querySelectorAll('button')) b.addEventListener('click', () => { if (+b.dataset.tab !== this.tab) this.h.onSekme(+b.dataset.tab); });
     $('iceriGir').addEventListener('click', () => h.onGir());
     this.vucutAcik = false;
     $('vucutAc').addEventListener('click', () => this.vucutAc(!this.vucutAcik));
@@ -61,7 +61,7 @@ export class DizinUI {
   // Listeyi değiştir; n: açılacak satır
   listele(tab, n) {
     this.tab = tab;
-    for (const b of $('sekme').children) b.setAttribute('aria-pressed', String(+b.dataset.tab === tab));
+    for (const b of $('sekme').querySelectorAll('button')) b.setAttribute('aria-pressed', String(+b.dataset.tab === tab));
     $('dizinListe').setAttribute('aria-label', tab ? 'Sistemler' : 'Organlar');
     this.cark.kur(this.listeler[tab].map((o, i) => {
       const li = document.createElement('li'), b = document.createElement('button');

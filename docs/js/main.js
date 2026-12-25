@@ -9,6 +9,7 @@ import { QuizUI } from './ui/quiz-ui.js';
 import { SinavKur } from './ui/sinav-kur.js';
 import { FilmUI } from './ui/film-ui.js';
 import { DizinUI } from './ui/dizin-ui.js';
+import { cubuklariBagla } from './ui/dugme.js';
 import { ILK, organDizini, sistemDizini, sistemi } from './logic/dizin.js';
 
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -525,6 +526,7 @@ const kur = new SinavKur({
     sinavBasla();
   },
 });
+cubuklariBagla();
 
 const quizUI = new QuizUI({
   onCevap: (g) => sinavCevap(g),
