@@ -249,6 +249,9 @@ for (const spec of organs) {
     return { renk: a.renk, yol };
   });
 
+  // Gizli parça varsa kadraj yalnızca görünenlere göre kurulur
+  const acik = parts.filter((x) => !x.spec.gizli), g = acik.length < parts.length && bounds(merge(acik.map((x) => x.g)).pos);
+
   const entry = {
     id: spec.id, ad: spec.ad, latince: spec.latince, esanlamlilar: spec.esanlamlilar, canli: spec.canli,
     ozet: spec.ozet, model: 'models/' + spec.id + '.glb', yerTutucu: false,
@@ -256,11 +259,14 @@ for (const spec of organs) {
     kaynakParcalar: new Set(parts.flatMap((x) => x.g.srcs)).size,
     yer: { merkez: b.ctr.map(r4), olcek: r4(s) },
     boyut: cm(b.ext),
+    ...(g ? { gorunen: { kay: g.ctr.map((v, k) => r4(v - b.ctr[k])), boyut: cm(g.ext) } } : {}),
     komsular: spec.komsular || [],
     ...(spec.iskelet ? { iskelet: true } : {}),
     ...(akislar.length ? { akislar } : {}),
+    ...(spec.arka ? { arka: spec.arka } : {}),
     parcalar: parts.map(({ spec: p, g }) => ({
       key: p.key, ad: p.ad, latince: p.latince, ...(p.esanlamlilar && { esanlamlilar: p.esanlamlilar }), aciklama: p.aciklama, renk: p.renk, tur: p.tur, kabuk: false, yaklasik: false,
+      ...(p.siluet ? { siluet: true } : {}), ...(p.gizli ? { gizli: true } : {}),
       boyut: cm(bounds(g.pos).ext), ...(p.ac ? { ac: p.ac } : {}),
     })),
   };

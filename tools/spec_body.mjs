@@ -305,10 +305,13 @@ export const organs = [
 },
 {
   id: 'ureme', ad: 'Erkek üreme organları', latince: 'Organa genitalia masculina',
-  esanlamlilar: ['üreme organları', 'erkek üreme', 'testis', 'testisler', 'prostat', 'prostate', 'penis', 'epididim', 'sperm kanalı', 'meni kesesi', 'testes'],
+  esanlamlilar: ['erkek üreme', 'erkek üreme sistemi', 'testis', 'testisler', 'prostat', 'prostate', 'penis', 'epididim', 'sperm kanalı', 'meni kesesi', 'testes'],
   canli: 'suzul',
-  ozet: 'Sperm ve erkeklik hormonu testosteron üreten organlar. Kadın üreme organları ayrı bir modeldir; "rahim" yazarak açabilirsin.',
+  ozet: 'Sperm ve erkeklik hormonu testosteron üreten organlar.',
   komsular: ['mesane', 'bagirsak'],
+  // Prostatın yeri anlaşılsın diye idrar kesesi arkada soluk durur
+  arka: [{ organ: 'mesane', parcalar: ['mesane'] }],
+  // siluet: düz gölge olarak çizilir; gizli: yalnızca seçilince ya da anlatımda görünür, kadraja katılmaz
   parcalar: [
     { key: 'testisler', ad: 'Testisler ve epididim', latince: 'Testes, epididymides', tur: 'organ', renk: '#e2a08a', src: [{ rx: /^(Left|Right) (testis|epididymis)$/ }],
       aciklama: 'Sperm ve testosteron üretir. Vücudun biraz dışında durmaları, sperm üretimi için gereken daha düşük sıcaklığı sağlar.' },
@@ -316,9 +319,9 @@ export const organs = [
       aciklama: 'Sperm kanalı spermi testisten idrar yoluna taşır; meni keseleri meninin büyük kısmını oluşturan sıvıyı salgılar.' },
     { key: 'prostat', ad: 'Prostat', latince: 'Prostata', tur: 'bez', renk: '#c98b6a', src: [{ d: ['Prostate'] }],
       aciklama: 'İdrar kesesinin hemen altında, üretrayı saran ceviz büyüklüğünde bez.' },
-    { key: 'penis', ad: 'Penis', latince: 'Penis', tur: 'organ', renk: '#d4907a', src: [{ rx: /of penis$|^Glans penis$/ }],
+    { key: 'penis', siluet: true, ad: 'Penis', latince: 'Penis', tur: 'organ', renk: '#d4907a', src: [{ rx: /of penis$|^Glans penis$/ }],
       aciklama: 'İçindeki süngerimsi cisimler kanla dolunca sertleşir; üretra içinden geçer.' },
-    { key: 'ureme_damarlari', ad: 'Testis damarları', latince: 'Vasa testicularia', tur: 'arter', renk: '#d7353d', src: [{ rx: /^(Left|Right) testicular (artery|vein)$/ }],
+    { key: 'ureme_damarlari', gizli: true, ad: 'Testis damarları', latince: 'Vasa testicularia', tur: 'arter', renk: '#d7353d', src: [{ rx: /^(Left|Right) testicular (artery|vein)$/ }],
       aciklama: 'Testis atardamarları böbrek hizasında aorttan çıkıp uzun bir yolla testislere iner.' },
   ],
 },
@@ -565,8 +568,11 @@ export const systems = [
     ozet: 'Bütün beden, katman katman. Alttaki kaydırıcıyla önce kasları, sonra iskeleti soyarak iç organlara in. Bir organa dokununca ayrıntısı açılır.' },
   { id: 'kas_sistemi', ad: 'Kas sistemi', latince: 'Systema musculare', organlar: ['kaslar'],
     esanlamlilar: ['kas sistemi', 'muscular system', 'kas iskelet sistemi'], ozet: 'Vücudu hareket ettiren kaslar.' },
-  { id: 'ureme_sistemi', ad: 'Üreme sistemi', latince: 'Systema genitale', organlar: ['ureme'],
-    esanlamlilar: ['üreme sistemi', 'üreme', 'genital sistem', 'reproductive system', 'erkek üreme sistemi'], ozet: 'Erkek üreme organları.' },
+  { id: 'ureme_sistemi', ad: 'Üreme sistemi', latince: 'Systema genitale', organlar: ['ureme', 'kadin'],
+    // Alt başlıklar: her biri kendi organını açar (kadın organları ayrı bir bedenden gelir)
+    altlar: [{ ad: 'Erkek', organ: 'ureme', ara: 'erkek üreme sistemi' }, { ad: 'Kadın', organ: 'kadin', ara: 'kadın üreme sistemi' }],
+    esanlamlilar: ['üreme sistemi', 'üreme', 'üreme organları', 'genital sistem', 'reproductive system'],
+    ozet: 'Üremeyi sağlayan organlar. Testisler sperm, yumurtalıklar yumurta hücresi üretir; döllenen yumurta rahimde büyür.' },
   { id: 'endokrin', ad: 'Endokrin sistem', latince: 'Systema endocrinum', organlar: ['hipofiz', 'tiroid', 'timus', 'pankreas', 'bobrek'],
     esanlamlilar: ['endokrin', 'endokrin sistem', 'hormon sistemi', 'iç salgı bezleri', 'hormonlar', 'endocrine system'],
     ozet: 'Kana hormon salgılayan bezler. Hipofiz diğer bezleri yönetir; tiroid enerji harcama hızını ayarlar; pankreastaki adacıklar insülin salgılar; böbreklerin tepesindeki böbreküstü bezleri adrenalin ve kortizol üretir.' },

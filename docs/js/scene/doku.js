@@ -99,7 +99,15 @@ function tenRengi(hex, tur) {
 
 const ET = new Set(['kas', 'organ', 'bez', 'beyin']);
 
+// Siluet: ışık almayan düz gölge, yalnızca parçanın yerini gösterir
+export const SILUET = { op: 0.16, uzerinde: 0.26, secili: 0.34, geride: 0.06 };
+
 export function malzeme(part, ortak, { sis = 0, kay = -1, soluk = false } = {}) {
+  if (part.siluet) {
+    const m = new THREE.MeshBasicMaterial({ color: '#b9aeac', side: THREE.DoubleSide, transparent: true, opacity: SILUET.op, depthWrite: false });
+    m.userData.baseOpacity = SILUET.op;
+    return m;
+  }
   const { tur } = part, et = ET.has(tur);
   const m = new THREE.MeshPhysicalMaterial({
     color: tenRengi(part.renk, tur), side: soluk ? THREE.FrontSide : THREE.DoubleSide,

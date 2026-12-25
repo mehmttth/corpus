@@ -4625,8 +4625,8 @@
    "ad": "Erkek üreme organları",
    "latince": "Organa genitalia masculina",
    "esanlamlilar": [
-    "üreme organları",
     "erkek üreme",
+    "erkek üreme sistemi",
     "testis",
     "testisler",
     "prostat",
@@ -4638,7 +4638,7 @@
     "testes"
    ],
    "canli": "suzul",
-   "ozet": "Sperm ve erkeklik hormonu testosteron üreten organlar. Kadın üreme organları ayrı bir modeldir; \"rahim\" yazarak açabilirsin.",
+   "ozet": "Sperm ve erkeklik hormonu testosteron üreten organlar.",
    "model": "models/ureme.glb",
    "yerTutucu": false,
    "kaynaklar": [
@@ -4658,9 +4658,29 @@
     34.7,
     14.9
    ],
+   "gorunen": {
+    "kay": [
+     0,
+     -0.0874,
+     0
+    ],
+    "boyut": [
+     18.7,
+     17.1,
+     14.9
+    ]
+   },
    "komsular": [
     "mesane",
     "bagirsak"
+   ],
+   "arka": [
+    {
+     "organ": "mesane",
+     "parcalar": [
+      "mesane"
+     ]
+    }
    ],
    "parcalar": [
     {
@@ -4717,6 +4737,7 @@
      "tur": "organ",
      "kabuk": false,
      "yaklasik": false,
+     "siluet": true,
      "boyut": [
       6.3,
       8.6,
@@ -4732,6 +4753,7 @@
      "tur": "arter",
      "kabuk": false,
      "yaklasik": false,
+     "gizli": true,
      "boyut": [
       14.2,
       34.7,
@@ -6309,16 +6331,29 @@
    "ad": "Üreme sistemi",
    "latince": "Systema genitale",
    "organlar": [
-    "ureme"
+    "ureme",
+    "kadin"
+   ],
+   "altlar": [
+    {
+     "ad": "Erkek",
+     "organ": "ureme",
+     "ara": "erkek üreme sistemi"
+    },
+    {
+     "ad": "Kadın",
+     "organ": "kadin",
+     "ara": "kadın üreme sistemi"
+    }
    ],
    "esanlamlilar": [
     "üreme sistemi",
     "üreme",
+    "üreme organları",
     "genital sistem",
-    "reproductive system",
-    "erkek üreme sistemi"
+    "reproductive system"
    ],
-   "ozet": "Erkek üreme organları."
+   "ozet": "Üremeyi sağlayan organlar. Testisler sperm, yumurtalıklar yumurta hücresi üretir; döllenen yumurta rahimde büyür."
   },
   {
    "id": "endokrin",

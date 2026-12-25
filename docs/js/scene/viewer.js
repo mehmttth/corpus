@@ -8,11 +8,12 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { Flow } from './flows.js';
 import { Yol } from './yol.js';
 import { Golge } from './golge.js';
-import { malzeme } from './doku.js';
+import { malzeme, SILUET } from './doku.js';
 
 const AXES = { x: new THREE.Vector3(-1, 0, 0), y: new THREE.Vector3(0, -1, 0), z: new THREE.Vector3(0, 0, -1) };
 const FIT = 2.2; // görünümdeki hedef boy (birim)
 const NEAR_OPACITY = 0.12;
+const ARKA_OPACITY = 0.3;
 const FOV = 25;
 const KESIT_SON = 1.4;
 // Katman soyma: kaslar 0, iskelet 1; diğer organlar hep görünür. Kaydırıcı 0 (kaslar) .. 2 (organlar)
@@ -34,15 +35,16 @@ function base64ToBuffer(b64) {
   return out.buffer;
 }
 
-// Organın vücuttaki kutusu (metre)
-export function organBox(o) {
-  const c = new THREE.Vector3().fromArray(o.yer.merkez);
-  const h = new THREE.Vector3().fromArray(o.boyut).multiplyScalar(0.005);
+// Organın vücuttaki kutusu (metre). Gizli parçası olan organda kutu yalnızca görünen parçaları kapsar; tam: hepsini
+export function organBox(o, tam = false) {
+  const g = !tam && o.gorunen, c = new THREE.Vector3().fromArray(o.yer.merkez);
+  if (g) c.add(new THREE.Vector3().fromArray(g.kay));
+  const h = new THREE.Vector3().fromArray(g ? g.boyut : o.boyut).multiplyScalar(0.005);
   return new THREE.Box3(c.clone().sub(h), c.clone().add(h));
 }
-export function frameFor(organs) {
+export function frameFor(organs, tam = false) {
   const box = new THREE.Box3();
-  for (const o of organs) box.union(organBox(o));
+  for (const o of organs) box.union(organBox(o, tam));
   const size = box.getSize(new THREE.Vector3());
   const s = FIT / Math.max(size.x, size.y, size.z);
   return { c: box.getCenter(new THREE.Vector3()), s, b: size.multiplyScalar(s) };
@@ -66,6 +68,9 @@ function etiketYeri(g) {
   YER.set(g, p);
   return p.clone();
 }
+
+// Kabuk ve siluetin arkasındaki parça da görünür: dokunuş önce ona gider
+const icGorunur = (part) => part.kabuk || part.siluet;
 
 export class Viewer {
   constructor(canvas, { onHover, onPick } = {}) {
@@ -140,6 +145,10 @@ export class Viewer {
     this.bindPointer();
 
     this.avail = null;
+    this.buyut = 1;           // filmde model büyür
+    this.sinema = false;      // filmde kesitin tutamağı görünmez
+    this.hepsi = false;       // sınavda gizli parçalar da görünür
+    this.vitrin = false;      // ana ekranda: model karesinden taşmaz, parçalar tek tek parlamaz
     this.resize();
     window.addEventListener('resize', () => this.resize());
     this.renderer.setAnimationLoop(() => this.frame());
@@ -183,8 +192,8 @@ export class Viewer {
     const v = this.view;
     if (!v || !v.target.b) return 7;
     // Kadrajdan taşma geniş ekranda güzel; dik ekranda yazıya değmesin diye azaltılır
-    const tasma = (v.kadraj && v.kadraj.tasma) || 1;
-    return this.uzaklik(v.target.b) / (this.camera.aspect < 0.9 ? 1 + (tasma - 1) * 0.35 : tasma);
+    const tasma = this.vitrin ? 1 : (v.kadraj && v.kadraj.tasma) || 1;
+    return this.uzaklik(v.target.b) / (1 + (tasma - 1) * (this.camera.aspect < 0.9 ? 0.35 : 0.5)) / this.buyut;
   }
 
   // Kameranın yeri: hedefe göre açı (derece) ve uzaklık
@@ -221,14 +230,15 @@ export class Viewer {
       const konuk = meshler.some((m) => m.userData.kind === 'konuk');
       const uz = this.uzaklik(s) * 1.35;
       // Çok küçük parçada (hipofiz) bile çevresinden bir şey görünsün
-      d = konuk ? uz : THREE.MathUtils.clamp(uz, home.pos.length() * (this.mode === 'system' ? 0.24 : 0.36), home.pos.length());
+      const genis = uz > home.pos.length() && meshler.some((m) => m.userData.part.gizli); // gizli parça kadrajın dışına uzanabilir
+      d = konuk || genis ? uz : THREE.MathUtils.clamp(uz, home.pos.length() * (this.mode === 'system' ? 0.24 : this.view.tam ? 0.62 : 0.36), home.pos.length());
       // Çok yaklaşılınca arada kalan soluk organlar (iç kulağın önündeki göz gibi) görüşü kapatmasın
       if (!konuk && d < home.pos.length() * 0.3) {
         const isin = new THREE.Ray(c, yon), p = new THREE.Vector3();
         this.engel = new Set(this.meshler((m) => m.userData.kind === 'main' && !this.vurgulu(m) && isin.intersectBox(b.copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld), p) && p.distanceTo(c) < d));
         this.styleAll();
       }
-      hedef = konuk ? c : c.multiplyScalar(Math.min(1, 1 - (d / home.pos.length() - 0.5) * 0.9));
+      hedef = konuk || genis ? c : c.multiplyScalar(Math.min(1, 1 - (d / home.pos.length() - 0.5) * 0.9));
     }
     this.flyTo({ pos: hedef.clone().addScaledVector(yon, d), target: hedef }, sn, ease);
   }
@@ -253,7 +263,7 @@ export class Viewer {
     return p;
   }
 
-  // Bir organı vücuttaki yerine koy. kind: 'main' | 'near' (soluk komşu) | 'konuk' (yalnızca anlatımda görünür)
+  // Bir organı vücuttaki yerine koy. kind: 'main' | 'near' (soluk komşu) | 'arka' (yer göstersin diye arkada duran soluk organ) | 'konuk' (yalnızca anlatımda görünür)
   place(organ, src, kind) {
     const wrap = new THREE.Group();
     wrap.position.fromArray(organ.yer.merkez);
@@ -267,17 +277,26 @@ export class Viewer {
       if (!o.isMesh) return;
       const part = byKey.get(o.name) || byKey.get(o.name.replace(/_\d+$/, '')) || byKey.get(o.parent?.name);
       if (!part) return;
-      const geo = o.geometry, soluk = kind === 'near';
-      const kay = soluk || part.tur === 'kabuk' || part.tur === 'sivi' ? -1 : this.kay;
+      const geo = o.geometry, soluk = kind === 'near' || kind === 'arka';
+      const kay = soluk || part.siluet || part.tur === 'kabuk' || part.tur === 'sivi' ? -1 : this.kay;
       if (kay >= 0) this.kay += geo.attributes.position.count;
       const mat = malzeme(part, this.ortak, { soluk, kay, sis: kind === 'main' ? kalin * organ.yer.olcek / this.view.target.s : 0 });
-      if (soluk) mat.userData.baseOpacity = Math.min(mat.userData.baseOpacity, NEAR_OPACITY);
+      if (soluk) mat.userData.baseOpacity = Math.min(mat.userData.baseOpacity, kind === 'arka' ? ARKA_OPACITY : NEAR_OPACITY);
       const m = new THREE.Mesh(geo, mat);
       m.name = o.name;
       if (!geo.boundingBox) geo.computeBoundingBox();
+      // Patlatmada parçalar görünen kısmın ortasından dağılır
       const c = geo.boundingBox.getCenter(new THREE.Vector3());
+      if (organ.gorunen) c.sub(new THREE.Vector3().fromArray(organ.gorunen.kay).multiplyScalar(organ.yer.olcek));
       m.userData = { part, organ, kind, golgeKay: kay, dir: c.clone().multiplyScalar(0.9).add(c.clone().normalize().multiplyScalar(0.35)), op: kind === 'main' ? mat.userData.baseOpacity : 0 };
       m.renderOrder = soluk ? 3 : (part.kabuk ? 2 : 1);
+      if (part.siluet) {
+        // Üst üste binen iç yüzeyler koyulaşmasın: önce yalnızca derinlik yazılır, sonra en öndeki yüzey boyanır
+        const on = new THREE.Mesh(geo, mat.clone());
+        on.material.colorWrite = false; on.material.depthWrite = true;
+        on.renderOrder = 4; m.renderOrder = 5;
+        m.add(on);
+      }
       inner.add(m);
     });
     wrap.userData = { organ, inner, kind, base: wrap.position.clone() };
@@ -299,6 +318,8 @@ export class Viewer {
     return bekle(sn);
   }
 
+  get acik() { return this.canvas.style.opacity === '1'; }
+
   // Eski görünüm çekilir: kamera içeri dalarken sahne kararır. Yeni model bu arada yüklenir.
   fadeOut(dur = 0.5) {
     if (!this.wraps.length) { this.perde(0, 0); return Promise.resolve(); }
@@ -310,8 +331,9 @@ export class Viewer {
   }
 
   // Bir görünümü kur. view: { mode, main: organ[], near: organ[], target: {c,s,b}, kadraj }
-  async show(view, onProgress, before = null) {
-    const all = view.main;
+  // gecerli() yükleme bitince sorulur: false ise (başka bir şey istendi) sahneye dokunulmaz
+  async show(view, onProgress, before = null, gecerli = () => true) {
+    const arka = view.arka || [], all = [...view.main, ...arka];
     const prog = new Map(all.map((o) => [o.id, [0, o.dosya || 1]]));
     const report = () => {
       let a = 0, b = 0; for (const [l, t] of prog.values()) { a += l; b += t; }
@@ -319,6 +341,8 @@ export class Viewer {
     };
     const scenes = await Promise.all(all.map((o) => this.loadModel(o, (l, t) => { prog.set(o.id, [l, t]); report(); })));
     if (before) await before; // eski görünümün çekilmesini bekle
+    await this.hazirlik;      // önceki model derlenirken sahne boşaltılmaz
+    if (!gecerli()) return false;
 
     this.clear();
     this.peel = view.peel ? 0 : null;
@@ -326,18 +350,20 @@ export class Viewer {
     this.view = view;
     this.mode = view.mode;
     this.context = false;
+    if (this.hepsi && view.tam) view.target = view.tam;
     this.ortak.uOlcek.value = view.target.s / view.main[0].yer.olcek;
     view.main.forEach((o, i) => this.place(o, scenes[i], 'main'));
+    arka.forEach((o, i) => this.place(o, scenes[view.main.length + i], 'arka'));
 
     // Seçim anahtarları: organ görünümünde parça, sistem görünümünde organ
-    for (const m of this.meshler()) {
+    for (const m of this.meshler((x) => x.userData.kind === 'main')) {
       const k = this.keyOf(m);
       if (!this.parts.has(k)) this.parts.set(k, []);
       this.parts.get(k).push(m);
     }
     for (const w of this.wraps) {
       const o = w.userData.organ;
-      if (o.akislar && (o.canli === 'akis' || o.canli === 'nefes')) {
+      if (w.userData.kind === 'main' && o.akislar && (o.canli === 'akis' || o.canli === 'nefes')) {
         for (const a of o.akislar) {
           const f = new Flow(a.yol, a.renk);
           w.userData.inner.add(f.points);
@@ -350,6 +376,7 @@ export class Viewer {
     this.applySection();
     this.styleAll(true);
     this.golge.kur(this.meshler((m) => m.userData.golgeKay >= 0));
+    return true;
   }
 
   // Işığı ve gölgeyi hemen hesapla, gölgelendiriciyi derle: model ekrana takılmadan gelsin
@@ -358,7 +385,8 @@ export class Viewer {
     this.golge.iste('gok');
     this.isikGuncelle(true);
     this.golge.tam();
-    try { await this.renderer.compileAsync(this.scene, this.camera); } catch { /* eski tarayıcı: ilk karede derlenir */ }
+    this.hazirlik = this.renderer.compileAsync(this.scene, this.camera).catch(() => { /* eski tarayıcı: ilk karede derlenir */ });
+    await this.hazirlik;
   }
 
   // Komşular ya da anlatımdaki başka organlar sonradan yüklenir
@@ -371,6 +399,17 @@ export class Viewer {
     yeni.forEach((o, i) => { if (!this.wraps.some((w) => w.userData.organ.id === o.id && w.userData.kind === kind)) this.place(o, srcs[i], kind); });
     this.styleAll();
     if (kind === 'konuk') { this.golge.kur(this.meshler((m) => m.userData.golgeKay >= 0)); this.golge.iste('gok'); this.isikGuncelle(true); this.golge.tam(); }
+  }
+
+  // Dizinde gezinirken yüklenen modeller birikmesin: en eskiler bellekten bırakılır
+  buda(kalacak = 12) {
+    const sahnede = new Set(this.wraps.map((w) => w.userData.organ.id));
+    for (const [id, p] of this.cache) {
+      if (this.cache.size <= kalacak) break;
+      if (sahnede.has(id)) continue;
+      this.cache.delete(id);
+      p.then((s) => s.traverse((o) => { if (o.isMesh) o.geometry.dispose(); })).catch(() => {});
+    }
   }
 
   keyOf(m) { return this.mode === 'system' ? m.userData.organ.id : m.userData.part.key; }
@@ -411,24 +450,27 @@ export class Viewer {
   }
 
   // Model karanlıktan, çok yakından açılır; kamera geri çekilince bütünü görünür
-  async intro(reduced) {
+  async intro(reduced, gecerli = () => true) {
     this.applyFrame(this.view.target);
     this.koy(reduced ? this.homeCamera() : this.yakinKamera());
     await this.hazirla();
+    if (!gecerli()) return;
     if (reduced) { this.perde(1, 0); this.controls.enabled = true; return; }
     this.perde(1, 0.7);
     this.flyTo(this.homeCamera(), 1.9, ease);
     await bekle(1.5);
-    this.controls.enabled = true;
+    if (gecerli()) this.controls.enabled = true;
   }
 
-  // Sınavda sıradaki organ: dalış yok, kısa bir belirme
-  async gel(reduced) {
+  // Sınavda sıradaki organ ya da dizinde seçilen: dalış yok, kısa bir belirme. gecerli() false dönerse sahne kapalı kalır
+  async gel(reduced, { sn = 0.45, gecerli = () => true } = {}) {
     this.applyFrame(this.view.target);
     this.koy(this.homeCamera());
     await this.hazirla();
-    this.perde(1, reduced ? 0 : 0.45);
+    if (!gecerli()) return false;
+    this.perde(1, reduced ? 0 : sn);
     this.controls.enabled = true;
+    return true;
   }
 
   // Çevredeki soluk organları aç/kapat (ilk açılışta yüklenir)
@@ -454,6 +496,23 @@ export class Viewer {
     this.golgeIste(0.45);
   }
 
+  // Sınavda gizli parçalar da görünür; kadraj onları da alacak kadar genişler
+  hepsiAc(on) {
+    if (this.hepsi === on) return;
+    this.hepsi = on;
+    const v = this.view;
+    if (v && v.tam) { v.target = on ? v.tam : v.dar; this.toFrame(v.target, 0.8); }
+    this.styleAll();
+    this.golgeIste(0.45);
+  }
+
+  // Gizli parça: yalnızca seçilince, adının üstüne gelince ya da anlatımda sözü geçince görünür
+  gizli(m) {
+    const { part, organ } = m.userData, v = this.vurgu && this.vurgu.get(organ.id);
+    return !!part.gizli && !this.hepsi && !(v && v.has(part.key))
+      && !(this.mode === 'organ' && (this.selected.has(part.key) || this.hovered === part.key));
+  }
+
   vurgulu(m) {
     const v = this.vurgu && this.vurgu.get(m.userData.organ.id);
     return !!v && (!v.size || v.has(m.userData.part.key));
@@ -464,18 +523,23 @@ export class Viewer {
     for (const m of this.meshler()) {
       const { kind, part, organ } = m.userData;
       let op = m.material.userData.baseOpacity, hot = 0;
-      if (kind === 'near') op = this.context ? op : 0;
+      if (kind === 'near') op = this.context && !part.gizli ? op : 0;
+      else if (kind === 'arka') op *= this.explodeTarget ? 0 : this.selected.size || this.vurgu ? 0.4 : 1;
+      else if (this.gizli(m)) op = 0;
       else if (kind === 'konuk') op = this.vurgulu(m) ? op : 0;
       else {
         if (this.peel !== null && PEEL[organ.id] !== undefined) op *= THREE.MathUtils.clamp(PEEL[organ.id] + 1 - this.peel, 0, 1);
         const key = this.keyOf(m), sel = this.selected.size > 0, isSel = this.selected.has(key);
-        if (sel ? !isSel : this.vurgu && !this.vurgulu(m)) op *= this.engel && this.engel.has(m) ? 0.03 : part.kabuk ? 0.35 : 0.13;
+        const geride = sel ? !isSel : this.vurgu && !this.vurgulu(m);
+        if (part.siluet) op = geride ? SILUET.geride : isSel || this.vurgu ? SILUET.secili : this.hovered === key ? SILUET.uzerinde : op;
+        else if (geride) op *= this.engel && this.engel.has(m) ? 0.03 : part.kabuk ? 0.35 : 0.13;
         // Kornea, camsı cisim ve akciğer lobu gibi saydam parçalar seçilince belirginleşir
         else if (isSel && op > 0) op = Math.max(op, 0.62);
         hot = isSel ? 0.1 : this.hovered === key ? 0.16 : 0;
       }
       m.userData.hedefOp = op;
       if (hemen || Math.abs(m.userData.op - op) < 0.003) this.opaklik(m, op);
+      if (part.siluet) continue;
       const mat = m.material;
       mat.emissive.copy(mat.color).multiplyScalar(hot);
       // Lenf düğümleri birkaç milimetre: uzaktan da seçilsin diye kendi renginde ışır
@@ -512,6 +576,8 @@ export class Viewer {
   // --- Anlatım yolları ---
   // liste: [{ adim, organ, renk, noktalar }] (noktalar organın kendi koordinatında)
   yolKur(liste) {
+    for (const y of this.yollar) { y.yol.mesh.removeFromParent(); y.yol.dispose(); }
+    this.yollar = [];
     for (const x of liste) {
       const w = this.wraps.find((q) => q.userData.organ.id === x.organ && q.userData.kind !== 'near');
       if (!w) continue;
@@ -589,6 +655,7 @@ export class Viewer {
   setExplode(on) {
     if (this.explodeTarget === (on ? 1 : 0)) return;
     this.explodeTarget = on ? 1 : 0;
+    this.styleAll();
     // Ayrılan parçalar yazılara taşmasın: aynı açıdan biraz geri çekil
     const yon = this.camera.position.clone().sub(this.controls.target).normalize();
     this.flyTo({ pos: yon.multiplyScalar(this.fitDistance() * (on ? 1.65 : 1)), target: new THREE.Vector3() }, 1.1);
@@ -634,11 +701,11 @@ export class Viewer {
     const { on, axis, value, haric } = this.section;
     this.plane.normal.copy(AXES[axis]);
     this.plane.constant = on ? value : 100;
-    for (const m of this.meshler((x) => x.userData.kind === 'main')) {
+    for (const m of this.meshler((x) => x.userData.kind === 'main' || x.userData.kind === 'arka')) {
       const p = haric.has(m.userData.part.key) ? this.bosPlane : this.plane;
-      if (!m.material.clippingPlanes || m.material.clippingPlanes[0] !== p) m.material.clippingPlanes = [p];
+      if (!m.material.clippingPlanes || m.material.clippingPlanes[0] !== p) for (const x of [m, ...m.children]) x.material.clippingPlanes = [p];
     }
-    this.planeHelper.visible = on;
+    this.planeHelper.visible = on && !this.sinema;
     if (on) {
       this.planeHelper.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), AXES[axis].clone().negate());
       this.planeHelper.position.copy(AXES[axis]).multiplyScalar(-value);
@@ -683,7 +750,7 @@ export class Viewer {
     el.addEventListener('pointerdown', (e) => {
       down = { x: e.clientX, y: e.clientY };
       // Kesiti yalnızca tutamak kaydırır; düzlemin geri kalanı modeli döndürmeye açıktır
-      if (this.section.on && this.controls.enabled) {
+      if (this.planeHelper.visible && this.controls.enabled) {
         toNdc(e);
         const hit = this.raycaster.intersectObject(this.grip, true)[0];
         if (hit) {
@@ -723,9 +790,9 @@ export class Viewer {
   hit() {
     if (!this.controls.enabled) return { h: null, soluk: false };
     const net = [], soluk = [];
-    for (const m of this.meshler((x) => x.visible && x.userData.kind !== 'konuk')) {
+    for (const m of this.meshler((x) => x.visible && x.userData.kind !== 'konuk' && x.userData.kind !== 'arka')) {
       const secimDisi = m.userData.kind === 'near' || (this.selected.size && !this.selected.has(this.keyOf(m)));
-      (secimDisi || (!m.userData.part.kabuk && m.material.opacity < 0.5) ? soluk : net).push(m);
+      (secimDisi || (!icGorunur(m.userData.part) && m.material.opacity < 0.5) ? soluk : net).push(m);
     }
     const kesik = (h) => this.section.on && h.object.userData.kind === 'main' && !this.section.haric.has(h.object.userData.part.key) && this.plane.distanceToPoint(h.point) < 0;
     const isabet = (l) => this.raycaster.intersectObjects(l, false).filter((h) => !kesik(h));
@@ -733,21 +800,22 @@ export class Viewer {
     // Anlatım sırasında solan parçalar da seçilebilir: önlerinde net bir parça yoksa
     if (!hits.length && this.vurgu && !this.selected.size) hits = isabet(soluk.filter((m) => m.userData.kind === 'main'));
     if (!hits.length) return { h: null, soluk: isabet(soluk).length > 0 };
-    const inner = hits.find((h) => !h.object.userData.part.kabuk);
-    if (hits[0].object.userData.part.kabuk && inner && inner.distance - hits[0].distance < 0.9) return { h: inner, soluk: false };
+    const inner = hits.find((h) => !icGorunur(h.object.userData.part));
+    if (icGorunur(hits[0].object.userData.part) && inner && inner.distance - hits[0].distance < 0.9) return { h: inner, soluk: false };
     return { h: hits[0], soluk: false };
   }
 
   hoverAt(e) {
-    const tut = this.section.on && this.controls.enabled && this.raycaster.intersectObject(this.grip, true).length > 0;
+    const tut = this.planeHelper.visible && this.controls.enabled && this.raycaster.intersectObject(this.grip, true).length > 0;
     const { h } = tut ? { h: null } : this.hit();
-    const key = h ? this.keyOf(h.object) : null;
+    const key = h && !this.vitrin ? this.keyOf(h.object) : null;
     if (key !== this.hovered) { this.hovered = key; this.styleAll(); }
-    this.canvas.style.cursor = tut ? 'grab' : key ? 'pointer' : '';
+    this.canvas.style.cursor = tut ? 'grab' : h ? 'pointer' : '';
     this.onHover(h ? h.object.userData : null, e.clientX, e.clientY);
   }
 
   pickAt() {
+    if (this.dokunma && this.dokunma()) return; // filmde her dokunuş oynatır ya da duraklatır
     const { h, soluk } = this.hit();
     if (!h && soluk) return; // soluk bir yere kayan dokunuş seçimi bozmasın
     // Etiket dokunulan noktaya bağlansın (nesnenin kendi koordinatında; nefes ve patlatmada da yerinde kalır)

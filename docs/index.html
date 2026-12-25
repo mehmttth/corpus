@@ -7,11 +7,11 @@
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Corpus, 3B anatomi atlası</title>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="description" content="Corpus: bir organ ya da sistem adı yaz; 3B modeli karşına gelsin, parçalarını incele ve nasıl çalıştığını adım adım izle.">
+  <meta name="description" content="Corpus: dizinden bir organ ya da sistem seç, 3B modelinin içine gir, parçalarını incele ve nasıl çalıştığını adım adım izle.">
   <meta name="theme-color" content="#000000">
-  <link rel="icon" href="img/simge-48.png" type="image/png" sizes="48x48">
-  <link rel="icon" href="img/simge.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="img/simge-180.png">
+  <link rel="icon" href="img/simge-48.png?v=2" type="image/png" sizes="48x48">
+  <link rel="icon" href="img/simge.svg?v=2" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="img/simge-180.png?v=2">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@300..600&display=swap" rel="stylesheet">
@@ -20,7 +20,7 @@
   { "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
   </script>
 </head>
-<body class="is-intro">
+<body class="is-dizin">
   <canvas id="sahne" aria-label="3B anatomi sahnesi"></canvas>
   <div class="alt-golge" aria-hidden="true"></div>
 
@@ -31,44 +31,73 @@
 
   <header class="ust">
     <a class="marka" href="./" aria-label="Corpus ana ekran">Corpus</a>
+    <div class="cubuk sekme" id="sekme" role="group" aria-label="Dizin">
+      <button type="button" data-tab="0" aria-pressed="true">Organlar</button>
+      <button type="button" data-tab="1" aria-pressed="false">Sistemler</button>
+    </div>
     <div class="ust-sag">
-      <button class="yazi-d" id="sinavAc" type="button">Sınav modu</button>
-      <button class="yazi-d" id="kaynaklarAc" type="button">Kaynaklar</button>
+      <nav class="cubuk" id="sayfalar" aria-label="Sayfalar">
+        <button type="button" id="sinavAc">Sınav<span> modu</span></button>
+        <button type="button" id="kaynaklarAc">Kaynaklar</button>
+      </nav>
+      <form class="ara" id="form" autocomplete="off" role="search">
+        <label class="gizli" for="istek">Bir organ, kemik ya da sistem adı yaz</label>
+        <input id="istek" name="istek" type="text" spellcheck="false" autocapitalize="off" enterkeyhint="go"
+               placeholder="kalp, göz, sindirim" maxlength="60" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="oneriler">
+        <button type="submit" class="tek" id="araAc"><svg aria-hidden="true"><use href="#s-ara"/></svg><span>Ara</span></button>
+        <div class="ara-alt">
+          <ul class="oneri-liste" id="oneriler" role="listbox" aria-label="Öneriler" hidden></ul>
+          <div class="mesaj" id="mesaj" role="status" aria-live="polite"></div>
+        </div>
+      </form>
     </div>
   </header>
 
-  <main class="giris" id="giris">
-    <form id="form" autocomplete="off" role="search">
-      <label class="giris-ust" id="girisUst" for="istek">Bir organ, kemik ya da sistem adı yaz.</label>
-      <input id="istek" name="istek" type="text" spellcheck="false" autocapitalize="off" enterkeyhint="go"
-             placeholder="kalp" maxlength="60" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="oneriler">
-      <i class="imlec" id="imlec" aria-hidden="true"></i>
-      <button class="gizli" type="submit">Göster</button>
-      <span class="ilerleme" aria-hidden="true"><i id="ilerleme"></i></span>
-      <ul class="oneri-liste" id="oneriler" role="listbox" aria-label="Öneriler" hidden></ul>
-    </form>
-    <div class="mesaj" id="mesaj" role="status" aria-live="polite"></div>
+  <main class="dizin" id="dizin">
+    <h1 class="gizli">Corpus, 3B anatomi atlası</h1>
+    <div class="poster" id="poster" aria-hidden="true"><img alt=""><img alt=""></div>
+    <nav class="dizin-liste" id="dizinListe" aria-label="Organlar"><ul></ul></nav>
+    <div class="vucut" id="vucut" aria-hidden="true"><img alt=""><img alt=""><svg viewBox="0 0 100 100"><circle id="vucutHalka" r="4"/></svg></div>
+    <button type="button" class="vucut-kucuk" id="vucutKucuk" tabindex="-1" aria-hidden="true"></button>
+    <button type="button" class="vucut-alan" id="vucutAlan" aria-label="Vücut. Dokunduğun organ seçilir" hidden></button>
+    <button type="button" class="tek vucut-ac" id="vucutAc" aria-pressed="false"><svg aria-hidden="true"><use href="#s-vucut"/></svg><span id="vucutAcYazi">Vücutta bul</span></button>
+    <div class="dizin-alt">
+      <p aria-live="polite"><b id="dizinTam" hidden></b><span id="dizinLatin" lang="la"></span><span class="soluk" id="dizinSayi"></span><span id="dizinUyeler"></span></p>
+      <button type="button" class="tek ana" id="iceriGir"><svg aria-hidden="true"><use href="#s-ileri"/></svg><span>İçine gir</span></button>
+    </div>
   </main>
 
+  <div class="ic-ust" id="icUst">
+    <button type="button" class="tek" id="dizineDon"><svg aria-hidden="true"><use href="#s-geri"/></svg><span>Dizine dön</span></button>
+    <button type="button" class="tek" id="filmKapat"><svg aria-hidden="true"><use href="#s-kapat"/></svg><span>Filmi kapat</span></button>
+    <button type="button" class="tek bilgi-ac" id="bilgiAc" hidden><span>Bilgi ve araçlar</span></button>
+  </div>
+  <p class="yukleme" id="yukleme" role="status"></p>
+
   <div class="bilgi" id="panel" hidden>
-    <button class="yazi-d bilgi-kapat" id="bilgiKapat" type="button">Kapat</button>
+    <button type="button" class="tek bilgi-kapat" id="bilgiKapat" aria-label="Kapat"><svg aria-hidden="true"><use href="#s-kapat"/></svg><span>Kapat</span></button>
     <aside class="yan" id="yan" aria-label="Organ bilgisi">
       <section id="genel">
         <h1 class="baslik" id="organAd"></h1>
+        <div class="altlar" id="organAltlar" role="group" aria-label="Alt başlıklar" hidden></div>
         <p class="latin" id="organLatin" lang="la"></p>
-        <p class="ozet" id="organOzet"></p>
-        <p class="ozet" id="organOlcu" hidden></p>
+        <div id="genelMetin">
+          <p class="ozet" id="organOzet"></p>
+          <p class="ozet" id="organOlcu" hidden></p>
+          <p class="ozet iliski" id="sistem" hidden></p>
+          <p class="ozet iliski" id="komsu" hidden></p>
+        </div>
       </section>
       <section id="detay" hidden>
-        <h2 class="baslik" id="detayAd"></h2>
+        <h2 class="detay-ad" id="detayAd"></h2>
         <p class="latin" id="detayLatin" lang="la"></p>
         <p class="ozet" id="detayAciklama"></p>
         <p class="ozet" id="detayOlcu" hidden></p>
         <p class="kucuk" id="detayNot" hidden>Bölge sınırı yaklaşıktır: kemik tek parça, bu bölge şekle göre hesaplandı.</p>
-        <div class="satirlar">
-          <button type="button" class="satir-d" id="detayKesit">Kesitini al</button>
-          <button type="button" class="satir-d" id="detayAc" hidden></button>
-          <button type="button" class="satir-d" id="detayKapat">Seçimi bırak</button>
+        <div class="tekler">
+          <button type="button" class="tek" id="detayKesit"><svg aria-hidden="true"><use href="#s-kesit"/></svg><span>Kesitini al</span></button>
+          <button type="button" class="tek" id="detayAc" hidden><svg aria-hidden="true"><use href="#s-ac"/></svg><span id="detayAcYazi"></span></button>
+          <button type="button" class="tek" id="detayKapat"><svg aria-hidden="true"><use href="#s-geri"/></svg><span>Bütünü göster</span></button>
         </div>
       </section>
       <section class="sinav-yan" id="sinavYan" aria-label="Sınav durumu" hidden>
@@ -77,9 +106,14 @@
         <ul class="sinav-liste" id="sinavListe"></ul>
         <p class="kucuk" id="sinavIpucu">İçeride kalan parçalar için Patlat ya da Kesit'i kullan.</p>
       </section>
-      <div class="satirlar" id="arac" role="group" aria-label="Görünüm araçları">
-        <button type="button" class="satir-d" id="dPatlat" aria-pressed="false">Patlat</button>
-        <button type="button" class="satir-d" id="dKesit" aria-pressed="false">Kesit</button>
+      <div class="arac" id="arac" role="group" aria-label="Görünüm araçları">
+        <div class="cubuk">
+          <button type="button" id="dPatlat" aria-pressed="false">Patlat</button>
+          <button type="button" id="dKesit" aria-pressed="false">Kesit</button>
+          <button type="button" id="dCevre" aria-pressed="false">Çevresi</button>
+          <button type="button" id="dCanli" aria-pressed="true">Canlı</button>
+        </div>
+        <button type="button" class="tek" id="dSifirla"><svg aria-hidden="true"><use href="#s-sifirla"/></svg><span>Görünümü sıfırla</span></button>
         <div class="kesit-ayar" id="kesitAyar" hidden>
           <div class="eksenler" role="radiogroup" aria-label="Kesit yönü">
             <button type="button" role="radio" data-eksen="z" aria-checked="true">Ön-arka</button>
@@ -89,27 +123,24 @@
           <label class="gizli" for="kesitDeger">Kesit konumu</label>
           <input type="range" id="kesitDeger" min="-1.4" max="1.4" step="0.01" value="0">
         </div>
-        <button type="button" class="satir-d" id="dCevre" aria-pressed="false">Çevresi</button>
-        <button type="button" class="satir-d" id="dCanli" aria-pressed="true">Canlı</button>
-        <button type="button" class="satir-d" id="dSifirla">Görünümü sıfırla</button>
       </div>
+      <p class="kucuk" id="organKaynak"></p>
     </aside>
     <nav class="liste" id="liste" aria-labelledby="listeAd">
       <h2 class="liste-ad" id="listeAd"></h2>
-      <ul id="parcalar"></ul>
-      <div id="sistem" hidden>
-        <h2 class="liste-ad">Sistemi</h2>
-        <div id="sistemListe"></div>
+      <div class="cark" id="parcaKutu"><ul id="parcalar"></ul></div>
+      <div class="cark-alt">
+        <div class="cubuk">
+          <button type="button" id="oncekiParca" aria-label="Önceki"><svg aria-hidden="true"><use href="#s-yukari"/></svg></button>
+          <button type="button" id="sonrakiParca" aria-label="Sonraki"><svg aria-hidden="true"><use href="#s-asagi"/></svg></button>
+        </div>
+        <span id="parcaSira" aria-live="polite"></span>
       </div>
-      <div id="komsu" hidden>
-        <h2 class="liste-ad">Komşuları</h2>
-        <div id="komsuListe"></div>
-      </div>
-      <p class="kucuk" id="organKaynak"></p>
     </nav>
   </div>
 
-  <section class="film" id="film" aria-label="Nasıl çalışır" hidden>
+  <button type="button" class="tek ana film-ac" id="filmAc" hidden><svg aria-hidden="true"><use href="#s-oynat"/></svg><span>Nasıl çalışır</span></button>
+  <section class="film anlatim" id="film" aria-label="Nasıl çalışır" hidden>
     <p class="altyazi" id="altyazi" aria-live="polite"></p>
     <div class="zaman">
       <button type="button" class="oynat-d" id="oynat" aria-label="Oynat"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path id="oynatSekil" d="M5 2.5v15l12-7.5z"/></svg></button>
@@ -123,7 +154,7 @@
       <form id="sinavForm" autocomplete="off" hidden>
         <input id="sinavYazi" type="text" spellcheck="false" autocapitalize="off" autocorrect="off" enterkeyhint="done" maxlength="70">
         <span class="sure" aria-hidden="true"><i id="sinavSure"></i></span>
-        <button class="yazi-d cevapla" type="submit">Cevapla</button>
+        <button type="submit" class="tek ana cevapla"><svg aria-hidden="true"><use href="#s-ileri"/></svg><span>Cevapla</span></button>
       </form>
       <div class="siklar" id="sinavSiklar" role="group" aria-labelledby="sinavSoru" hidden></div>
       <p id="sinavGeri" role="status"></p>
@@ -132,10 +163,10 @@
       <div class="sinav-dugmeler">
         <button type="button" class="dolu-d" id="sinavSonraki" hidden>Sonraki soru</button>
         <button type="button" class="dolu-d" id="sinavYanlislar" hidden>Bilemediklerimi sor</button>
-        <button type="button" class="yazi-d" id="sinavYeniden" hidden>Aynı ayarlarla yeniden</button>
-        <button type="button" class="yazi-d" id="sinavAyar" hidden>Ayarları değiştir</button>
-        <button type="button" class="yazi-d" id="sinavBilmem">Bilmiyorum, göster</button>
-        <button type="button" class="yazi-d" id="sinavKapat">Sınavı bitir</button>
+        <button type="button" class="tek" id="sinavYeniden" hidden><svg aria-hidden="true"><use href="#s-sifirla"/></svg><span>Aynı ayarlarla yeniden</span></button>
+        <button type="button" class="tek" id="sinavAyar" hidden><svg aria-hidden="true"><use href="#s-ayar"/></svg><span>Ayarları değiştir</span></button>
+        <button type="button" class="tek" id="sinavBilmem"><svg aria-hidden="true"><use href="#s-goster"/></svg><span>Bilmiyorum, göster</span></button>
+        <button type="button" class="tek" id="sinavKapat" aria-label="Sınavı bitir"><svg aria-hidden="true"><use href="#s-kapat"/></svg><span>Sınavı bitir</span></button>
       </div>
       <div class="adimlar" id="sinavAdimlar" aria-hidden="true"></div>
     </div>
@@ -153,8 +184,6 @@
     </div>
   </section>
 
-  <button class="yazi-d bilgi-ac" id="bilgiAc" type="button" hidden>Bilgi, parçalar ve araçlar</button>
-
   <div class="etiket" id="etiket" aria-hidden="true" hidden>
     <svg class="etiket-cizgi"><polyline id="etiketCizgi" points="" /></svg>
     <span class="etiket-nokta" id="etiketNokta"></span>
@@ -165,7 +194,7 @@
 
   <dialog class="kaynaklar" id="kaynaklar" aria-labelledby="kaynakBaslik">
     <div class="kaynaklar-ic">
-      <button class="yazi-d" id="kaynaklarKapat" type="button">Kapat</button>
+      <button type="button" class="tek" id="kaynaklarKapat" aria-label="Kapat"><svg aria-hidden="true"><use href="#s-kapat"/></svg><span>Kapat</span></button>
       <h2 id="kaynakBaslik">Kaynaklar</h2>
       <p>Sitede 32 organ, 12 sistem ve 2.205 yapı var. Modellerin hiçbiri yapay zekâyla üretilmedi, hepsi açık lisanslı gerçek anatomi verisinden geliyor.</p>
       <ul id="kaynakListe"></ul>
@@ -177,7 +206,7 @@
   </dialog>
 
   <dialog class="kaynaklar sinav-kur" id="sinavKur" aria-labelledby="sinavKurBaslik">
-    <button class="yazi-d" id="sinavKurKapat" type="button">Kapat</button>
+    <button type="button" class="tek" id="sinavKurKapat" aria-label="Kapat"><svg aria-hidden="true"><use href="#s-kapat"/></svg><span>Kapat</span></button>
     <form id="sinavForm0" autocomplete="off" novalidate>
       <h2 id="sinavKurBaslik">Sınav</h2>
       <div class="kur-satir">
@@ -191,15 +220,30 @@
         <label class="kur-ad" for="soruAdet">Soru sayısı</label>
         <div class="kur-yan"><input class="alan" id="soruAdet" type="text" inputmode="numeric" maxlength="3" aria-describedby="soruSinir"><span id="soruSinir" aria-live="polite"></span></div>
       </div>
-      <div class="kur-satir"><span class="kur-ad" id="dilEtiket">Dil</span><div class="secim" id="dilSec" role="radiogroup" aria-labelledby="dilEtiket"></div></div>
-      <div class="kur-satir"><span class="kur-ad" id="zorlukEtiket">Zorluk</span><div><div class="secim" id="zorlukSec" role="radiogroup" aria-labelledby="zorlukEtiket"></div><p id="zorlukAcik" aria-live="polite"></p></div></div>
+      <div class="kur-satir"><span class="kur-ad" id="dilEtiket">Dil</span><div class="cubuk secim" id="dilSec" role="radiogroup" aria-labelledby="dilEtiket"></div></div>
+      <div class="kur-satir"><span class="kur-ad" id="zorlukEtiket">Zorluk</span><div><div class="cubuk secim" id="zorlukSec" role="radiogroup" aria-labelledby="zorlukEtiket"></div><p id="zorlukAcik" aria-live="polite"></p></div></div>
       <button type="submit" class="dolu-d" id="sinavBasla">Başla</button>
     </form>
   </dialog>
 
+  <svg hidden>
+    <symbol id="s-kapat" viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15"/></symbol>
+    <symbol id="s-sifirla" viewBox="0 0 20 20"><path d="M4.2 7.5A6.8 6.8 0 1 1 3.2 11M3.7 3.7v4h4"/></symbol>
+    <symbol id="s-kesit" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7"/><path d="M10 3a7 7 0 0 0 0 14z" fill="currentColor"/></symbol>
+    <symbol id="s-ac" viewBox="0 0 20 20"><path d="M11.5 3.5h5v5M16.5 3.5l-6 6M8.5 16.5h-5v-5M3.5 16.5l6-6"/></symbol>
+    <symbol id="s-ileri" viewBox="0 0 20 20"><path d="M4 10h12M11 5l5 5-5 5"/></symbol>
+    <symbol id="s-ayar" viewBox="0 0 20 20"><path d="M3 6.5h7.5M15 6.5h2M3 13.5h2M9.5 13.5H17"/><circle cx="12.7" cy="6.5" r="2.2"/><circle cx="7.3" cy="13.5" r="2.2"/></symbol>
+    <symbol id="s-goster" viewBox="0 0 20 20"><path d="M1.5 10S4.5 4.5 10 4.5 18.5 10 18.5 10 15.5 15.5 10 15.5 1.5 10 1.5 10z"/><circle cx="10" cy="10" r="2.4"/></symbol>
+    <symbol id="s-oynat" viewBox="0 0 20 20"><path d="M6.5 4v12l9.5-6z" fill="currentColor"/></symbol>
+    <symbol id="s-ara" viewBox="0 0 20 20"><circle cx="8.8" cy="8.8" r="5.6"/><path d="M13 13l4 4"/></symbol>
+    <symbol id="s-geri" viewBox="0 0 20 20"><path d="M16 10H4M9 5l-5 5 5 5"/></symbol>
+    <symbol id="s-yukari" viewBox="0 0 20 20"><path d="M10 16V4M5 9l5-5 5 5"/></symbol>
+    <symbol id="s-asagi" viewBox="0 0 20 20"><path d="M10 4v12M5 11l5 5 5-5"/></symbol>
+    <symbol id="s-vucut" viewBox="0 0 20 20"><circle cx="10" cy="4.2" r="2.2"/><path d="M4.5 9h11M10 9v4M7 17.5L10 13l3 4.5"/></symbol>
+  </svg>
+
 <noscript><p class="noscript">Corpus için JavaScript gerekli.</p></noscript>
 
-  
   <script type="module" src="js/main.js"></script>
 
 </body>

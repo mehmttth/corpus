@@ -3,7 +3,7 @@ import { normalize } from './matcher.js';
 import { yaziliCevap } from './yazili.js';
 
 // Aramada hiçbir sisteme bağlı olmayan modeller sınavda bu sistemlerle birlikte sorulur
-const EK = { iskelet_sistemi: ['uyluk', 'kafatasi'], ureme_sistemi: ['kadin', 'meme'] };
+const EK = { iskelet_sistemi: ['uyluk', 'kafatasi'], ureme_sistemi: ['meme'] };
 
 // kolay: parça parlar, dört şık. orta: adı yazar, modelde bulunur. zor: parça parlar, adı yazılır (süreli)
 export const ZORLUK = {
