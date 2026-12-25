@@ -134,7 +134,7 @@
     {
      "key": "sag_ust_lob",
      "ad": "Sağ üst lob bronşları",
-     "latince": "Lobus superior dexter",
+     "latince": "Bronchus lobaris superior dexter",
      "aciklama": "Sağ akciğerin üst lobunu besleyen apikal, arka ve ön segment bronşları.",
      "renk": "#7fd1c7",
      "tur": "brons",
@@ -149,7 +149,7 @@
     {
      "key": "sag_orta_lob",
      "ad": "Sağ orta lob bronşları",
-     "latince": "Lobus medius",
+     "latince": "Bronchus lobaris medius dexter",
      "aciklama": "Yalnızca sağ akciğerde bulunan orta lobun yan ve iç segment bronşları.",
      "renk": "#f2c46d",
      "tur": "brons",
@@ -164,7 +164,7 @@
     {
      "key": "sag_alt_lob",
      "ad": "Sağ alt lob bronşları",
-     "latince": "Lobus inferior dexter",
+     "latince": "Bronchus lobaris inferior dexter",
      "aciklama": "Sağ alt lobun üst segmenti ile dört bazal segmentini havalandıran dallar.",
      "renk": "#9aa7ff",
      "tur": "brons",
@@ -179,7 +179,7 @@
     {
      "key": "sol_ust_lob",
      "ad": "Sol üst lob bronşları",
-     "latince": "Lobus superior sinister",
+     "latince": "Bronchus lobaris superior sinister",
      "aciklama": "Sol üst lobu ve onun dil biçimli uzantısı olan lingulayı besleyen bronşlar.",
      "renk": "#7fd1c7",
      "tur": "brons",
@@ -194,7 +194,7 @@
     {
      "key": "sol_alt_lob",
      "ad": "Sol alt lob bronşları",
-     "latince": "Lobus inferior sinister",
+     "latince": "Bronchus lobaris inferior sinister",
      "aciklama": "Sol alt lobun üst ve bazal segmentlerine giden bronş dalları.",
      "renk": "#9aa7ff",
      "tur": "brons",

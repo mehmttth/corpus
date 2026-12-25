@@ -9,6 +9,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="Corpus: bir organ ya da sistem adı yaz; 3B modeli karşına gelsin, parçalarını incele ve nasıl çalıştığını adım adım izle.">
   <meta name="theme-color" content="#000000">
+  <link rel="icon" href="img/simge-48.png" type="image/png" sizes="48x48">
+  <link rel="icon" href="img/simge.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="img/simge-180.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@300..600&display=swap" rel="stylesheet">
@@ -19,21 +22,11 @@
 </head>
 <body class="is-intro">
   <canvas id="sahne" aria-label="3B anatomi sahnesi"></canvas>
-  <div class="ana-golge" aria-hidden="true"></div>
   <div class="alt-golge" aria-hidden="true"></div>
 
   <div class="acilis" id="acilis" aria-hidden="true">
-    <svg class="ac-pencere" id="acPencere" viewBox="0 0 960 600">
-      <defs>
-        <clipPath id="acKesim"><text x="480" y="328" text-anchor="middle" class="ac-tip">Corpus</text></clipPath>
-        <linearGradient id="acTaramaIsigi" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff" stop-opacity="0"/><stop offset="50%" stop-color="#fff" stop-opacity=".42"/><stop offset="100%" stop-color="#fff" stop-opacity="0"/></linearGradient>
-      </defs>
-      <text id="acKenar" x="480" y="328" text-anchor="middle" class="ac-tip" fill="none" stroke="rgba(255,255,255,.3)" stroke-width=".8">Corpus</text>
-      <g clip-path="url(#acKesim)">
-        <image class="ac-doku" href="img/kalp-makro.webp" x="150" y="96" width="640" height="421" preserveAspectRatio="xMidYMid slice"/>
-        <rect class="ac-tarama" x="240" y="210" width="480" height="54" fill="url(#acTaramaIsigi)"/>
-      </g>
-    </svg>
+    <div class="ac-satir" id="acSatir"><span>C</span><span>o</span><span>r</span><span>p</span><span>u</span><span>s</span></div>
+    <i class="ac-imlec" id="acImlec"></i>
   </div>
 
   <header class="ust">
@@ -49,25 +42,13 @@
       <label class="giris-ust" id="girisUst" for="istek">Bir organ, kemik ya da sistem adı yaz.</label>
       <input id="istek" name="istek" type="text" spellcheck="false" autocapitalize="off" enterkeyhint="go"
              placeholder="kalp" maxlength="60" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="oneriler">
+      <i class="imlec" id="imlec" aria-hidden="true"></i>
       <button class="gizli" type="submit">Göster</button>
       <span class="ilerleme" aria-hidden="true"><i id="ilerleme"></i></span>
       <ul class="oneri-liste" id="oneriler" role="listbox" aria-label="Öneriler" hidden></ul>
     </form>
     <div class="mesaj" id="mesaj" role="status" aria-live="polite"></div>
   </main>
-
-  <div class="ana-alt" id="anaAlt">
-    <div class="ipuclari" id="ipuclari" role="group" aria-label="Örnekler">
-      <button type="button" class="yazi-d">kalp</button>
-      <button type="button" class="yazi-d">böbrek</button>
-      <button type="button" class="yazi-d">akciğer</button>
-      <button type="button" class="yazi-d">dolaşım sistemi</button>
-      <button type="button" class="yazi-d">pazı kası</button>
-      <button type="button" class="yazi-d">iskelet</button>
-      <button type="button" class="yazi-d">vücut katmanları</button>
-    </div>
-    <p class="sayilar">32 organ, 12 sistem ve 2.205 yapı. Hepsi açık lisanslı gerçek anatomi verisi.</p>
-  </div>
 
   <div class="bilgi" id="panel" hidden>
     <button class="yazi-d bilgi-kapat" id="bilgiKapat" type="button">Kapat</button>
@@ -93,10 +74,6 @@
       <section class="sinav-yan" id="sinavYan" aria-label="Sınav durumu" hidden>
         <p class="baslik" id="sinavSira"></p>
         <p class="latin" id="sinavPuan"></p>
-        <div class="sinav-dil" role="radiogroup" aria-label="Soru dili">
-          <button type="button" role="radio" data-dil="tr" aria-checked="true">Türkçe</button>
-          <button type="button" role="radio" data-dil="la" aria-checked="false">Latince</button>
-        </div>
         <ul class="sinav-liste" id="sinavListe"></ul>
         <p class="kucuk" id="sinavIpucu">İçeride kalan parçalar için Patlat ya da Kesit'i kullan.</p>
       </section>
@@ -143,13 +120,20 @@
   <section class="film" id="sinav" aria-label="Sınav" hidden>
     <div class="altyazi" id="sinavMetin">
       <h2 id="sinavSoru" aria-live="polite"></h2>
+      <form id="sinavForm" autocomplete="off" hidden>
+        <input id="sinavYazi" type="text" spellcheck="false" autocapitalize="off" autocorrect="off" enterkeyhint="done" maxlength="70">
+        <span class="sure" aria-hidden="true"><i id="sinavSure"></i></span>
+        <button class="yazi-d cevapla" type="submit">Cevapla</button>
+      </form>
+      <div class="siklar" id="sinavSiklar" role="group" aria-labelledby="sinavSoru" hidden></div>
       <p id="sinavGeri" role="status"></p>
     </div>
     <div class="zaman">
       <div class="sinav-dugmeler">
         <button type="button" class="dolu-d" id="sinavSonraki" hidden>Sonraki soru</button>
         <button type="button" class="dolu-d" id="sinavYanlislar" hidden>Bilemediklerimi sor</button>
-        <button type="button" class="yazi-d" id="sinavYeniden" hidden>Baştan başla</button>
+        <button type="button" class="yazi-d" id="sinavYeniden" hidden>Aynı ayarlarla yeniden</button>
+        <button type="button" class="yazi-d" id="sinavAyar" hidden>Ayarları değiştir</button>
         <button type="button" class="yazi-d" id="sinavBilmem">Bilmiyorum, göster</button>
         <button type="button" class="yazi-d" id="sinavKapat">Sınavı bitir</button>
       </div>
@@ -183,13 +167,34 @@
     <div class="kaynaklar-ic">
       <button class="yazi-d" id="kaynaklarKapat" type="button">Kapat</button>
       <h2 id="kaynakBaslik">Kaynaklar</h2>
-      <p>Modellerin hiçbiri yapay zekâyla üretilmedi. Hepsi açık lisanslı gerçek anatomi verisinden geliyor.</p>
+      <p>Sitede 32 organ, 12 sistem ve 2.205 yapı var. Modellerin hiçbiri yapay zekâyla üretilmedi, hepsi açık lisanslı gerçek anatomi verisinden geliyor.</p>
       <ul id="kaynakListe"></ul>
       <p class="kucuk" id="kaynakDegisiklik"></p>
       <h3>Çalışma anlatımları</h3>
       <p>Metinler aşağıdaki açık ders kitapları ve sağlık kurumu sayfalarına dayanır.</p>
       <ul id="anlatimKaynak"></ul>
     </div>
+  </dialog>
+
+  <dialog class="kaynaklar sinav-kur" id="sinavKur" aria-labelledby="sinavKurBaslik">
+    <button class="yazi-d" id="sinavKurKapat" type="button">Kapat</button>
+    <form id="sinavForm0" autocomplete="off" novalidate>
+      <h2 id="sinavKurBaslik">Sınav</h2>
+      <div class="kur-satir">
+        <span class="kur-ad" id="konuEtiket">Konu</span>
+        <div class="konu-kutu" id="konuKutu">
+          <button type="button" class="alan" id="konuAc" aria-expanded="false" aria-controls="konuListe" aria-labelledby="konuEtiket konuAd"><span id="konuAd">Karışık</span><svg width="14" height="9" viewBox="0 0 14 9" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M1 1.2l6 6 6-6"/></svg></button>
+          <div class="konu-liste" id="konuListe" role="group" aria-labelledby="konuEtiket" hidden></div>
+        </div>
+      </div>
+      <div class="kur-satir">
+        <label class="kur-ad" for="soruAdet">Soru sayısı</label>
+        <div class="kur-yan"><input class="alan" id="soruAdet" type="text" inputmode="numeric" maxlength="3" aria-describedby="soruSinir"><span id="soruSinir" aria-live="polite"></span></div>
+      </div>
+      <div class="kur-satir"><span class="kur-ad" id="dilEtiket">Dil</span><div class="secim" id="dilSec" role="radiogroup" aria-labelledby="dilEtiket"></div></div>
+      <div class="kur-satir"><span class="kur-ad" id="zorlukEtiket">Zorluk</span><div><div class="secim" id="zorlukSec" role="radiogroup" aria-labelledby="zorlukEtiket"></div><p id="zorlukAcik" aria-live="polite"></p></div></div>
+      <button type="submit" class="dolu-d" id="sinavBasla">Başla</button>
+    </form>
   </dialog>
 
 <noscript><p class="noscript">Corpus için JavaScript gerekli.</p></noscript>

@@ -22,8 +22,6 @@ export class UI {
     this.axis = 'z';
     this.current = null; // ayrıntısı açık öğe
 
-    for (const b of $('ipuclari').children) b.addEventListener('click', () => this.submit(b.textContent.trim()));
-
     this.form.addEventListener('submit', (e) => { e.preventDefault(); this.submit(this.input.value); });
     this.input.addEventListener('input', () => {
       if (this.msg.dataset.tur === 'bilinmiyor') this.clearMessage();
@@ -38,10 +36,15 @@ export class UI {
     // Placeholder yavaşça örnekler arasında döner
     let pi = 0;
     this.phTimer = setInterval(() => {
-      if (this.input.value || this.body.classList.contains('is-docked')) return;
+      const sinif = this.body.classList;
+      if (this.input.value || sinif.contains('is-docked') || sinif.contains('marka-yolda') || !sinif.contains('is-ready')) return;
       pi = (pi + 1) % ORNEKLER.length;
       this.input.placeholder = ORNEKLER[pi];
+      this.imlecKoy();
     }, 2600);
+    this.imlecKoy();
+    window.addEventListener('resize', () => this.imlecKoy());
+    if (document.fonts) document.fonts.load("300 100px 'Host Grotesk'", ORNEKLER.join('')).then(() => this.imlecKoy()).catch(() => {});
 
     // Araçlar
     this.bind('dPatlat', (on) => h.onExplode(on));
@@ -80,8 +83,9 @@ export class UI {
     dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
 
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && !dlg.open) { if (this.panel.classList.contains('acik')) this.panel.classList.remove('acik'); else h.onSelect(null); }
-      if (e.key === '/' && document.activeElement !== this.input && !dlg.open) { e.preventDefault(); this.input.focus(); }
+      if (document.querySelector('dialog[open]')) return;
+      if (e.key === 'Escape') { if (this.panel.classList.contains('acik')) this.panel.classList.remove('acik'); else h.onSelect(null); }
+      if (e.key === '/' && document.activeElement !== this.input && !this.body.classList.contains('is-sinav')) { e.preventDefault(); this.input.focus(); }
     });
   }
 
@@ -286,11 +290,6 @@ export class UI {
     this.secimMesaji(`${eksik.ad} kullandığımız açık veri setinde yok. Yakınındakilere bakabilirsin:`, this.dugmeler(this.kucuk(organs), (t) => this.submit(t)));
   }
 
-  // Sınav konusu seçimi. acik: ekranda soru çıkmayan bir görünüm var
-  showQuizTopics(organs, acik, onPick) {
-    this.secimMesaji(acik ? 'Bu görünümde sınav için yeterli parça yok. Birini seç:' : 'Hangisinden sınav olmak istersin?', this.dugmeler(this.kucuk(organs), (t) => onPick(organs.find((o) => o.ad.toLocaleLowerCase('tr') === t))));
-  }
-
   showEmpty() {
     this.msg.dataset.tur = 'bilinmiyor';
     this.msg.textContent = 'Önce bir organ, kemik ya da sistem adı yaz.';
@@ -301,6 +300,18 @@ export class UI {
     const p = document.createElement('p');
     p.textContent = 'Model yüklenemedi. Bağlantını kontrol edip yeniden dene.';
     this.msg.replaceChildren(p, ...this.dugmeler(['Tekrar dene'], retry));
+  }
+
+  // Boş kutunun imleci, ortalı duran örnek kelimenin hemen soluna. Dönen: imlecin ekrandaki yeri ve boyu
+  imlecKoy() {
+    const c = (this.tuval ||= document.createElement('canvas').getContext('2d')), boy = parseFloat(getComputedStyle(this.input).fontSize);
+    const ornek = this.input.placeholder, k = this.input.getBoundingClientRect(), f = this.form.getBoundingClientRect();
+    c.font = `300 ${boy}px 'Host Grotesk', 'Segoe UI', Arial`;
+    const en = Math.min(k.width, c.measureText(ornek).width - ornek.length * boy * 0.05);
+    const yer = { x: k.left + (k.width - en) / 2 - boy * 0.05, y: k.top + (k.height - boy * 1.1) / 2, h: Math.round(boy * 1.1) };
+    const s = $('imlec').style;
+    s.left = `${yer.x - f.left}px`; s.top = `${yer.y - f.top}px`; s.height = `${yer.h}px`;
+    return yer;
   }
 
   // Yazı kutusu sola (telefonda üste) çekilir; ortaya model gelir

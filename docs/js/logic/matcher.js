@@ -19,12 +19,12 @@ export function normalize(text) {
 const STOP = new Set(['bana', 'goster', 'gosterir', 'misin', 'insan', 'bir', 'the', 'of', 'human', 'nedir', 'model', 'modeli',
   '3d', '3b', 'lutfen', 'ac', 've', 'ile', 'show', 'me', 'a', 'an', 'organ', 'organi', 'kemik', 'kemigi', 'bak', 'incele', 'icin', 'su', 'bu']);
 // Yön sözcükleri: organı değil parçayı belirler
-const SIDE = new Set(['sag', 'sol', 'right', 'left', 'dexter', 'sinister', 'dextrum', 'sinistrum',
+export const SIDE = new Set(['sag', 'sol', 'right', 'left', 'dexter', 'sinister', 'dextrum', 'sinistrum',
   'dextra', 'sinistra', 'dextri', 'sinistri', 'dextrae', 'sinistrae']);
-const SAG = new Set(['sag', 'right', 'dexter', 'dextrum', 'dextra', 'dextri', 'dextrae']);
+export const SAG = new Set(['sag', 'right', 'dexter', 'dextrum', 'dextra', 'dextri', 'dextrae']);
 
 // Damerau-Levenshtein (bitişik yer değiştirme dahil)
-function distance(a, b) {
+export function distance(a, b) {
   const m = a.length, n = b.length;
   if (!m) return n; if (!n) return m;
   const d = Array.from({ length: m + 1 }, (_, i) => [i, ...new Array(n).fill(0)]);

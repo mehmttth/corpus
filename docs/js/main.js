@@ -4,8 +4,9 @@ import { loadCatalog } from './logic/catalog.js';
 import { match, matchStructure, matchMissing, suggest } from './logic/matcher.js';
 import { Viewer, frameFor } from './scene/viewer.js';
 import { UI } from './ui/ui.js';
-import { Quiz, quizItems, MIN_SORU } from './logic/quiz.js';
+import { Quiz, ZORLUK, DIL, havuz, konular, secilenOrganlar, soruSec } from './logic/quiz.js';
 import { QuizUI } from './ui/quiz-ui.js';
+import { SinavKur } from './ui/sinav-kur.js';
 import { FilmUI } from './ui/film-ui.js';
 
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -20,7 +21,7 @@ const viewer = new Viewer(document.getElementById('sahne'), {
   // Sınavda ad ipucu olmasın
   onHover: (d, x, y) => ui.tooltip(d && !quiz ? tipText(d) : null, x, y),
   onPick: (d) => {
-    if (quiz) { if (d) sinavCevap(current.mode === 'system' ? d.organ.id : d.part.key); return; }
+    if (quiz) { if (d && quiz.zorluk === 'orta') sinavCevap(d.part.key); return; }
     if (!d) { birak(); return; }
     select(current.mode === 'system' ? d.organ.id : d.part.key);
   },
@@ -55,7 +56,7 @@ const ui = new UI({
     const secili = quiz ? [...viewer.selected] : [];
     if (!quiz) film.git(-1);
     viewer.resetView(); ui.showSelection([], null);
-    if (secili.length) viewer.select(secili); // sınavda gösterilen cevap kaybolmasın
+    if (secili.length) viewer.select(secili); // sınavda sorulan ya da gösterilen parça kaybolmasın
   },
   onQuiz: () => sinavAc(),
   onPeel: (v, animate) => viewer.setPeel(v, animate ? 0.9 : 0),
@@ -73,23 +74,16 @@ function yanlar() {
 
 // Yazı kutusu solda, bilgi sağda, anlatım altta: model aradaki boş alanın ortasına gelsin
 function layout(sn = 0) {
-  const W = window.innerWidth, H = window.innerHeight, alt = !!(quiz || anlatim || (current && current.peel));
+  const W = window.innerWidth, H = window.innerHeight, alt = !!(quiz || anlatim || (current && current.peel)), z = quiz && quiz.zorluk;
   if (mobile()) {
-    const top = quiz ? 250 : 150, bottom = quiz ? 215 : alt ? 225 : 60;
+    const top = z ? { kolay: 120, orta: 170, zor: 240 }[z] : 150, bottom = z ? { kolay: 330, orta: 215, zor: 170 }[z] : alt ? 225 : 60;
     viewer.setLayout(0, Math.round((bottom - top) / 2), W, H - top - bottom, sn);
   } else {
-    const { L, R } = yanlar(), top = 56, bottom = alt ? Math.min(205, H * 0.235) : 40;
+    const { L, R } = yanlar(), top = 56, bottom = z && z !== 'orta' ? Math.min(290, H * 0.33) : alt ? Math.min(205, H * 0.235) : 40;
     viewer.setLayout(Math.round((R - L) / 2), Math.round((bottom - top) / 2), W - L - R, H - top - bottom, sn);
   }
 }
-window.addEventListener('resize', () => {
-  if (current) layout();
-  else {
-    // Açılış ekranı tam ekran; kalp yeni en-boy oranına göre yeniden kadrajlanır
-    viewer.setLayout(0, 0, window.innerWidth, window.innerHeight);
-    if (viewer.view && !busy && !viewer.camAnim) viewer.koy(viewer.makroKamera());
-  }
-});
+window.addEventListener('resize', () => { if (current) layout(); });
 
 function infoFor(key) {
   if (!current) return null;
@@ -304,62 +298,131 @@ function resolve(text) {
   return res;
 }
 
-// --- Sınav: açık organın ya da sistemin parçalarını adından bulma (Türkçe ya da Latince) ---
+// --- Sınav: kurulumda seçilen konudan sorular; organlar sırayla gelir ---
 let quiz = null;
-let sinavBekliyor = false; // seçilen konu yüklenince sınav başlasın
-let dil = 'tr';
-try { if (localStorage.getItem('sinav-dil') === 'la') dil = 'la'; } catch { /* gizli sekme */ }
-const KONULAR = ['kalp', 'beyin', 'kafatasi', 'iskelet', 'bobrek'];
+const AYAR = { konu: [], adet: 10, dil: 'tr', zorluk: 'orta' };
+function ayarOku() {
+  let a = {};
+  try { a = JSON.parse(localStorage.getItem('sinav-ayar')) || {}; } catch { /* gizli sekme ya da bozuk kayıt */ }
+  return {
+    konu: Array.isArray(a.konu) ? a.konu : AYAR.konu, adet: a.adet > 0 ? Math.floor(a.adet) : AYAR.adet,
+    dil: DIL[a.dil] ? a.dil : AYAR.dil, zorluk: ZORLUK[a.zorluk] ? a.zorluk : AYAR.zorluk,
+  };
+}
+let ayar = null; // sürmekte olan sınavın ayarı
 
-const quizUI = new QuizUI({
-  onDil: (d) => {
-    dil = d;
-    try { localStorage.setItem('sinav-dil', d); } catch { /* gizli sekme */ }
-    quizUI.dil(d);
-    if (quiz && !quiz.bitti && !quiz.cevaplandi) quizUI.soru(quiz, dil);
+const sinavOrganlari = (konu) => secilenOrganlar(konu, catalog.organs, catalog.systems);
+const kur = new SinavKur({
+  zorluklar: ZORLUK, diller: DIL,
+  sayi: (konu, zorluk) => havuz(sinavOrganlari(konu), zorluk).length,
+  onBasla: (a) => {
+    // Açık organ yalnız bu sınavın konusudur, sonraki kuruluma taşınmaz
+    try { localStorage.setItem('sinav-ayar', JSON.stringify({ ...a, konu: a.konu.filter((x) => !x.startsWith('organ:')) })); } catch { /* gizli sekme */ }
+    ayar = a;
+    sinavBasla();
   },
-  onBitir: () => sinavBitir(),
-  onBilmem: () => { if (!quiz) return; quiz.goster(); sinavGoster(); quizUI.sonucGeri(quiz, { durum: 'goster' }, dil); },
-  onSonraki: () => {
-    if (!quiz) return;
-    quiz.sonraki();
-    viewer.select([]); ui.setLabel(null);
-    if (quiz.bitti) quizUI.sonuc(quiz); else quizUI.soru(quiz, dil);
-  },
-  onYeniden: (yanlislar) => sinavBasla(yanlislar && quiz ? quiz.yanlislar : undefined),
 });
 
-function sinavAc() {
-  if (busy || !catalog || quiz) return;
-  if (quizItems(current).length >= MIN_SORU) { sinavBasla(); return; }
-  ui.showQuizTopics(KONULAR.map((id) => catalog.byId.get(id)).filter(Boolean), !!current, (o) => { sinavBekliyor = true; request(o.ad); });
+const quizUI = new QuizUI({
+  onCevap: (g) => sinavCevap(g),
+  onSure: () => { if (quiz && !quiz.cevaplandi) { quiz.goster(); sinavSonucu({ durum: 'sure' }); } },
+  onBilmem: () => { if (quiz && !quiz.cevaplandi) { quiz.goster(); sinavSonucu({ durum: 'goster' }); } },
+  onSonraki: () => { if (quiz && !busy) { quiz.sonraki(); sinavSoru(); } },
+  onYeniden: (yanlislar) => sinavBasla(yanlislar && quiz ? quiz.yanlislar : null),
+  onAyar: () => sinavKur(ayar),
+  onBitir: () => sinavBitir(),
+});
+
+// Açık organ ya da sistem konu olarak seçili gelir; açılışta son seçilenler
+function sinavKur(a) {
+  if (!catalog) return;
+  const list = konular(catalog.systems);
+  let secili = null;
+  if (current && !current.struct && !current.peel) {
+    if (current.mode === 'system') secili = current.system.id;
+    else {
+      const tek = catalog.systems.find((s) => s.organlar.length === 1 && s.organlar[0] === current.organ.id);
+      secili = tek ? tek.id : 'organ:' + current.organ.id;
+      if (!tek) list.unshift({ id: secili, ad: current.organ.ad, organ: true });
+    }
+  }
+  a = a ? { ...a } : { ...ayarOku(), ...(secili ? { konu: [secili] } : {}) };
+  kur.ac(list, a);
 }
 
-function sinavBasla(sorular) {
-  const items = quizItems(current);
-  if (items.length < MIN_SORU) return;
-  if (!quiz) {
+function sinavAc() { if (!busy && !quiz) sinavKur(); }
+
+function sinavBasla(sorular = null) {
+  if (busy) return;
+  if (current && !quiz) {
     select(null);
     film.kapat(); viewer.yolGoster(-1); viewer.setVurgu(null); viewer.akisGizli = false;
     ui.resetTools(); viewer.setExplode(false); viewer.setSection({ on: false });
   }
-  quiz = new Quiz(items, { sorular });
-  viewer.select([]); ui.setLabel(null); ui.tooltip(null); ui.clearMessage(); ui.altAcik(true);
-  quizUI.ac(); quizUI.dil(dil); quizUI.soru(quiz, dil);
-  layout(0.8); viewer.flyTo(viewer.homeCamera(), 0.9);
+  const acik = current && current.mode === 'organ' && !current.struct ? current.organ.id : null;
+  const list = sorular || havuz(sinavOrganlari(ayar.konu), ayar.zorluk);
+  quiz = new Quiz(soruSec(list, sorular ? list.length : ayar.adet, { ilk: acik }), { zorluk: ayar.zorluk, dil: ayar.dil, byId: catalog.byId });
+  ui.tooltip(null); ui.clearMessage(); ui.showSuggestions([]); ui.dock(); ui.altAcik(true);
+  quizUI.ac(quiz);
+  sinavSoru();
 }
 
-// Doğru parçayı parlat ve adını etikette göster
-function sinavGoster(key = quiz.soru.key) {
-  viewer.select([key]);
-  ui.setLabel(infoFor(key));
+async function sinavSoru() {
+  const q = quiz;
+  viewer.select([]); ui.setLabel(null);
+  if (q.bitti) { quizUI.sonuc(q); viewer.flyTo(viewer.homeCamera(), 0.9); return; }
+  const s = q.soru, o = catalog.byId.get(s.organ);
+  quizUI.bekle(q);
+  if (!(await sinavOrgan(o)) || quiz !== q || q.soru !== s) return;
+  if (q.zorluk === 'orta') { if (q.i === 0) viewer.flyTo(viewer.homeCamera(), 0.9); }
+  else {
+    // Sorulan parça parlar, kamera ona yaklaşır
+    viewer.select([s.key]);
+    viewer.cercevele(viewer.meshler((m) => m.userData.kind === 'main' && m.userData.part.key === s.key), reduced ? 0.01 : 0.9);
+  }
+  quizUI.soru(q);
+  // Sıradaki organ arkada yüklensin
+  const sonra = q.sorular.slice(q.i + 1).find((x) => x.organ !== s.organ);
+  if (sonra) viewer.loadModel(catalog.byId.get(sonra.organ)).catch(() => {});
 }
 
-function sinavCevap(key) {
-  const r = quiz.cevapla(key, dil);
-  if (!r) return;
-  if (quiz.cevaplandi) sinavGoster(r.durum === 'dogru' ? key : undefined);
-  quizUI.sonucGeri(quiz, r, dil);
+// Sorunun organını sahneye getir. false: sınav bu arada bitti, yeni bir şey arandı ya da model yüklenemedi
+async function sinavOrgan(o) {
+  if (current && current.mode === 'organ' && !current.struct && current.organ.id === o.id) { layout(0.8); return true; }
+  busy = true;
+  anlatim = null;
+  ui.resetTools();
+  const plan = { ...planFor({ kind: 'organ', organ: o }), sinavdan: true };
+  try {
+    await viewer.show(plan.scene, null, reduced ? null : viewer.fadeOut(0.3));
+  } catch (err) {
+    console.error(err);
+    current = null;
+    if (!bosaldi() && quiz) quizUI.hata(() => sinavSoru());
+    return false;
+  }
+  current = plan;
+  layout();
+  ui.setToolState({ live: viewer.live, liveAvailable: viewer.hasLive(), context: false, contextAvailable: plan.scene.near.length > 0 });
+  ui.showView(plan, catalog);
+  ui.showSelection([], null);
+  ui.altAcik(true);
+  await viewer.gel(reduced);
+  if (bosaldi()) return false;
+  if (!quiz) { gorunumeDon(); return false; }
+  return true;
+}
+
+function sinavCevap(girdi) {
+  if (!quiz || busy) return;
+  const r = quiz.cevapla(girdi);
+  if (r) sinavSonucu(r, quiz.zorluk === 'orta' && r.durum === 'dogru' ? girdi : undefined);
+}
+
+// Cevaplandıysa doğru parça parlar, adı etikette yazar
+function sinavSonucu(r, key = quiz.soru.key) {
+  if (quiz.cevaplandi) { viewer.select([key]); ui.setLabel(infoFor(key)); }
+  quizUI.sonucGeri(quiz, r);
 }
 
 function sinavBitir(yeniden = true) {
@@ -367,12 +430,25 @@ function sinavBitir(yeniden = true) {
   quiz = null;
   viewer.select([]); ui.setLabel(null);
   quizUI.kapat();
-  if (!yeniden) return;
+  if (yeniden && !busy) gorunumeDon(); // model gelirken bitirildiyse gelince döner
+}
+
+// Sınavdan sonra ekrandaki organın olağan görünümü
+function gorunumeDon() {
+  if (!current) { ui.altAcik(false); return; }
+  if (current.sinavdan) {
+    current.sinavdan = false;
+    lastRequest = current.organ.ad.toLocaleLowerCase('tr');
+    try { history.replaceState(null, '', '#' + encodeURIComponent(lastRequest)); } catch { /* yerel dosyada olmayabilir */ }
+    ui.input.value = lastRequest; ui.yaziBoyu();
+    anlatim = anlatimBul(current);
+    if (anlatim) viewer.yolKur(yollariBul(anlatim));
+  }
   filmKur();
   layout(0.8); viewer.flyTo(viewer.homeCamera(), 0.9);
 }
 
-let sirada = null; // model gelirken yazılan arama
+let sirada = null; // model ya da katalog gelirken yazılan arama
 
 // Yükleme ve geliş bitti; bu arada yeni bir şey arandıysa onu aç
 function bosaldi() {
@@ -384,10 +460,7 @@ function bosaldi() {
 }
 
 async function request(text) {
-  if (!catalog) return;
-  if (busy) { sirada = text; return; }
-  const sinavla = sinavBekliyor;
-  sinavBekliyor = false;
+  if (busy || !catalog) { sirada = text; return; }
   const res = resolve(text);
   if (res.status === 'empty') { ui.showEmpty(); return; }
   if (res.status === 'missing') { ui.showMissing(res.eksik, res.eksik.oneriler.map((id) => catalog.byId.get(id)).filter(Boolean)); return; }
@@ -425,28 +498,24 @@ async function request(text) {
   ui.dock();
   viewer.select([]);
 
-  // Açılıştaki kalp zaten sahnede: kesintisiz geri çekilir. Değilse eski görünüm kararırken yenisi yüklenir
-  const makrodan = !current && makroHazir && viewer.makro === 1 && plan.organ && plan.organ.id === 'kalp';
-  makroHazir = false;
-  if (!makrodan) {
-    const out = reduced ? null : viewer.fadeOut(0.5);
-    try {
-      await viewer.show(plan.scene, (k) => ui.progress(k), out);
-    } catch (err) {
-      console.error(err);
-      ui.setBusy(false);
-      current = null;
-      if (bosaldi()) return;
-      ui.showError(() => { ui.clearMessage(); request(lastRequest); });
-      return;
-    }
+  // Eski görünüm kararırken yenisi yüklenir
+  const out = reduced ? null : viewer.fadeOut(0.5);
+  try {
+    await viewer.show(plan.scene, (k) => ui.progress(k), out);
+  } catch (err) {
+    console.error(err);
+    ui.setBusy(false);
+    current = null;
+    if (bosaldi()) return;
+    ui.showError(() => { ui.clearMessage(); request(lastRequest); });
+    return;
   }
   current = plan;
   anlatim = anlatimBul(plan);
-  layout(makrodan && !reduced ? 1.8 : 0);
+  layout();
   if (anlatim) viewer.yolKur(yollariBul(anlatim));
   ui.setToolState({ live: viewer.live, liveAvailable: viewer.hasLive(), context: false, contextAvailable: plan.scene.near.length > 0 });
-  const gelis = makrodan ? viewer.makrodanCik(reduced) : viewer.intro(reduced);
+  const gelis = viewer.intro(reduced);
   ui.clearMessage();
   ui.setBusy(false);
   ui.input.blur();
@@ -455,7 +524,6 @@ async function request(text) {
   if (plan.peel) ui.showPeel(true);
   await gelis;
   if (bosaldi()) return;
-  if (sinavla) { sinavBasla(); return; }
   if (plan.struct && plan.organ.parcalar.length === 1) select(plan.organ.parcalar[0].key);
   if (plan.mode === 'organ' && plan.focus.length) { select(plan.focus.length === 1 ? plan.focus[0] : null, plan.focus, plan.label); return; }
   if (anlatim && anlatim.kesit) { viewer.kesitAc(anlatim.kesit, reduced ? 0 : 1.5); ui.showSection(anlatim.kesit.axis, anlatim.kesit.value); }
@@ -479,46 +547,76 @@ function yumusat(yol, tur = 5) {
 // Bozuk yüzde kodlu bir adres (#%E0) sayfayı çökertmesin
 function adresSorgusu() { try { return decodeURIComponent(location.hash.slice(1)); } catch { return ''; } }
 
-// --- Açılış: harf penceresi, "o"nun içine dalış, kamera kalbin yüzeyine yaklaşır ---
+// --- Açılış: imleç yanıp söner, "Corpus" yazılır, yazı sol üste gider, imleç yazı kutusunda kalır ---
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// Anlar milisaniye: her harfin yazıldığı an (gittikçe hızlanır), yazının yola çıktığı ve vardığı an
+const ACILIS = { harf: [620, 860, 1080, 1270, 1440, 1590], kay: 110, yola: 2050, arayuz: 2450, son: 2950 };
 let introDone = false;
 const introKes = new AbortController();
-let makroHazir = false; // açılıştaki kalp sahnede mi
-// Açılış atlanırsa (tıklama, tuş, sekmeden çıkma) kalp hazır olunca karanlıktan gelsin; intro() bunu doldurur
-let introAtlandi = () => {};
 
-function showUI(yumusak = false, { odak = true } = {}) {
+function acilisBitir() {
+  const el = document.getElementById('acilis');
+  el.classList.remove('oynat'); el.classList.add('bitti');
+  document.body.classList.remove('marka-yolda');
+}
+
+function showUI({ yumusak = false, odak = true } = {}) {
   if (introDone) return;
   introDone = true;
   introKes.abort();
-  const el = document.getElementById('acilis');
-  const bitir = () => { el.classList.remove('oynat'); el.classList.add('bitti'); };
   if (yumusak) {
-    // Harfler sönene kadar açılış katmanı kalsın; giriş animasyonu yalnız bu yolda oynar
     document.body.classList.add('is-soft');
-    setTimeout(bitir, 300);
-    // Sonradan yerleşim değişince (ör. pencere 760 px eşiğini geçince) giriş animasyonları yeniden oynamasın
+    // Sonradan yerleşim değişince (ör. pencere 760 px eşiğini geçince) giriş animasyonu yeniden oynamasın
     setTimeout(() => document.body.classList.remove('is-soft'), 1600);
-  } else bitir();
+  } else acilisBitir();
   document.body.classList.add('is-ready');
   if (odak && !busy && !current && window.matchMedia('(pointer: fine)').matches) ui.input.focus({ preventScroll: true });
 }
 
-// Açılış katalog beklenmeden başlar (#adresle girilmediyse, oturumda ilk kezse, sekme görünürse):
-// fontlar gelince "o" harfinin iç boşluğu ölçülür ve harf penceresi oynamaya başlar
-function introBekle(ms) { return new Promise((r) => setTimeout(r, ms)); }
-const introBasla = (async () => {
+// Yazı, yazı kutusunun yerinde ve boyunda yazılır; ortalı bir kutuda olduğu gibi her harfte iki yana büyür
+function acilisKur() {
+  const satir = document.getElementById('acSatir'), imlec = document.getElementById('acImlec'), marka = document.querySelector('.marka');
+  const kutu = ui.input.getBoundingClientRect(), m = marka.getBoundingClientRect(), { harf, kay, yola, son } = ACILIS;
+  const boy = parseFloat(getComputedStyle(ui.input).fontSize), oran = parseFloat(getComputedStyle(marka).fontSize) / boy;
+  satir.style.fontSize = boy + 'px';
+  const varis = ui.imlecKoy(); // yazı kutusunun kendi imleci
+  imlec.style.height = varis.h + 'px';
+  const orta = kutu.left + kutu.width / 2, y = kutu.top + (kutu.height - boy) / 2;
+  const sol = satir.getBoundingClientRect().left, harfler = [...satir.children], en = harfler.map((h) => h.getBoundingClientRect().right - sol);
+  const yer = (x, yy, s = 1) => `translate(${x.toFixed(2)}px, ${yy.toFixed(2)}px) scale(${s})`;
+  const S = (e) => yer(orta - e / 2, y), I = (e) => yer(orta + (e ? e / 2 + boy * 0.03 : 0), varis.y);
+  const an = (t) => t / son, yumusak = 'cubic-bezier(.16, 1, .3, 1)', gec = 'cubic-bezier(.7, 0, .12, 1)', sonEn = en[en.length - 1];
+  const adimlar = (f) => harf.flatMap((t, i) => [
+    { offset: an(t), transform: f(i ? en[i - 1] : 0), easing: yumusak }, { offset: an(t + kay), transform: f(en[i]) },
+  ]);
+  const ayar = { duration: son, fill: 'both' };
+  harfler.forEach((h, i) => h.animate([{ opacity: 0 }, { opacity: 0, offset: an(harf[i]) }, { opacity: 1, offset: an(harf[i] + 70) }, { opacity: 1 }], ayar));
+  imlec.animate([
+    { offset: 0, transform: I(0) }, ...adimlar(I),
+    { offset: an(yola), transform: I(sonEn), easing: gec }, { offset: 1, transform: yer(varis.x, varis.y) },
+  ], ayar);
+  imlec.animate([
+    { offset: 0, opacity: 1, easing: 'steps(1, end)' }, { offset: an(300), opacity: 0, easing: 'steps(1, end)' }, { offset: an(480), opacity: 1 },
+    { offset: 1, opacity: 1 },
+  ], ayar);
+  return satir.animate([
+    { offset: 0, transform: S(0) }, ...adimlar(S),
+    { offset: an(yola), transform: S(sonEn), easing: gec }, { offset: 1, transform: yer(m.left, m.top + (m.height - boy * oran) / 2, oran) },
+  ], ayar);
+}
+
+// Oturumda bir kez oynar; tıklama, tuş ya da sekmeden çıkma atlatır. Katalog arka planda yüklenir
+async function acilis() {
   let ilk = true;
-  try { ilk = sessionStorage.getItem('corpus-acilis') !== '1'; } catch { /* gizli sekme: yine oynasın */ }
-  if (adresSorgusu() || reduced || !ilk || document.hidden) return null;
-  // Atlama, katalog ve font beklenirken de çalışsın
+  try { ilk = sessionStorage.getItem('corpus-acilis') !== '1'; sessionStorage.setItem('corpus-acilis', '1'); } catch { /* gizli sekme: yine oynasın */ }
+  if (reduced || !ilk || document.hidden) { showUI(); return; }
   const atla = (e) => {
     if (introDone) return;
-    if (e && e.type === 'keydown') {
+    if (e.type === 'keydown') {
       if (['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) return;
       if (e.key === ' ' || e.key === 'Escape') e.preventDefault(); // atlayan tuş yazı kutusuna yazılmasın
     }
-    if (e && e.type === 'pointerdown') {
+    if (e.type === 'pointerdown') {
       // Atlatan dokunuş, parmak kalkınca altındaki düğmeye tıklamış sayılmasın (iptal olursa da kilit kalmasın)
       document.body.classList.add('tik-bekle');
       const temizle = () => setTimeout(() => document.body.classList.remove('tik-bekle'), 60);
@@ -527,81 +625,39 @@ const introBasla = (async () => {
       setTimeout(temizle, 450);
     }
     showUI();
-    introAtlandi();
   };
   const { signal } = introKes;
   window.addEventListener('pointerdown', atla, { signal });
   window.addEventListener('keydown', atla, { signal });
-  // Sekmeden çıkılırsa (rAF durur) açılış yarıda kalmasın: doğrudan son ekrana geç
-  document.addEventListener('visibilitychange', () => { if (document.hidden) atla(); }, { signal });
-  const fontlar = document.fonts ? Promise.all([document.fonts.load("500 124px 'Host Grotesk'"), document.fonts.load("300 64px 'Host Grotesk'")]) : Promise.resolve();
-  try { await Promise.race([fontlar, introBekle(900)]); } catch { /* yedek fontla devam */ }
-  if (document.hidden || introDone) return null;
-  const el = document.getElementById('acilis');
-  const svg = document.getElementById('acPencere');
-  const kenar = document.getElementById('acKenar');
-  try {
-    // "o"nun iç boşluğu, pencereye göre yüzde: ekran boyutu değişse de dalış onu ortalar
-    const o = kenar.getExtentOfChar(1);
-    const ox = o.x + o.width / 2, oy = 328 - 124 * 0.255;
-    svg.style.setProperty('--ox', (ox / 960 * 100).toFixed(2) + '%');
-    svg.style.setProperty('--oy', (oy / 600 * 100).toFixed(2) + '%');
-    svg.style.setProperty('--dx', ((480 - ox) / 960 * 100).toFixed(2) + '%');
-    svg.style.setProperty('--dy', ((300 - oy) / 600 * 100).toFixed(2) + '%');
-  } catch { /* ölçülemezse varsayılan merkez */ }
-  el.classList.add('oynat');
-  // Saat, animasyonun gerçekten başladığı andan sayılır (sayfa o sırada meşgulse kayma olmasın)
-  const anim = svg.getAnimations ? svg.getAnimations().find((a) => a.animationName === 'acOlcek') : null;
-  if (anim) { try { await anim.ready; } catch { /* iptal */ } }
-  if (document.hidden || introDone) return null;
-  return performance.now() - Number((anim && anim.currentTime) || 0);
-})();
-
-async function intro() {
-  const el = document.getElementById('acilis');
-  const kalp = catalog.byId.get('kalp');
-  viewer.setLayout(0, 0, window.innerWidth, window.innerHeight);
-  let seen = false;
-  try { seen = sessionStorage.getItem('corpus-acilis') === '1'; sessionStorage.setItem('corpus-acilis', '1'); } catch { /* gizli sekme */ }
-  const idleScreen = () => !current && !busy;
-  // Kalbi yerleştir (karanlıkta); hazır olunca true, bu arada başka bir şey açıldıysa false
-  let yerlesti;
-  const yerles = () => {
-    if (!kalp) return Promise.resolve(false);
-    yerlesti ||= viewer.makroKur(planFor({ kind: 'organ', organ: kalp }).scene, idleScreen).then((v) => (makroHazir = v)).catch((err) => { console.error(err); return false; });
-    return yerlesti;
-  };
-  // Animasyonsuz yol: kalp hazır olunca karanlıktan gelir
-  const quiet = () => { yerles().then((v) => { if (v && idleScreen()) viewer.makroAc(reduced ? 0 : 1.2); }); };
-  introAtlandi = quiet;
-  const start = (reduced || seen || !kalp || document.hidden) ? null : await introBasla;
-  if (start === null) { el.classList.remove('oynat'); showUI(); quiet(); return; }
-
-  // Kalp, harfler görünürken arka planda yüklenir
-  let hazir = false;
-  yerles().then((v) => { hazir = v; });
-  const an = (sn) => sleep(Math.max(0, start + sn * 1000 - performance.now()));
-
-  await an(1.5);
+  document.addEventListener('visibilitychange', (e) => { if (document.hidden) atla(e); }, { signal });
+  const fontlar = document.fonts ? Promise.all([500, 300].map((k) => document.fonts.load(`${k} 100px 'Host Grotesk'`, 'Corpus'))) : Promise.resolve();
+  try { await Promise.race([fontlar, sleep(1800)]); } catch { /* yedek fontla devam */ }
   if (introDone) return;
-  // Kamera "o"nun içinden geçerken kalbin yüzeyine yaklaşır; henüz yüklenmediyse yüklenince gelir
-  if (hazir && idleScreen()) viewer.makroAc(0.7, true); else quiet();
-  await an(2.08);
-  showUI(true);
+  document.body.classList.add('marka-yolda');
+  document.getElementById('acilis').classList.add('oynat');
+  const anim = acilisKur();
+  try { await anim.ready; } catch { /* iptal */ }
+  const basla = performance.now() - Number(anim.currentTime || 0);
+  const bekle = (t) => sleep(Math.max(0, basla + t - performance.now()));
+  await bekle(ACILIS.arayuz);
+  if (introDone) return;
+  showUI({ yumusak: true });
+  await Promise.race([anim.finished.catch(() => {}), bekle(ACILIS.son + 400)]);
+  acilisBitir();
 }
 
 (async () => {
+  // #kalp gibi bir adresle doğrudan açılabilir; o zaman açılış oynamaz
+  const q = adresSorgusu();
+  if (q) { showUI({ odak: false }); ui.input.value = q; } else acilis();
   try {
     catalog = await loadCatalog();
     ui.renderCredits(catalog.credits, catalog.organs);
-    // #kalp gibi bir adresle doğrudan açılabilir; o zaman açılış oynamaz
-    const q = adresSorgusu();
-    if (q) { showUI(false, { odak: false }); ui.input.value = q; request(q); }
-    else intro();
+    if (sirada !== null) bosaldi(); else if (q) request(q);
     // Paylaşılan bir bağlantı açık sayfada değişirse onu da aç
     window.addEventListener('hashchange', () => {
       const h = adresSorgusu();
-      if (h) { showUI(false, { odak: false }); request(h); }
+      if (h) { showUI({ odak: false }); request(h); }
     });
   } catch (err) {
     console.error(err);

@@ -23,11 +23,8 @@ const easeOut = (k) => 1 - Math.pow(1 - k, 4);
 const rad = THREE.MathUtils.degToRad;
 const bekle = (sn) => new Promise((r) => setTimeout(r, sn * 1000));
 
-// Işık düzenleri: kameraya göre yönler. makro: açılıştaki yandan gelen sert ışık; normal: incelerken önden gelen
-const ISIK = {
-  makro: { ana: [-4.14, 1.6, -0.53], kenar: [4.63, 2, -0.57], g: 4.2, kg: 2.4, gok: 0.3 },
-  normal: { ana: [-2.6, 3, 4.6], kenar: [4, 1, -3], g: 3, kg: 2, gok: 0.62 },
-};
+// Işığın kameraya göre yönü ve gücü
+const ISIK = { ana: [-2.6, 3, 4.6], kenar: [4, 1, -3], g: 3, kg: 2, gok: 0.62 };
 
 function base64ToBuffer(b64) {
   if (Uint8Array.fromBase64) return Uint8Array.fromBase64(b64).buffer;
@@ -49,6 +46,25 @@ export function frameFor(organs) {
   const size = box.getSize(new THREE.Vector3());
   const s = FIT / Math.max(size.x, size.y, size.z);
   return { c: box.getCenter(new THREE.Vector3()), s, b: size.multiplyScalar(s) };
+}
+
+// Etiketin gösterdiği nokta. Kutunun ortası çift ya da kıvrık parçada boşluğa düşer:
+// ortaya en yakın yerden başlanır, çevresindeki noktaların ortalamasına doğru parçanın içine kayılır
+const YER = new WeakMap();
+function etiketYeri(g) {
+  if (YER.has(g)) return YER.get(g).clone();
+  const a = g.attributes.position, adim = Math.max(1, Math.floor(a.count / 3000)), n = [];
+  for (let i = 0; i < a.count; i += adim) n.push(new THREE.Vector3().fromBufferAttribute(a, i));
+  const yakin = (c) => n.reduce((x, p) => (p.distanceToSquared(c) < x.distanceToSquared(c) ? p : x), n[0]);
+  const r = g.boundingBox.getSize(new THREE.Vector3()).length() * 0.12;
+  let p = yakin(g.boundingBox.getCenter(new THREE.Vector3()));
+  for (let k = 0; k < 4; k++) {
+    const c = new THREE.Vector3(), cev = n.filter((x) => x.distanceTo(p) < r);
+    for (const x of cev) c.add(x);
+    p = yakin(c.divideScalar(cev.length));
+  }
+  YER.set(g, p);
+  return p.clone();
 }
 
 export class Viewer {
@@ -82,7 +98,6 @@ export class Viewer {
     this.golge = new Golge(this.renderer, { az: this.zayif });
     this.ortak = { ...this.golge.u, uOlcek: { value: 1 } };
     this.isikYon = null;     // gölgesi hesaplanmış yönler
-    this.makro = 0;          // 1: açılış ışığı, 0: inceleme ışığı
 
     this.controls = new OrbitControls(this.camera, canvas);
     this.controls.enableDamping = true;
@@ -182,12 +197,6 @@ export class Viewer {
 
   // Yeni model çok yakından başlar
   yakinKamera() { return this.yerden([26, 6], this.fitDistance() * 0.4, new THREE.Vector3(0.1, 0.1, 0)); }
-
-  // Açılış ekranı: kalbin yüzeyi, çok yakından
-  makroKamera() {
-    const dik = this.camera.aspect < 0.9;
-    return this.yerden([24, 2], dik ? 3.3 : 2.7, new THREE.Vector3(dik ? 0.05 : 0.12, dik ? 0.02 : -0.05, 0));
-  }
 
   koy({ pos, target }) { this.camAnim = null; this.camera.position.copy(pos); this.controls.target.copy(target); this.controls.update(); }
 
@@ -293,7 +302,6 @@ export class Viewer {
   // Eski görünüm çekilir: kamera içeri dalarken sahne kararır. Yeni model bu arada yüklenir.
   fadeOut(dur = 0.5) {
     if (!this.wraps.length) { this.perde(0, 0); return Promise.resolve(); }
-    this.idle = false;
     this.label = null;
     this.controls.enabled = false;
     const yon = this.camera.position.clone().sub(this.controls.target);
@@ -313,7 +321,6 @@ export class Viewer {
     if (before) await before; // eski görünümün çekilmesini bekle
 
     this.clear();
-    this.idle = false;
     this.peel = view.peel ? 0 : null;
     this.peelInside = false;
     this.view = view;
@@ -407,7 +414,6 @@ export class Viewer {
   async intro(reduced) {
     this.applyFrame(this.view.target);
     this.koy(reduced ? this.homeCamera() : this.yakinKamera());
-    this.makro = 0;
     await this.hazirla();
     if (reduced) { this.perde(1, 0); this.controls.enabled = true; return; }
     this.perde(1, 0.7);
@@ -416,38 +422,12 @@ export class Viewer {
     this.controls.enabled = true;
   }
 
-  // --- Açılış ekranı: kalbin yüzeyi çok yakından ---
-  // canPlace: yükleme bitince hâlâ açılış ekranında mıyız (kullanıcı bu arada bir organ açtıysa konmaz)
-  async makroKur(plan, canPlace = () => true) {
-    await this.loadModel(plan.main[0]);
-    if (!canPlace()) return false;
-    this.canvas.style.transition = 'none'; this.canvas.style.opacity = 0;
-    await this.show(plan);
-    if (!canPlace()) return false;
-    this.makro = 1;
-    this.koy(this.makroKamera());
-    this.controls.enabled = false;
+  // Sınavda sıradaki organ: dalış yok, kısa bir belirme
+  async gel(reduced) {
+    this.applyFrame(this.view.target);
+    this.koy(this.homeCamera());
     await this.hazirla();
-    return canPlace();
-  }
-
-  // dalis: kamera "o"nun içinden geçip yüzeye yaklaşarak durur
-  makroAc(sn = 1.2, dalis = false) {
-    const m = this.makroKamera();
-    if (dalis) {
-      this.koy({ pos: m.target.clone().add(m.pos.clone().sub(m.target).multiplyScalar(1.55)), target: m.target });
-      this.flyTo(m, 1.9, easeOut);
-    }
-    this.perde(1, sn);
-    this.idle = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    this.idleT = 0;
-  }
-
-  // Açılıştaki kalp zaten sahnede: kesintisiz geri çekil
-  async makrodanCik(reduced) {
-    this.idle = false;
-    this.makroAnim = reduced ? null : { t: 0, d: 1.8 };
-    if (reduced) { this.makro = 0; this.koy(this.homeCamera()); } else { this.flyTo(this.homeCamera(), 2, ease); await bekle(1.7); }
+    this.perde(1, reduced ? 0 : 0.45);
     this.controls.enabled = true;
   }
 
@@ -490,6 +470,8 @@ export class Viewer {
         if (this.peel !== null && PEEL[organ.id] !== undefined) op *= THREE.MathUtils.clamp(PEEL[organ.id] + 1 - this.peel, 0, 1);
         const key = this.keyOf(m), sel = this.selected.size > 0, isSel = this.selected.has(key);
         if (sel ? !isSel : this.vurgu && !this.vurgulu(m)) op *= this.engel && this.engel.has(m) ? 0.03 : part.kabuk ? 0.35 : 0.13;
+        // Kornea, camsı cisim ve akciğer lobu gibi saydam parçalar seçilince belirginleşir
+        else if (isSel && op > 0) op = Math.max(op, 0.62);
         hot = isSel ? 0.1 : this.hovered === key ? 0.16 : 0;
       }
       m.userData.hedefOp = op;
@@ -517,10 +499,9 @@ export class Viewer {
   // Işık kamerayla birlikte döner; gölgesi hazır olunca yönü değişir
   isikGuncelle(hemen = false) {
     const a = Math.atan2(this.camera.position.x - this.controls.target.x, this.camera.position.z - this.controls.target.z);
-    const k = this.makro, Y = new THREE.Vector3(0, 1, 0);
-    const yon = (ad) => new THREE.Vector3().fromArray(ISIK.normal[ad]).normalize().lerp(new THREE.Vector3().fromArray(ISIK.makro[ad]).normalize(), k).normalize().applyAxisAngle(Y, a);
-    const kar = (ad) => ISIK.normal[ad] + (ISIK.makro[ad] - ISIK.normal[ad]) * k;
-    this.ana.intensity = kar('g'); this.kenar.intensity = kar('kg'); this.gok.intensity = kar('gok');
+    const Y = new THREE.Vector3(0, 1, 0);
+    const yon = (ad) => new THREE.Vector3().fromArray(ISIK[ad]).normalize().applyAxisAngle(Y, a);
+    this.ana.intensity = ISIK.g; this.kenar.intensity = ISIK.kg; this.gok.intensity = ISIK.gok;
     const y = { ana: yon('ana'), kenar: yon('kenar') };
     if (!hemen && this.isikYon && this.isikYon.ana.angleTo(y.ana) < 0.025) return;
     if (!hemen && this.golge.mesgul('isik')) return;
@@ -582,7 +563,7 @@ export class Viewer {
     else {
       const m = meshes.reduce((a, b) => (b.geometry.boundingSphere?.radius || 0) > (a.geometry.boundingSphere?.radius || 0) ? b : a);
       if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
-      this.label = { object: m, local: m.geometry.boundingBox.getCenter(new THREE.Vector3()) };
+      this.label = { object: m, local: etiketYeri(m.geometry) };
     }
     this.lastHit = null;
   }
@@ -795,18 +776,6 @@ export class Viewer {
       this.controls.target.lerpVectors(a.t0, a.t1, e);
       this.camera.position.setFromSphericalCoords(r, a.a.phi + (a.b.phi - a.a.phi) * e, a.a.theta + (a.b.theta - a.a.theta) * e).add(this.controls.target);
       if (k >= 1) this.camAnim = null;
-    } else if (this.idle) {
-      // Açılış ekranında kamera yüzeyin üstünde çok yavaş gezinir
-      this.idleT += dt;
-      const m = this.makroKamera(), s = Math.sin(this.idleT * 0.16);
-      this.camera.position.copy(m.pos).sub(m.target).applyAxisAngle(new THREE.Vector3(0, 1, 0), s * 0.09).multiplyScalar(1 - 0.035 * (1 - Math.cos(this.idleT * 0.11))).add(m.target);
-      this.controls.target.copy(m.target);
-    }
-    if (this.makroAnim) {
-      const a = this.makroAnim; a.t += raw;
-      const k = Math.min(a.t / a.d, 1);
-      this.makro = 1 - ease(k);
-      if (k >= 1) this.makroAnim = null;
     }
     if (this.frameAnim) {
       const a = this.frameAnim; a.t += raw;
@@ -886,6 +855,7 @@ export class Viewer {
       for (const f of this.flows) { f.points.visible = flowsOn; f.tick(dt); }
     }
     for (const y of this.yollar) y.yol.tick(dt, this.live);
+    if (!this.wraps.length) return; // açılışta sahne boş: çizecek bir şey yok
     this.uyarla(raw);
     this.controls.update();
     this.renderer.render(this.scene, this.camera);

@@ -22,7 +22,7 @@ Web II (BİLP2135) final projesi. **Teknoloji:** HTML, CSS, JavaScript (ES modü
 - **Boyut:** her organ ve parça için en × boy × derinlik (cm), modelin dayandığı yetişkin bedenden ölçülür (kadın üreme organları ve meme kadın, ötekiler erkek).
 - **Kesit:** sağdaki **Kesit** satırından ya da seçili parçanın **Kesitini al** düğmesiyle; ön-arka, sağ-sol, üst-alt. Kesit açıkken sürüklemek modeli döndürür; kesit, yuvarlak tutamakla ya da kaydırıcıyla ilerletilir.
 - **Canlı:** akciğer nefes alır, diyafram iner kalkar, kalp atar; böbrekte idrar üreterlerden iner ve kan böbrek atardamarlarından akar, aortta ve ana toplardamarlarda kan akışı görünür.
-- **Sınav modu:** üstteki **Sınav modu** düğmesiyle açılır. Parça adı Türkçe ya da Latince sorulur (`Sol böbrek` / `Ren sinister`), parça modelde dokunularak bulunur. Her soruda iki deneme var; bir turda en çok 10 soru çıkar, sonunda ilk denemede bilinenler sayılır ve bilinemeyenler yeniden sorulabilir. En az üç parçalı organlarda ve sistemlerde çalışır, `vücut katmanları` görünümünde çalışmaz.
+- **Sınav modu:** üstteki **Sınav modu** düğmesi kurulum ekranını açar: konu (karışık ya da bir veya birkaç sistem; ekranda organ varsa o seçili gelir), soru sayısı, dil (Türkçe, Latince, karışık) ve zorluk. **Kolay**da parça parlar, dört şıktan adı seçilir. **Orta**da adı yazar, parça modelde bulunup dokunulur; ikisinde de iki hak vardır. **Zor**da parça parlar, adı 20 saniyede elle yazılır; küçük yazım hataları ve eş anlamlılar (`mesane` / `idrar kesesi`) kabul edilir, sağ ya da sol yazılmamışsa hak yemeden sorulur. Sonunda ilk denemede bilinenler sayılır, bilinemeyenler yeniden sorulabilir.
 - **Patlat:** organ görünümünde parçalar, sistem görünümünde organlar birbirinden ayrılır.
 - Yazım hatası, eş anlamlı ve Latince tolere edilir: `akcigr`, `pankreaz`, `lung`, `yürek`, `idrar kesesi`.
 - Bilinmeyen istekte ("ejderha kalbi") en yakın üç öneri gösterilir; model yüklenemezse "Tekrar dene" çıkar.
@@ -35,7 +35,7 @@ Web II (BİLP2135) final projesi. **Teknoloji:** HTML, CSS, JavaScript (ES modü
 1. Sayfayı aç, kutuya `böbrek` yaz, Enter'a bas. Kutu sola çekilir, böbrekler ortaya gelir. Soldaki oynat düğmesine bas: kanın böbreğe girişinden idrarın çıkışına altı adım izlenir.
 2. Listedeki **Sağ böbrek**'e dokun: boyutu ve açıklaması çıkar. **Kesitini al**'a bas.
 3. Kutuya `boşaltım sistemi` yaz: yalnızca böbrekler ve idrar kesesi kurulur. **İdrar kesesi**ne dokunup **İdrar kesesi modelini aç**'a bas.
-4. Kutuya `kalp` yaz, **Sınav modu**'na bas, soru dilini **Latince** yap ve sorulan parçaya dokun.
+4. Kutuya `kalp` yaz, **Sınav modu**'na bas: konu **Kalp** seçili gelir. Zorluğu **Kolay** yap, **Başla**'ya bas ve parlayan parçanın adını seç.
 5. Hata durumu için `ejderha kalbi` yaz.
 
 ## Bilgisayarda çalıştırma
@@ -59,8 +59,8 @@ docs/                         site (yayınlanan klasör)
   js/main.js                  istek -> görünüm planı -> sahne + panel
   js/logic/                   eşleştirme (organ, parça, sistem), sınav ve katalog yükleme; arayüzden bağımsız
   js/scene/                   Three.js sahnesi (viewer.js), gölge (golge.js), yüzey dokusu (doku.js), anlatım yolları (yol.js), akış parçacıkları (flows.js)
-  js/ui/                      yalnızca DOM: arama ve bilgi (ui.js), anlatım oynatıcısı (film-ui.js), sınav (quiz-ui.js)
-  img/                        açılış yazısının içindeki kalp görüntüsü (sitenin kendi modelinden)
+  js/ui/                      yalnızca DOM: arama ve bilgi (ui.js), anlatım oynatıcısı (film-ui.js), sınav kurulumu (sinav-kur.js) ve soruları (quiz-ui.js)
+  img/                        site simgesi (favicon)
   models/*.glb                organ modelleri
   vendor/three/               Three.js r170 (MIT), yerel kopya
 tools/                        modelleri açık anatomi verisinden yeniden üreten Node betikleri ve testler (siteye girmez)
