@@ -10,6 +10,7 @@ import { SinavKur } from './ui/sinav-kur.js';
 import { FilmUI } from './ui/film-ui.js';
 import { DizinUI } from './ui/dizin-ui.js';
 import { cubuklariBagla } from './ui/dugme.js';
+import { adUcur, kelimeler, ucusuKes } from './ui/gecis.js';
 import { ILK, organDizini, sistemDizini, sistemi } from './logic/dizin.js';
 
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -113,6 +114,16 @@ const dizin = new DizinUI({
   },
 });
 viewer.canvas.addEventListener('wheel', (e) => { if (dizinde && catalog) dizin.tekerlek(e); }, { passive: false });
+// İmleç modeli hafifçe kendine çevirir
+if (!reduced) {
+  window.addEventListener('pointermove', (e) => {
+    if (!dizinde || e.pointerType !== 'mouse' || !dizin.kare) return;
+    const { x, y, s } = dizin.kare, k = (v) => Math.max(-1, Math.min(1, v));
+    viewer.egim = { x: k((e.clientX - x - s / 2) / s), y: k((e.clientY - y - s / 2) / s) };
+  }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', () => { viewer.egim = { x: 0, y: 0 }; });
+}
+dizin.donus = !mobile() && !viewer.zayif && !navigator.connection?.saveData;
 // Canlı model gelmeden de görsele dokununca içine girilir
 viewer.canvas.addEventListener('click', (e) => { if (dizinde && catalog && !ucBoyut() && dizin.modelde(e.clientX, e.clientY)) iceriGir(); });
 
@@ -148,7 +159,9 @@ function dizinSecildi(o) {
   if (current && viewer.acik && kimlik(current) === kimlik(plan)) { govde.add('uc-boyut'); return; }
   govde.remove('uc-boyut');
   viewer.controls.enabled = false;
-  viewer.perde(0, reduced ? 0 : 0.25);
+  // Canlı model listenin gittiği yöne çıkar
+  if (!reduced && dizin.yon && viewer.acik) viewer.canvas.animate([{}, { transform: `translateY(${-dizin.yon * dizin.kare.s * 0.19}px)` }], { duration: 230, easing: 'cubic-bezier(.4, 0, 1, .7)' });
+  viewer.perde(0, reduced ? 0 : 0.23);
   if (!agir(plan)) modelSaat = setTimeout(() => dizinModeli(plan, gecerli), mobile() ? 600 : 260);
 }
 
@@ -157,9 +170,10 @@ async function dizinModeli(plan, gecerli) {
   if (!gecerli()) return;
   try {
     if (!current || kimlik(current) !== kimlik(plan)) {
-      if (!(await viewer.show(plan.scene, null, null, gecerli))) return;
+      // Görsel yerine otursun, canlı model ondan sonra yerini alır
+      if (!(await viewer.show(plan.scene, null, dizin.poster.geldi, gecerli))) return;
       current = plan;
-    }
+    } else await dizin.poster.geldi;
     if (!gecerli()) return;
     dizinYerlesim();
     if (!(await viewer.gel(reduced, { sn: 0, gecerli }))) return;
@@ -191,6 +205,8 @@ function dizinDonusu() {
 
 function dizineDon() {
   const gecerli = yeniSira();
+  // Başlık dizindeki yerine uçacak: ekran değişmeden yeri alınır
+  const baslik = !dizinde && !mobile() && !quiz && !film.acik && govde.contains('is-viewing') ? kelimeler(document.getElementById('organAd')) : null;
   busy = false; sirada = null;
   sinavBitir(false);
   if (dizinde) return;
@@ -213,11 +229,13 @@ function dizineDon() {
   viewer.vitrin = true; viewer.controls.enableZoom = false;
   govde.toggle('uc-boyut', !!duruyor); void document.body.offsetWidth;
   ui.ekran('dizin');
+  const ayni = dizin.tab === tab && dizin.n === n;
   dizin.sec(tab, n);
+  if (!mobile()) dizin.geriGel(ayni ? baslik : null);
   if (!duruyor || !gecerli) return;
   viewer.controls.enabled = true;
   dizinYerlesim(reduced ? 0 : 0.9);
-  if (!reduced) viewer.flyTo(viewer.homeCamera(), 0.9);
+  if (!reduced) viewer.flyTo(viewer.homeCamera(), 1, undefined, mobile() ? 0 : -0.45);
 }
 
 function adresYaz(metin, yeni = false) {
@@ -719,6 +737,8 @@ async function ac(plan, metin, adres = false) {
   }
 
   const gecerli = yeniSira();
+  ucusuKes();
+  const ad = dizinden && !mobile() ? dizin.ayril() : null;
   if (dizinden) dizinKapat();
   const kur = (sn) => {
     current = plan;
@@ -741,8 +761,9 @@ async function ac(plan, metin, adres = false) {
   // Ana ekrandaki model yerinden ayrılmaz, yanına ayrıntıları gelir
   if (duruyor) {
     kur(reduced ? 0 : 0.9);
-    if (reduced) viewer.koy(viewer.homeCamera()); else viewer.flyTo(viewer.homeCamera(), 0.9);
+    if (reduced) viewer.koy(viewer.homeCamera()); else viewer.flyTo(viewer.homeCamera(), 1, undefined, mobile() ? 0 : 0.45);
     goster();
+    if (ad) adUcur(ad, document.getElementById('organAd'));
     await sleep(reduced ? 0 : 700);
     if (gecerli() && !viewer.selected.size && !film.acik) sonra();
     return;

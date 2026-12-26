@@ -1,5 +1,6 @@
 // Ana ekran: dev harflerle organ ve sistem dizini, seçilenin görseli, köşede vücuttaki yeri. Yalnızca DOM; olayları main.js'e iletir.
 import { Cark, ton } from './cark.js';
+import { az, CIK, DAL, kelimeler, adUcur } from './gecis.js';
 
 const $ = (id) => document.getElementById(id);
 const EN = 6.1; // bir adın en çok kaplayacağı genişlik (yazı boyunun katı); uzun ad küçülür
@@ -20,6 +21,66 @@ class IkiKat {
   }
 }
 
+// Ana ekrandaki model görseli: eskisi listenin gittiği yöne çıkar, yenisi aynı yönden dönerek gelir.
+// Dönüş 12 karelik bir resimdir (img/donus, 4x3); son karesi görselin duruşuyla aynıdır
+class Poster {
+  constructor(el) { this.el = el; this.kat = [...el.children]; this.ust = 0; this.no = 0; this.tut = new Map(); this.geldi = Promise.resolve(); }
+
+  yukle(u) {
+    if (!this.tut.has(u)) {
+      const r = new Image(); r.src = u;
+      this.tut.set(u, r.decode().then(() => r, () => null));
+      if (this.tut.size > 4) this.tut.delete(this.tut.keys().next().value);
+    }
+    return this.tut.get(u);
+  }
+
+  // yon: 1 aşağı, -1 yukarı, 0 hareketsiz. canli: şu an görselin yerinde canlı model var
+  goster(src, { yon = 0, donus = null, canli = false } = {}) {
+    if (this.src === src) return;
+    this.src = src;
+    const no = ++this.no, hareket = yon && !az(), eski = this.kat[this.ust], img = eski.querySelector('img');
+    this.el.classList.toggle('hareketli', !!hareket);
+    if (hareket) {
+      if (img.classList.contains('acik') && !canli) {
+        const a = eski.animate([{}, { transform: `translateY(${-yon * 19}%) scale(.94)`, opacity: 0 }], { duration: 230, easing: DAL, fill: 'forwards' });
+        a.finished.then(() => { if (this.kat[this.ust] !== eski || this.no === no) img.classList.remove('acik'); a.cancel(); }).catch(() => {});
+      } else img.classList.remove('acik');
+    }
+    this.geldi = this.gel(src, no, hareket ? yon : 0, donus);
+  }
+
+  async gel(src, no, yon, donus) {
+    const r = new Image(); r.src = src;
+    // Dönüş kareleri gecikirse beklenmez, görsel dönmeden gelir
+    const [ok, kare] = await Promise.all([r.decode().then(() => true, () => false), yon && donus ? Promise.race([this.yukle(donus), new Promise((f) => setTimeout(f, 450))]) : null]);
+    if (!ok || no !== this.no) return;
+    this.ust ^= 1;
+    const kat = this.kat[this.ust], img = kat.querySelector('img'), eski = this.kat[this.ust ^ 1];
+    kat.getAnimations().forEach((a) => a.cancel());
+    img.src = src;
+    img.classList.add('acik');
+    if (!yon || !eski.getAnimations().length) eski.querySelector('img').classList.remove('acik'); // çıkmakta olan kendisi kapanır
+    if (!yon) return;
+    const a = kat.animate([{ transform: `translateY(${yon * 19}%) scale(.96)`, opacity: 0 }, { opacity: 1, offset: 0.45 }, { transform: 'none', opacity: 1 }], { duration: 850, easing: CIK });
+    await Promise.all([a.finished.catch(() => {}), kare && this.dondur(kat, kare, no)]);
+  }
+
+  dondur(kat, kare, no) {
+    const c = kat.querySelector('canvas'), x = c.getContext('2d'), t0 = performance.now();
+    const koy = (i, s) => { x.globalAlpha = s; x.drawImage(kare, (i % 4) * 680, (i >> 2) * 680, 680, 680, 0, 0, 680, 680); };
+    kat.classList.add('doner');
+    return new Promise((bitti) => {
+      const adim = () => {
+        const p = Math.min(1, (performance.now() - t0) / 900), f = 11 * (1 - (1 - p) ** 2.4), i = Math.min(10, Math.floor(f));
+        if (p < 1 && no === this.no) { koy(i, 1); koy(i + 1, f - i); requestAnimationFrame(adim); return; }
+        kat.classList.remove('doner'); bitti();
+      };
+      adim();
+    });
+  }
+}
+
 // Öğenin görseli; ilk alt başlığınki sistemin kendi görselidir
 const gorsel = (o) => (o.alt ? o.altlar[o.alt].organ : o.id);
 
@@ -29,7 +90,8 @@ export class DizinUI {
     this.h = h;
     this.kok = $('dizin');
     this.tab = 0; this.n = 0; this.listeler = [[], []];
-    this.poster = new IkiKat($('poster'));
+    this.poster = new Poster($('poster'));
+    this.donus = false; // dönüş kareleri yüklensin mi (telefonda ve zayıf cihazda hayır)
     this.vucut = new IkiKat($('vucut'));
     this.cark = new Cark($('dizinListe'), { boya: (li, d) => { li.firstChild.style.color = ton(d); }, onOrta: (i) => this.sec(this.tab, i, false) });
     for (const b of $('sekme').querySelectorAll('button')) b.addEventListener('click', () => { if (+b.dataset.tab !== this.tab) this.h.onSekme(+b.dataset.tab); });
@@ -60,6 +122,8 @@ export class DizinUI {
 
   // Listeyi değiştir; n: açılacak satır
   listele(tab, n) {
+    const degisti = this.cark.liste.children.length > 0 && tab !== this.tab && !az() && document.body.classList.contains('is-dizin');
+    if (degisti) this.listeCik(tab ? -1 : 1);
     this.tab = tab;
     for (const b of $('sekme').querySelectorAll('button')) b.setAttribute('aria-pressed', String(+b.dataset.tab === tab));
     $('dizinListe').setAttribute('aria-label', tab ? 'Sistemler' : 'Organlar');
@@ -83,7 +147,51 @@ export class DizinUI {
       return li;
     }), n);
     this.sec(tab, n, false);
+    if (degisti) this.adlarGel(tab ? 120 : -120, false, 170);
   }
+
+  // Eski liste yana çekilirken yenisi yerine kurulur
+  listeCik(yon) {
+    const l = $('dizinListe'), k = l.cloneNode(true);
+    k.removeAttribute('id'); k.inert = true; k.setAttribute('aria-hidden', 'true');
+    l.before(k); k.scrollTop = l.scrollTop;
+    k.animate([{}, { transform: `translateX(${yon * 90}px)`, opacity: 0 }], { duration: 260, easing: DAL, fill: 'forwards' }).finished.catch(() => {}).then(() => k.remove());
+  }
+
+  // Seçilinin çevresindeki adlar sırayla yerine gelir. atla: seçili ad oynamaz
+  adlarGel(x, atla = false, bekle = 60) {
+    if (az()) return;
+    [...this.cark.liste.children].forEach((li, i) => {
+      const d = Math.abs(i - this.n);
+      if (d < 6 && (d || !atla)) li.firstChild.animate([{ transform: `translateX(${x}px)`, opacity: 0 }, {}], { duration: 700, delay: bekle + d * 45, easing: CIK, fill: 'backwards' });
+    });
+  }
+
+  // İçine girilince: seçili ad başlığa uçar (kelimeleri döner), öteki adlar sola çekilir
+  ayril() {
+    const b = this.adDugmesi;
+    if (az() || !b) return null;
+    [...this.cark.liste.children].forEach((li, i) => {
+      const d = Math.abs(i - this.n);
+      if (d && d < 6) this.cekil(li.firstChild, [{}, { transform: `translateX(${-110 - d * 26}px)`, opacity: 0 }], (d - 1) * 28, 380);
+    });
+    const k = kelimeler(b);
+    this.cekil(b, [{ opacity: 0 }, { opacity: 0 }], 0, 1);
+    return k;
+  }
+  // Ekran kapandıktan sonra yazılar yerlerine döner
+  cekil(el, kare, delay, duration) { const a = el.animate(kare, { delay, duration, endDelay: 700 - delay - duration, easing: DAL, fill: 'both' }); a.finished.then(() => a.cancel()).catch(() => {}); }
+
+  // Dizine dönünce: başlık listedeki yerine uçar
+  geriGel(k) {
+    const b = this.adDugmesi;
+    if (az() || !b) return;
+    for (const li of this.cark.liste.children) li.firstChild.getAnimations().forEach((a) => a.cancel());
+    const ucar = k && this.cark.hedef === null && adUcur(k, b);
+    this.adlarGel(-120, ucar);
+  }
+
+  get adDugmesi() { return this.cark.liste.children[this.n]?.firstChild; }
 
   // kaydir: liste de o satıra gitsin (kaydırarak seçildiyse zaten ordadır)
   sec(tab, n, kaydir = true) {
@@ -110,7 +218,14 @@ export class DizinUI {
   goster() {
     const o = this.secili, altlar = this.cark.liste.children[this.n].querySelector('.dizin-altlar');
     if (altlar) [...altlar.children].forEach((b, k) => b.setAttribute('aria-pressed', String(k === o.alt)));
-    this.poster.goster(`img/dizin/${gorsel(o)}.webp`);
+    // Liste hangi yöne gitti: model, Latince ad ve parça sayısı da o yönden gelir
+    const e = this.onceki, yer = [this.tab, this.n, o.alt || 0];
+    this.yon = !e ? 0 : e[0] !== yer[0] ? 1 : Math.sign(yer[1] - e[1]) || Math.sign(yer[2] - e[2]);
+    this.onceki = yer;
+    const kare = (x) => (this.donus && x && this.listeler[0].some((y) => y.id === gorsel(x)) ? `img/donus/${gorsel(x)}.webp` : null);
+    this.poster.goster(`img/dizin/${gorsel(o)}.webp`, { yon: this.yon, donus: kare(o), canli: document.body.classList.contains('uc-boyut') });
+    const sonra = this.yon && kare(this.listeler[this.tab][this.n + this.yon]);
+    if (sonra) this.poster.geldi.then(() => { if (this.onceki === yer) this.poster.yukle(sonra); });
     this.vucut.goster(`img/vucut/${gorsel(o)}.webp`);
     this.halka(o.organ && this.harita && this.harita.yer[o.id]);
     this.bilgi(o);
@@ -125,6 +240,7 @@ export class DizinUI {
     c.setAttribute('cx', yer[0] * 100); c.setAttribute('cy', yer[1] * 100);
     this.halkaR = [Math.max(4.2, yer[2] * 62), Math.max(2, yer[2] * 62)];
     c.setAttribute('r', this.halkaR[+!!this.vucutAcik]);
+    if (this.yon && !az()) c.animate([{ transform: 'scale(3.4)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 700, easing: CIK });
   }
 
   bilgi(o) {
@@ -140,6 +256,7 @@ export class DizinUI {
       b.addEventListener('click', () => { this.vucutAc(false); this.sec(0, i); });
       return b;
     }));
+    if (this.yon && !az()) for (const [i, id] of ['dizinTam', 'dizinLatin', 'dizinSayi', 'dizinUyeler'].entries()) $(id).animate([{ transform: `translateY(${this.yon * 16}px)`, opacity: 0 }, {}], { duration: 420, delay: i * 40, easing: CIK, fill: 'backwards' });
     $('iceriGir').setAttribute('aria-label', `İçine gir: ${tam || o.ad}`);
   }
 

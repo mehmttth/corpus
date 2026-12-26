@@ -390,6 +390,7 @@ export class UI {
     const items = isSys ? view.organs : view.organ.parcalar;
     this.birim = isSys ? 'organ' : view.struct ? 'yapı' : 'parça';
     $('listeAd').textContent = `${items.length} ${this.birim}`;
+    clearTimeout(this.gizleSaat);
     this.panel.hidden = false; $('bilgiAc').hidden = false;
     const c = (this.tuval ||= document.createElement('canvas').getContext('2d'));
     c.font = "400 100px 'Host Grotesk', 'Segoe UI', Arial";
@@ -437,7 +438,10 @@ export class UI {
 
   hideView() {
     this.body.classList.remove('is-viewing');
-    this.panel.hidden = true; $('bilgiAc').hidden = true;
+    // Yan sütunlar çekilsin diye biraz sonra kalkar
+    clearTimeout(this.gizleSaat);
+    this.gizleSaat = setTimeout(() => { this.panel.hidden = true; }, 320);
+    $('bilgiAc').hidden = true;
     this.panel.classList.remove('acik');
     this.current = null;
   }

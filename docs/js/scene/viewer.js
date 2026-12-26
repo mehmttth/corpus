@@ -114,7 +114,11 @@ export class Viewer {
 
     // Dünya grubu: vücut koordinatını (metre) görünüme çevirir; ölçek ve merkez canlandırılabilir
     this.world = new THREE.Group();
-    this.scene.add(this.world);
+    // Ana ekranda model imlece doğru birkaç derece eğilir
+    this.egik = new THREE.Group();
+    this.egik.add(this.world);
+    this.scene.add(this.egik);
+    this.egim = { x: 0, y: 0 }; // hedef, -1 .. 1
     this.frameNow = { c: new THREE.Vector3(0, 1, 0), s: 1 };
     this.frameAnim = null;
 
@@ -209,13 +213,13 @@ export class Viewer {
 
   koy({ pos, target }) { this.camAnim = null; this.camera.position.copy(pos); this.controls.target.copy(target); this.controls.update(); }
 
-  // Hedefin çevresinde dönerek ilerler; modelin içinden geçmez
-  flyTo({ pos, target }, dur = 1.2, fn = easeOut) {
+  // Hedefin çevresinde dönerek ilerler; modelin içinden geçmez. yay: yolda bu kadar yana açılıp döner (radyan)
+  flyTo({ pos, target }, dur = 1.2, fn = easeOut, yay = 0) {
     const k = (p, t) => new THREE.Spherical().setFromVector3(p.clone().sub(t));
     const a = k(this.camera.position, this.controls.target), b = k(pos, target);
     while (b.theta - a.theta > Math.PI) b.theta -= 2 * Math.PI;
     while (a.theta - b.theta > Math.PI) b.theta += 2 * Math.PI;
-    this.camAnim = { t: 0, d: dur, a, b, t0: this.controls.target.clone(), t1: target.clone(), fn };
+    this.camAnim = { t: 0, d: dur, a, b, t0: this.controls.target.clone(), t1: target.clone(), fn, yay };
   }
 
   // Verilen parçaları kadraja al: bakış yönü korunur, kamera onlara yaklaşır. Liste boşsa bütün model
@@ -466,6 +470,7 @@ export class Viewer {
   async gel(reduced, { sn = 0.45, gecerli = () => true } = {}) {
     this.applyFrame(this.view.target);
     this.koy(this.homeCamera());
+    this.egik.rotation.set(0, 0, 0); // görselin duruşuyla aynı başlasın
     await this.hazirla();
     if (!gecerli()) return false;
     this.perde(1, reduced ? 0 : sn);
@@ -842,8 +847,13 @@ export class Viewer {
       const k = Math.min(a.t / a.d, 1), e = a.fn(k);
       const r = Math.exp(Math.log(a.a.radius) + (Math.log(a.b.radius) - Math.log(a.a.radius)) * e);
       this.controls.target.lerpVectors(a.t0, a.t1, e);
-      this.camera.position.setFromSphericalCoords(r, a.a.phi + (a.b.phi - a.a.phi) * e, a.a.theta + (a.b.theta - a.a.theta) * e).add(this.controls.target);
+      this.camera.position.setFromSphericalCoords(r, a.a.phi + (a.b.phi - a.a.phi) * e, a.a.theta + (a.b.theta - a.a.theta) * e + a.yay * Math.sin(Math.PI * e)).add(this.controls.target);
       if (k >= 1) this.camAnim = null;
+    }
+    const eg = this.egik.rotation, ex = this.vitrin ? this.egim.y * 0.09 : 0, ey = this.vitrin ? this.egim.x * 0.15 : 0;
+    if (this.acik && (eg.x !== ex || eg.y !== ey)) {
+      const k = Math.min(1, raw * 5), ilerle = (a, b) => (Math.abs(b - a) < 0.0004 ? b : a + (b - a) * k);
+      eg.set(ilerle(eg.x, ex), ilerle(eg.y, ey), 0);
     }
     if (this.frameAnim) {
       const a = this.frameAnim; a.t += raw;
