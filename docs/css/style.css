@@ -170,6 +170,8 @@ body:not(.is-ready) :is(.ust, .ust > *, .dizin, .dizin *) { opacity: 0; pointer-
 
 /* Ana ekran: solda dev harflerle dizin, ortada seçilenin modeli, sağ üstte vücuttaki yeri. Kareler dizin-ui.js'te yerleştirilir */
 .dizin { position: fixed; inset: 0; z-index: 3; pointer-events: none; transition: opacity .45s, visibility 0s; }
+/* Chromium, hareket eden listenin görünürlüğünü bazen tazelemiyor: açıkça yazılır */
+.is-dizin:not(.vucut-acik) .dizin-liste :is(ul, li, li > button) { visibility: visible; }
 body:not(.is-dizin) .dizin { opacity: 0; visibility: hidden; transition: opacity .45s, visibility 0s .45s; }
 .is-dizin .dizin :is(button, nav) { pointer-events: auto; }
 .is-dizin #sahne { cursor: grab; }
@@ -179,8 +181,10 @@ body:not(.is-dizin) .dizin { opacity: 0; visibility: hidden; transition: opacity
 }
 .dizin-liste::-webkit-scrollbar, .cark::-webkit-scrollbar { display: none; }
 .dizin-liste ul, .cark ul { margin: 0; padding: 0; list-style: none; }
-.dizin-liste li { position: relative; height: calc(1.045 * var(--ad)); display: flex; align-items: center; scroll-snap-align: center; }
-.dizin-liste button { padding: 0 .05em; font-size: calc(var(--ad) * var(--k, 1)); font-weight: 300; letter-spacing: -.055em; line-height: 1.045; white-space: nowrap; }
+.dizin-liste li { position: relative; height: calc(1.045 * var(--ad)); display: flex; align-items: center; scroll-snap-align: center; transition: opacity .35s; }
+.dizin-liste.kayar { scroll-snap-type: none; }
+.dizin-liste ul { will-change: transform; }
+.dizin-liste button { color: #fff; padding: 0 .05em; font-size: calc(var(--ad) * var(--k, 1)); font-weight: 300; letter-spacing: -.055em; line-height: 1.045; white-space: nowrap; }
 .dizin-liste button:focus-visible { outline-offset: -6px; border-radius: 12px; }
 /* Alt başlıklar (Üreme: Erkek, Kadın): adın altında, yalnız o satır seçiliyken */
 .dizin-altlar { position: absolute; left: 0; top: 100%; display: flex; flex-direction: column; align-items: flex-start; opacity: 0; visibility: hidden; transition: opacity .3s, visibility 0s .3s; }
@@ -189,7 +193,8 @@ body:not(.is-dizin) .dizin { opacity: 0; visibility: hidden; transition: opacity
 .dizin-altlar button[aria-pressed="true"], .altlar button[aria-pressed="true"] { color: #fff; }
 .dizin-liste li > button { transition: transform .45s var(--cik); }
 @media (hover: hover) {
-  .dizin-liste button:hover { color: #fff !important; }
+  .dizin-liste li:has(> button:hover) { opacity: 1 !important; }
+  .dizin-altlar button:hover { color: #fff; }
   .dizin-liste li > button:not([aria-current]):hover { transform: translateX(.18em); }
 }
 .poster { isolation: isolate; position: absolute; left: var(--mx); top: var(--my); width: var(--ms); height: var(--ms); transition: opacity .3s; }

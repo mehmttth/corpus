@@ -193,6 +193,7 @@ function dizinKapat() {
 // Ana ekrandaki organ ya da sistemin içine gir
 function iceriGir() {
   if (!dizinde || !catalog) return;
+  dizin.yetis();
   const o = dizin.secili;
   ac(dizinPlani(o), o.altlar ? o.altlar[o.alt].ara : (o.sistem || o.organ).ad.toLocaleLowerCase('tr'));
 }

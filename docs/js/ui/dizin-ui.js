@@ -1,8 +1,9 @@
 // Ana ekran: dev harflerle organ ve sistem dizini, seçilenin görseli, köşede vücuttaki yeri. Yalnızca DOM; olayları main.js'e iletir.
-import { Cark, ton } from './cark.js';
+import { Cark } from './cark.js';
 import { az, CIK, DAL, kelimeler, adUcur } from './gecis.js';
 
 const $ = (id) => document.getElementById(id);
+const ISIK = [1, 0.57, 0.49, 0.46]; // ortadan uzaklaştıkça adın parlaklığı
 const EN = 6.1; // bir adın en çok kaplayacağı genişlik (yazı boyunun katı); uzun ad küçülür
 
 // Üst üste iki görsel: yenisi hazır olunca alttakinin üstünde belirir
@@ -93,7 +94,7 @@ export class DizinUI {
     this.poster = new Poster($('poster'));
     this.donus = false; // dönüş kareleri yüklensin mi (telefonda ve zayıf cihazda hayır)
     this.vucut = new IkiKat($('vucut'));
-    this.cark = new Cark($('dizinListe'), { boya: (li, d) => { li.firstChild.style.color = ton(d); }, onOrta: (i) => this.sec(this.tab, i, false) });
+    this.cark = new Cark($('dizinListe'), { suz: true, boya: (li, d) => { li.style.opacity = ISIK[Math.min(3, Math.abs(d))]; }, onOrta: (i) => this.sec(this.tab, i, false) });
     for (const b of $('sekme').querySelectorAll('button')) b.addEventListener('click', () => { if (+b.dataset.tab !== this.tab) this.h.onSekme(+b.dataset.tab); });
     $('iceriGir').addEventListener('click', () => h.onGir());
     this.vucutAcik = false;
@@ -131,7 +132,7 @@ export class DizinUI {
       const li = document.createElement('li'), b = document.createElement('button');
       b.type = 'button'; b.textContent = o.ad; b.tabIndex = -1;
       li.style.setProperty('--k', this.olc(o.ad).toFixed(3));
-      b.addEventListener('click', () => (i === this.n && !this.vucutAcik ? this.h.onGir() : this.sec(this.tab, i)));
+      b.addEventListener('click', () => (i !== this.cark.n ? this.cark.cevir(i - this.cark.n) : this.vucutAcik ? this.sec(this.tab, i) : this.h.onGir()));
       li.append(b);
       if (o.altlar) {
         const d = document.createElement('div');
@@ -201,7 +202,7 @@ export class DizinUI {
     const b = this.adDugmesi;
     if (az() || !b) return;
     for (const li of this.cark.liste.children) li.firstChild.getAnimations().forEach((a) => a.cancel());
-    const ucar = k && this.cark.hedef === null && adUcur(k, b);
+    const ucar = k && !this.cark.kayan && adUcur(k, b);
     this.adlarGel(-120, ucar);
   }
 
@@ -220,6 +221,9 @@ export class DizinUI {
     for (const k of [n - 1, n + 1]) { const y = this.listeler[tab][k]; if (y) for (const t of ['dizin', 'vucut']) new Image().src = `img/${t}/${gorsel(y)}.webp`; }
     this.goster();
   }
+
+  // Liste kayarken girilirse ortadaki ad beklenmeden seçilir
+  yetis() { if (this.cark.n !== this.n) { this.cark.birak(); this.sec(this.tab, this.cark.n, false); } }
 
   // Alt başlık: satır aynı kalır, gösterilen organ değişir
   altSec(k) {
@@ -308,12 +312,12 @@ export class DizinUI {
     if (e.key === 'Escape' && this.vucutAcik) { this.vucutAc(false); return; }
     if (e.key === 'Enter' && (e.target === document.body || $('dizinListe').contains(e.target))) { e.preventDefault(); this.h.onGir(); return; }
     if (this.secili.altlar && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); this.altSec(this.secili.alt + (e.key === 'ArrowRight' ? 1 : -1)); return; }
-    const son = this.listeler[this.tab].length - 1, n = { ArrowDown: this.n + 1, ArrowUp: this.n - 1, Home: 0, End: son }[e.key];
+    const son = this.listeler[this.tab].length - 1, n = { ArrowDown: this.cark.n + 1, ArrowUp: this.cark.n - 1, Home: 0, End: son }[e.key];
     if (n === undefined) return;
     e.preventDefault();
     const odakta = $('dizinListe').contains(document.activeElement);
-    if (n >= 0 && n <= son && n !== this.n) this.sec(this.tab, n);
-    if (odakta) this.cark.liste.children[this.n].firstChild.focus({ preventScroll: true });
+    if (n >= 0 && n <= son) this.cark.cevir(n - this.cark.n);
+    if (odakta) this.cark.liste.children[this.cark.n].firstChild.focus({ preventScroll: true });
   }
 
   // m: modelin karesi, v: vücudun büyük karesi, k: küçük karesi ({ x, y, s } piksel)

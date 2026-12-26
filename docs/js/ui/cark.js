@@ -3,12 +3,14 @@ export class Cark {
   // kutu: kayan öğe, içinde eşit yükseklikte satırlar olan bir <ul> vardır
   // boya(li, uzaklik): satır her karede ortaya uzaklığına göre boyanır. onOrta(i): ortadaki ad değişti ve durdu
   // gecerli(): liste şu an kayan bir çark mı (telefonda parça listesi düz bir listedir)
-  constructor(kutu, { boya, onOrta, bekle = 90, gecerli = () => true }) {
-    this.kutu = kutu; this.boya = boya; this.onOrta = onOrta; this.bekle = bekle; this.gecerli = gecerli;
+  // suz: satıra yay gibi süzülerek gider; satırlar her karede değil, ortadaki değişince boyanır
+  constructor(kutu, { boya, onOrta, bekle = 90, gecerli = () => true, suz = false }) {
+    this.kutu = kutu; this.boya = boya; this.onOrta = onOrta; this.bekle = bekle; this.gecerli = gecerli; this.suz = suz;
     this.n = 0;
     this.elle = false;     // hareketi kullanıcı mı başlattı
     this.hedef = null;     // kodla gidilen satır: yolda geçilenler seçilmez
     kutu.addEventListener('scroll', () => this.kaydi(), { passive: true });
+    // Süzülme sürüyorsa kesilmez, parmağın kaydırmasına eklenip söner
     kutu.addEventListener('touchstart', () => { this.elle = true; this.hedef = null; }, { passive: true });
     kutu.addEventListener('wheel', (e) => this.tekerlek(e), { passive: false });
     // Kutunun boyu pencereyle ya da altındaki oynatıcıyla değişir
@@ -36,7 +38,9 @@ export class Cark {
     if (!this.gecerli()) { for (const li of this.liste.children) { li.firstChild.style.transform = ''; li.style.color = ''; } this.n = n; return; }
     if (!this.liste.children.length || !this.kutu.clientHeight) return;
     this.liste.style.paddingBlock = `${Math.max(0, (this.kutu.clientHeight - this.boy()) / 2)}px`;
+    const bekleyen = this.bekleyen === n;
     this.git(n, false);
+    if (bekleyen) this.sonraSec(n);
   }
 
   // Satır boyu ekrana göre değiştiği için piksel değil adım sayılır. Fare tekerleğinin her tıkı bir satırdır (wheelDelta 120);
@@ -61,36 +65,72 @@ export class Cark {
     const n = Math.max(0, Math.min(this.liste.children.length - 1, this.n + k));
     if (n === this.n) return;
     this.git(n);
-    this.saat = setTimeout(() => this.onOrta(n), this.bekle);
+    this.sonraSec(n);
   }
+
+  // Süzülürken seçim, liste neredeyse oturunca yapılır: hızlı geçilen adların görseli hiç yüklenmez
+  sonraSec(n) {
+    this.bekleyen = n;
+    this.saat = setTimeout(() => { this.bekleyen = null; this.onOrta(n); }, this.kayan ? 320 : this.bekle);
+  }
+
+  // Bekleyen seçimden vazgeç
+  birak() { clearTimeout(this.saat); this.bekleyen = null; }
 
   kaydi() {
     if (!this.gecerli()) return;
-    if (!this.kare) this.kare = requestAnimationFrame(() => { this.kare = 0; this.boyat(); });
+    if (!this.suz && !this.kare) this.kare = requestAnimationFrame(() => { this.kare = 0; this.boyat(); });
     const i = Math.max(0, Math.min(this.liste.children.length - 1, Math.round(this.yer())));
     if (this.hedef !== null) { if (i === this.hedef && Math.abs(this.yer() - i) < 0.02) this.hedef = null; return; }
     if (i === this.orta) return;
     this.orta = i;
+    if (this.suz) this.boyat();
     clearTimeout(this.saat);
     this.saat = setTimeout(() => { if (this.elle && this.hedef === null) { this.n = this.orta; this.onOrta(this.orta); } }, this.bekle);
   }
 
   boyat() {
     if (!this.gecerli()) return;
-    const y = this.yer();
+    const y = this.suz ? this.orta : this.yer();
     [...this.liste.children].forEach((li, i) => this.boya(li, i - y));
   }
 
   git(i, yumusak = true) {
-    clearTimeout(this.saat);
+    clearTimeout(this.saat); this.bekleyen = null;
     this.n = this.orta = i; this.elle = false;
     if (!this.gecerli()) return;
     const top = i * this.boy();
+    if (this.suz) { this.suzul(i, top, yumusak); this.boyat(); return; }
     this.hedef = Math.abs(this.kutu.scrollTop - top) < 1 ? null : i;
     if (this.hedef !== null) this.kutu.scrollTo({ top, behavior: yumusak && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'instant' });
     this.boyat();
   }
+
+  // Liste hedefe hemen konur, eski yerinden oraya bir yay hareketiyle taşınır. Hareketi tarayıcı kendi çizer:
+  // sayfa meşgulken de takılmaz. Yeni adım süren hareketin hızını devralır, adımlar tek kayışa dönüşür
+  suzul(i, top, yumusak) {
+    const { x: x0, v } = this.kalan(), eski = this.kutu.scrollTop;
+    this.kayan?.a.cancel(); this.kayan = null;
+    this.kutu.classList.add('kayar'); // satıra oturtma (scroll-snap) araya girmesin
+    this.kutu.scrollTo({ top, behavior: 'instant' });
+    const x = this.kutu.scrollTop - eski + x0;
+    if (!yumusak || Math.abs(x) < 1 || matchMedia('(prefers-reduced-motion: reduce)').matches) { this.kutu.classList.remove('kayar'); this.hedef = null; return; }
+    this.hedef = i;
+    const k = { x, v }, sure = 832, kareler = [];
+    for (let t = 0; t < sure; t += 16) kareler.push({ transform: `translateY(${yay(k, t).x.toFixed(2)}px)` });
+    kareler.push({ transform: 'none' });
+    k.a = this.liste.animate(kareler, { duration: sure });
+    this.kayan = k;
+    k.a.onfinish = () => { if (this.kayan === k) { this.kayan = null; this.hedef = null; this.kutu.classList.remove('kayar'); } };
+  }
+
+  // Süren hareketin şu anki uzaklığı ve hızı
+  kalan() { return this.kayan ? yay(this.kayan, Number(this.kayan.a.currentTime) || 0) : { x: 0, v: 0 }; }
 }
+
+// Taşmadan duran yay: t ms sonraki uzaklık (px) ve hız (px/ms). Yaklaşık yarım saniyede oturur
+const SIKI = 0.012;
+const yay = ({ x, v }, t) => { const c = v + SIKI * x, e = Math.exp(-SIKI * t); return { x: (x + c * t) * e, v: (c - SIKI * (x + c * t)) * e }; };
 
 // Uzaklığa göre basamaklı bir tablodan ara değer
 export const aradan = (tablo, d) => {
