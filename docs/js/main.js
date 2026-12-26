@@ -9,6 +9,7 @@ import { QuizUI } from './ui/quiz-ui.js';
 import { SinavKur } from './ui/sinav-kur.js';
 import { FilmUI } from './ui/film-ui.js';
 import { DizinUI } from './ui/dizin-ui.js';
+import { Menu } from './ui/menu.js';
 import { cubuklariBagla } from './ui/dugme.js';
 import { adUcur, kelimeler, ucusuKes } from './ui/gecis.js';
 import { Acilis } from './ui/acilis.js';
@@ -124,7 +125,7 @@ if (!reduced) {
   }, { passive: true });
   document.documentElement.addEventListener('pointerleave', () => { viewer.egim = { x: 0, y: 0 }; });
 }
-dizin.donus = !mobile() && !viewer.zayif && !navigator.connection?.saveData;
+dizin.donus = (mobile() || !viewer.zayif) && !navigator.connection?.saveData;
 // Canlı model gelmeden de görsele dokununca içine girilir
 viewer.canvas.addEventListener('click', (e) => { if (dizinde && catalog && !ucBoyut() && dizin.modelde(e.clientX, e.clientY)) iceriGir(); });
 
@@ -134,8 +135,8 @@ function dizinYerlesim(sn = 0) {
   const orta = (x, y, w, h, s = Math.min(w, h)) => ({ x: x + (w - s) / 2, y: y + (h - s) / 2, s });
   let m, v, k;
   if (mobile()) {
-    m = orta(kenar, 120, W - 2 * kenar, H / 2 - 134);
-    k = v = orta(0, 116, W, H - 130, Math.min(W / 0.7, H - 130));
+    m = orta(kenar, 72, W - 2 * kenar, H / 2 - 86);
+    k = v = orta(0, 72, W, H - 150, Math.min(W / 0.7, H - 150));
   } else {
     const ad = Math.min(124, Math.max(40, Math.min(H * 0.098, W * 0.061))), sol = kenar + 6.17 * ad;
     m = orta(sol, 88, W * 0.882 - sol, H - 220);
@@ -199,6 +200,17 @@ function iceriGir() {
 }
 
 // "Dizine dön": dizinden girildiyse tarayıcının geri tuşuyla aynı iş
+// Menüden Organlar ya da Sistemler: içerideyse önce ana ekrana dönülür
+let hedefSekme = null;
+function dizineGit(tab) {
+  if (!dizinde) { hedefSekme = tab; dizinDonusu(); } else if (dizin.tab !== tab) dizin.h.onSekme(tab);
+}
+new Menu({
+  nerede: () => (dizinde ? dizin.tab : -1),
+  sekme: dizineGit, sinav: () => sinavAc(),
+  kaynaklar: () => document.getElementById('kaynaklarAc').click(),
+});
+
 function dizinDonusu() {
   if (history.state && history.state.dizinden && location.hash) { history.back(); return; }
   adresYaz('');
@@ -206,7 +218,8 @@ function dizinDonusu() {
 }
 
 function dizineDon() {
-  const gecerli = yeniSira();
+  const gecerli = yeniSira(), sekme = hedefSekme;
+  hedefSekme = null;
   // Başlık dizindeki yerine uçacak: ekran değişmeden yeri alınır
   const baslik = !dizinde && !mobile() && !quiz && !film.acik && govde.contains('is-viewing') ? kelimeler(document.getElementById('organAd')) : null;
   busy = false; sirada = null;
@@ -234,6 +247,7 @@ function dizineDon() {
   const ayni = dizin.tab === tab && dizin.n === n;
   dizin.sec(tab, n);
   if (!mobile()) dizin.geriGel(ayni ? baslik : null);
+  if (sekme !== null && sekme !== dizin.tab) dizin.h.onSekme(sekme);
   if (!duruyor || !gecerli) return;
   viewer.controls.enabled = true;
   dizinYerlesim(reduced ? 0 : 0.9);
@@ -261,7 +275,7 @@ function layout(sn = 0) {
     const top = mobile() ? 90 : 20, bottom = mobile() ? 210 : Math.min(190, H * 0.2);
     viewer.setLayout(0, Math.round((bottom - top) / 2), W, H - top - bottom, sn);
   } else if (mobile()) {
-    const top = z ? { kolay: 160, orta: 170, zor: 240 }[z] : 124, bottom = z ? { kolay: 330, orta: 215, zor: 170 }[z] : alt ? 180 : 80;
+    const top = z ? { kolay: 160, orta: 170, zor: 240 }[z] : 76, bottom = z ? { kolay: 330, orta: 215, zor: 170 }[z] : alt ? 180 : 80;
     viewer.setLayout(0, Math.round((bottom - top) / 2), W, H - top - bottom, sn);
   } else {
     const { L, R } = yanlar(), top = 72, bottom = z && z !== 'orta' ? Math.min(290, H * 0.33) : quiz ? Math.min(205, H * 0.235) : alt ? Math.min(215, H * 0.235) : 116;

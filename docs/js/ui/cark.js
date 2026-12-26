@@ -11,7 +11,8 @@ export class Cark {
     this.hedef = null;     // kodla gidilen satır: yolda geçilenler seçilmez
     kutu.addEventListener('scroll', () => this.kaydi(), { passive: true });
     // Süzülme sürüyorsa kesilmez, parmağın kaydırmasına eklenip söner
-    kutu.addEventListener('touchstart', () => { this.elle = true; this.hedef = null; }, { passive: true });
+    kutu.addEventListener('touchstart', () => { this.elle = this.parmak = true; this.hedef = null; }, { passive: true });
+    for (const t of ['touchend', 'touchcancel']) kutu.addEventListener(t, (e) => { this.parmak = e.touches.length > 0; if (this.suz && this.elle) this.durulsun(); }, { passive: true });
     kutu.addEventListener('wheel', (e) => this.tekerlek(e), { passive: false });
     // Kutunun boyu pencereyle ya da altındaki oynatıcıyla değişir
     new ResizeObserver(() => this.olc()).observe(kutu);
@@ -74,17 +75,30 @@ export class Cark {
     this.saat = setTimeout(() => { this.bekleyen = null; this.onOrta(n); }, this.kayan ? 320 : this.bekle);
   }
 
-  // Bekleyen seçimden vazgeç
-  birak() { clearTimeout(this.saat); this.bekleyen = null; }
+  // Bekleyen seçimden vazgeç, ortadaki ad kalsın
+  birak() { clearTimeout(this.saat); this.bekleyen = null; this.elle = false; this.n = this.orta; }
+
+  // Parmakla kaydırırken seçim, parmak kalkıp liste durunca yapılır: yolda geçilen adlar seçilmez
+  durulsun() {
+    clearTimeout(this.saat);
+    this.saat = setTimeout(() => {
+      if (this.parmak || !this.elle || this.hedef !== null || (this.orta === this.n && this.bekleyen == null)) return;
+      this.bekleyen = null; this.n = this.orta; this.onOrta(this.n);
+    }, 140);
+  }
 
   kaydi() {
     if (!this.gecerli()) return;
     if (!this.suz && !this.kare) this.kare = requestAnimationFrame(() => { this.kare = 0; this.boyat(); });
     const i = Math.max(0, Math.min(this.liste.children.length - 1, Math.round(this.yer())));
     if (this.hedef !== null) { if (i === this.hedef && Math.abs(this.yer() - i) < 0.02) this.hedef = null; return; }
+    if (this.suz) {
+      if (i !== this.orta) { this.orta = i; this.boyat(); }
+      if (this.elle) this.durulsun();
+      return;
+    }
     if (i === this.orta) return;
     this.orta = i;
-    if (this.suz) this.boyat();
     clearTimeout(this.saat);
     this.saat = setTimeout(() => { if (this.elle && this.hedef === null) { this.n = this.orta; this.onOrta(this.orta); } }, this.bekle);
   }

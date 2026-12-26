@@ -31,7 +31,7 @@ class Poster {
     if (!this.tut.has(u)) {
       const r = new Image(); r.src = u;
       this.tut.set(u, r.decode().then(() => r, () => null));
-      if (this.tut.size > 4) this.tut.delete(this.tut.keys().next().value);
+      if (this.tut.size > (innerWidth > 760 ? 4 : 2)) this.tut.delete(this.tut.keys().next().value);
     }
     return this.tut.get(u);
   }
@@ -92,7 +92,7 @@ export class DizinUI {
     this.kok = $('dizin');
     this.tab = 0; this.n = 0; this.listeler = [[], []];
     this.poster = new Poster($('poster'));
-    this.donus = false; // dönüş kareleri yüklensin mi (telefonda ve zayıf cihazda hayır)
+    this.donus = false; // dönüş kareleri yüklensin mi (zayıf bilgisayarda hayır)
     this.vucut = new IkiKat($('vucut'));
     this.cark = new Cark($('dizinListe'), { suz: true, boya: (li, d) => { li.style.opacity = ISIK[Math.min(3, Math.abs(d))]; }, onOrta: (i) => this.sec(this.tab, i, false) });
     for (const b of $('sekme').querySelectorAll('button')) b.addEventListener('click', () => { if (+b.dataset.tab !== this.tab) this.h.onSekme(+b.dataset.tab); });
@@ -223,7 +223,7 @@ export class DizinUI {
   }
 
   // Liste kayarken girilirse ortadaki ad beklenmeden seçilir
-  yetis() { if (this.cark.n !== this.n) { this.cark.birak(); this.sec(this.tab, this.cark.n, false); } }
+  yetis() { if (this.cark.orta !== this.n) { this.cark.birak(); this.sec(this.tab, this.cark.n, false); } }
 
   // Alt başlık: satır aynı kalır, gösterilen organ değişir
   altSec(k) {
