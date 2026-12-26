@@ -11,6 +11,7 @@ import { FilmUI } from './ui/film-ui.js';
 import { DizinUI } from './ui/dizin-ui.js';
 import { cubuklariBagla } from './ui/dugme.js';
 import { adUcur, kelimeler, ucusuKes } from './ui/gecis.js';
+import { Acilis } from './ui/acilis.js';
 import { ILK, organDizini, sistemDizini, sistemi } from './logic/dizin.js';
 
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -822,63 +823,24 @@ function yumusat(yol, tur = 5) {
 // Bozuk yüzde kodlu bir adres (#%E0) sayfayı çökertmesin
 function adresSorgusu() { try { return decodeURIComponent(location.hash.slice(1)); } catch { return ''; } }
 
-// --- Açılış: imleç yanıp söner, "Corpus" yazılır, yazı sol üste gider, dizin belirir ---
+// --- Açılış: "Corpus" yazısı ortadan kesilir, aradan ana ekran çıkar (ui/acilis.js) ---
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-// Anlar milisaniye: her harfin yazıldığı an (gittikçe hızlanır), yazının yola çıktığı ve vardığı an
-const ACILIS = { harf: [620, 860, 1080, 1270, 1440, 1590], kay: 110, yola: 2050, arayuz: 2450, son: 2950 };
+const giris = new Acilis(document.getElementById('acilis'));
 let introDone = false;
 const introKes = new AbortController();
 let arayuzGeldi;
 const arayuz = new Promise((r) => { arayuzGeldi = r; }); // açılış bitti, ağır işler başlayabilir
+let dizinGeldi;
+const dizinHazir = new Promise((r) => { dizinGeldi = r; }); // liste ve ilk görsel yerinde
 
-function acilisBitir() {
-  const el = document.getElementById('acilis');
-  el.classList.remove('oynat'); el.classList.add('bitti');
-  document.body.classList.remove('marka-yolda');
-}
-
-function showUI({ yumusak = false } = {}) {
+// Açılış bitti, atlandı ya da hiç oynamadı
+function showUI() {
   if (introDone) return;
   introDone = true;
   introKes.abort();
-  if (yumusak) {
-    document.body.classList.add('is-soft');
-    // Sonradan yerleşim değişince (ör. pencere 760 px eşiğini geçince) giriş animasyonu yeniden oynamasın
-    setTimeout(() => document.body.classList.remove('is-soft'), 1600);
-  } else acilisBitir();
+  giris.bitir();
   document.body.classList.add('is-ready');
-  setTimeout(arayuzGeldi, yumusak ? 700 : 0);
-}
-
-// Yazı ekranın ortasında yazılır; ortalı bir kutuda olduğu gibi her harfte iki yana büyür
-function acilisKur() {
-  const satir = document.getElementById('acSatir'), imlec = document.getElementById('acImlec'), marka = document.querySelector('.marka');
-  const m = marka.getBoundingClientRect(), { harf, kay, yola, son } = ACILIS, W = window.innerWidth, H = window.innerHeight;
-  const boy = Math.min(132, Math.max(52, W * 0.092)), oran = parseFloat(getComputedStyle(marka).fontSize) / boy;
-  satir.style.fontSize = boy + 'px';
-  imlec.style.height = boy * 0.94 + 'px';
-  const orta = W / 2, y = H * 0.48 - boy / 2, iy = y + boy * 0.05;
-  const sol = satir.getBoundingClientRect().left, harfler = [...satir.children], en = harfler.map((h) => h.getBoundingClientRect().right - sol);
-  const yer = (x, yy, s = 1) => `translate(${x.toFixed(2)}px, ${yy.toFixed(2)}px) scale(${s})`;
-  const S = (e) => yer(orta - e / 2, y), I = (e) => yer(orta + (e ? e / 2 + boy * 0.03 : 0), iy);
-  const an = (t) => t / son, yumusak = 'cubic-bezier(.16, 1, .3, 1)', gec = 'cubic-bezier(.7, 0, .12, 1)', sonEn = en[en.length - 1];
-  const adimlar = (f) => harf.flatMap((t, i) => [
-    { offset: an(t), transform: f(i ? en[i - 1] : 0), easing: yumusak }, { offset: an(t + kay), transform: f(en[i]) },
-  ]);
-  const ayar = { duration: son, fill: 'both' };
-  harfler.forEach((h, i) => h.animate([{ opacity: 0 }, { opacity: 0, offset: an(harf[i]) }, { opacity: 1, offset: an(harf[i] + 70) }, { opacity: 1 }], ayar));
-  imlec.animate([
-    { offset: 0, transform: I(0) }, ...adimlar(I),
-    { offset: 1, transform: I(sonEn) },
-  ], ayar);
-  imlec.animate([
-    { offset: 0, opacity: 1, easing: 'steps(1, end)' }, { offset: an(300), opacity: 0, easing: 'steps(1, end)' }, { offset: an(480), opacity: 1 },
-    { offset: an(yola - 180), opacity: 1 }, { offset: an(yola), opacity: 0 }, { offset: 1, opacity: 0 },
-  ], ayar);
-  return satir.animate([
-    { offset: 0, transform: S(0) }, ...adimlar(S),
-    { offset: an(yola), transform: S(sonEn), easing: gec }, { offset: 1, transform: yer(m.left, m.top + (m.height - boy * oran) / 2, oran) },
-  ], ayar);
+  arayuzGeldi();
 }
 
 // Oturumda bir kez oynar; tıklama, tuş ya da sekmeden çıkma atlatır. Katalog arka planda yüklenir
@@ -906,20 +868,23 @@ async function acilis() {
   window.addEventListener('pointerdown', atla, { signal });
   window.addEventListener('keydown', atla, { signal });
   document.addEventListener('visibilitychange', (e) => { if (document.hidden) atla(e); }, { signal });
-  const fontlar = document.fonts ? Promise.all([500, 300].map((k) => document.fonts.load(`${k} 100px 'Host Grotesk'`, 'Corpus'))) : Promise.resolve();
+  const fontlar = document.fonts ? document.fonts.load("300 100px 'Host Grotesk'", 'Corpus') : Promise.resolve();
   try { await Promise.race([fontlar, sleep(1800)]); } catch { /* yedek fontla devam */ }
   if (introDone) return;
-  document.body.classList.add('marka-yolda');
-  document.getElementById('acilis').classList.add('oynat');
-  const anim = acilisKur();
-  try { await anim.ready; } catch { /* iptal */ }
-  const basla = performance.now() - Number(anim.currentTime || 0);
-  const bekle = (t) => sleep(Math.max(0, basla + t - performance.now()));
-  await bekle(ACILIS.arayuz);
+  // Kesikten boş ekran çıkmasın: dizin altta hazır olana kadar yazı durur
+  await Promise.all([giris.yazi(), Promise.race([dizinHazir, sleep(6000)])]);
   if (introDone) return;
-  showUI({ yumusak: true });
-  await Promise.race([anim.finished.catch(() => {}), bekle(ACILIS.son + 400)]);
-  acilisBitir();
+  // Ana ekran önce yazının arkasında boyanır, ilk boyamanın takılması kesiğe denk gelmez
+  document.body.classList.add('is-ready');
+  for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame);
+  if (introDone) return;
+  const { perde, hepsi } = giris.kes(document.querySelectorAll('.marka, .sekme, .ust-sag'), dizin);
+  await perde;
+  if (introDone) return;
+  introKes.abort(); // ana ekran göründü: dokunuş artık onundur
+  giris.kapat();
+  await hepsi;
+  showUI();
 }
 
 (async () => {
@@ -933,6 +898,7 @@ async function acilis() {
     ui.renderCredits(catalog.credits, catalog.organs);
     dizin.kur(organDizini(catalog.organs), sistemDizini(catalog.systems), catalog.vucut);
     dizin.listele(0, dizin.bul(ILK, 0));
+    dizin.poster.geldi.then(dizinGeldi);
     if (document.fonts) document.fonts.load("300 100px 'Host Grotesk'", 'Aağış').then(() => { dizin.kur(...dizin.listeler, catalog.vucut); dizin.yenidenOlc(); }).catch(() => {});
     if (sirada !== null) bosaldi(); else if (q) request(q, { adres: true });
     // Geri tuşu ana ekrana döner; paylaşılan bir bağlantı açık sayfada değişirse onu açar

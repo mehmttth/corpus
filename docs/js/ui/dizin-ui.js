@@ -167,6 +167,20 @@ export class DizinUI {
     });
   }
 
+  // Açılışta: adlar kesik yerinde sıkışık durur, aralık açıldıkça yerlerine yayılır. t: aralığın açıldığı an
+  acil(oynat, t) {
+    const satir = this.cark.boy();
+    return [
+      ...[...this.cark.liste.children].flatMap((li, i) => {
+        const d = i - this.n;
+        return d && Math.abs(d) < 7 ? [oynat(li.firstChild, [{ translate: `0 ${-d * satir / 2}px`, opacity: 0 }, { opacity: 1, offset: 0.6 }, { translate: '0 0', opacity: 1 }], { delay: t + 60, duration: 980 })] : [];
+      }),
+      oynat($('poster'), [{ transform: 'scale(1.14)' }, { transform: 'none' }], { delay: t, duration: 1300 }),
+      oynat($('vucut'), [{ opacity: 0 }, {}], { delay: t + 500, duration: 600, easing: 'ease' }),
+      ...[$('vucutAc'), this.kok.querySelector('.dizin-alt p'), $('iceriGir')].map((e, i) => oynat(e, [{ translate: '0 26px', opacity: 0 }, {}], { delay: t + 580 + i * 90, duration: 700 })),
+    ];
+  }
+
   // İçine girilince: seçili ad başlığa uçar (kelimeleri döner), öteki adlar sola çekilir
   ayril() {
     const b = this.adDugmesi;
