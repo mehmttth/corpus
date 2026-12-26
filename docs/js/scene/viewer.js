@@ -222,6 +222,14 @@ export class Viewer {
     this.camAnim = { t: 0, d: dur, a, b, t0: this.controls.target.clone(), t1: target.clone(), fn, yay };
   }
 
+  // Boş alan değişince: bakış yönü ve hedef korunur, uzaklık k katına çıkar. Süren hareket varsa onun varacağı yerden
+  oranla(k, dur) {
+    const a = this.camAnim, target = (a ? a.t1 : this.controls.target).clone();
+    const yon = a ? new THREE.Vector3().setFromSpherical(a.b) : this.camera.position.clone().sub(target);
+    const son = { pos: target.clone().addScaledVector(yon, k), target };
+    if (dur > 0) this.flyTo(son, dur); else this.koy(son);
+  }
+
   // Verilen parçaları kadraja al: bakış yönü korunur, kamera onlara yaklaşır. Liste boşsa bütün model
   cercevele(meshler, sn = 1.6) {
     const home = this.homeCamera(), yon = this.camera.position.clone().sub(this.controls.target).normalize();

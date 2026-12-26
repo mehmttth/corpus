@@ -72,6 +72,7 @@ const ui = new UI({
   onQuiz: () => sinavAc(),
   onDizin: () => dizinDonusu(),
   onPeel: (v, animate) => viewer.setPeel(v, animate ? 0.9 : 0),
+  onPanel: () => panelYerlesim(),
 });
 
 function tipText(d) {
@@ -274,6 +275,9 @@ function layout(sn = 0) {
   if (film.acik) {
     const top = mobile() ? 90 : 20, bottom = mobile() ? 210 : Math.min(190, H * 0.2);
     viewer.setLayout(0, Math.round((bottom - top) / 2), W, H - top - bottom, sn);
+  } else if (mobile() && !quiz && ui.bilgi.acik) {
+    const top = 66, bottom = ui.panel.offsetHeight + 8;
+    viewer.setLayout(0, Math.round((bottom - top) / 2), W, H - top - bottom, sn);
   } else if (mobile()) {
     const top = z ? { kolay: 160, orta: 170, zor: 240 }[z] : 76, bottom = z ? { kolay: 330, orta: 215, zor: 170 }[z] : alt ? 180 : 80;
     viewer.setLayout(0, Math.round((bottom - top) / 2), W, H - top - bottom, sn);
@@ -281,6 +285,13 @@ function layout(sn = 0) {
     const { L, R } = yanlar(), top = 72, bottom = z && z !== 'orta' ? Math.min(290, H * 0.33) : quiz ? Math.min(205, H * 0.235) : alt ? Math.min(215, H * 0.235) : 116;
     viewer.setLayout(Math.round((R - L) / 2), Math.round((bottom - top) / 2), W - L - R, H - top - bottom, sn);
   }
+}
+// Telefonda bilgi paneli açılıp kapanınca model kalan boşluğa sığar; bakış yönü ve yakınlık korunur
+function panelYerlesim() {
+  if (!current || dizinde || quiz || film.acik || !mobile()) return;
+  const once = viewer.fitDistance(), sn = reduced ? 0 : 0.7;
+  layout(sn);
+  viewer.oranla(viewer.fitDistance() / once, sn);
 }
 window.addEventListener('resize', () => {
   dizinYerlesim();
@@ -348,6 +359,7 @@ viewer.dokunma = () => { if (film.acik) film.degistir(); return film.acik; };
 // Film açılınca yanlar çekilir, model büyür; kapanınca eski yerine döner
 function filmEkrani(on) {
   if (on) {
+    ui.bilgi.degis(false, true);
     ui.araKapat(); ui.tooltip(null);
     viewer.select([]); ui.showSelection([], null); ui.setLabel(null);
     if (viewer.explodeTarget) { viewer.setExplode(false); ui.araciKapat('dPatlat'); }
@@ -605,6 +617,7 @@ function sinavBasla(sorular = null) {
     }
   }
   if (current && !quiz) {
+    ui.bilgi.degis(false, true);
     select(null);
     filmSil(); viewer.yolGoster(-1); viewer.setVurgu(null); viewer.akisGizli = false;
     ui.resetTools(); viewer.setExplode(false); viewer.setSection({ on: false });
@@ -754,6 +767,7 @@ async function ac(plan, metin, adres = false) {
 
   const gecerli = yeniSira();
   ucusuKes();
+  ui.bilgi.degis(false, true);
   const ad = dizinden && !mobile() ? dizin.ayril() : null;
   if (dizinden) dizinKapat();
   const kur = (sn) => {

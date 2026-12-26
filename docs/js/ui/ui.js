@@ -1,5 +1,6 @@
 // Arayüz: yalnızca DOM. Sahneyi ya da eşleştirmeyi bilmez; olayları main.js'e iletir.
 import { Cark, aradan, ton } from './cark.js';
+import { Panel } from './panel.js';
 
 const $ = (id) => document.getElementById(id);
 const sayi = (v) => v.toLocaleString('tr-TR', { maximumFractionDigits: 1 });
@@ -63,7 +64,7 @@ export class UI {
     this.bind('dPatlat', (on) => h.onExplode(on));
     this.bind('dCanli', (on) => h.onLive(on));
     this.bind('dCevre', (on) => h.onContext(on));
-    this.bind('dKesit', (on) => { $('kesitAyar').hidden = !on; this.sendSection(); if (on) $('kesitAyar').scrollIntoView({ block: 'center', behavior: 'smooth' }); });
+    this.bind('dKesit', (on) => { $('kesitAyar').hidden = !on; this.sendSection(); if (on) $('kesitAyar').scrollIntoView({ block: telefon() ? 'nearest' : 'center', behavior: 'smooth' }); });
     $('dSifirla').addEventListener('click', () => { this.resetTools(); h.onReset(); });
     $('kesitDeger').addEventListener('input', () => { this.setSectionValue(+$('kesitDeger').value); this.sendSection(); });
     for (const b of document.querySelectorAll('[data-eksen]')) {
@@ -82,9 +83,7 @@ export class UI {
     $('detayKapat').addEventListener('click', () => h.onSelect(null));
     $('detayKesit').addEventListener('click', () => this.current && h.onSectionThrough(this.current.keys));
     $('detayAc').addEventListener('click', () => this.current && this.current.ac && h.onOpen(this.current.ac));
-    // Telefonda bilgi ayrı bir sayfa olarak açılır
-    $('bilgiAc').addEventListener('click', () => { this.panel.classList.add('acik'); $('bilgiKapat').focus({ preventScroll: true }); });
-    $('bilgiKapat').addEventListener('click', () => this.panel.classList.remove('acik'));
+    this.bilgi = new Panel(this.panel, { ac: $('bilgiAc'), kapat: $('bilgiKapat'), onDegis: () => h.onPanel && h.onPanel() });
 
     // Sınav
     $('sinavAc').addEventListener('click', () => h.onQuiz());
@@ -99,7 +98,7 @@ export class UI {
     document.addEventListener('keydown', (e) => {
       if (document.querySelector('dialog[open]')) return;
       if (e.key === 'Escape') {
-        if (this.panel.classList.contains('acik')) this.panel.classList.remove('acik');
+        if (this.bilgi.acik) this.bilgi.degis(false);
         else if (this.araAcik) this.araKapat();
         else h.onSelect(null);
       }
@@ -277,6 +276,7 @@ export class UI {
   // --- Arama kutusu ---
   get araAcik() { return this.body.classList.contains('ara-acik'); }
   araAc({ metin, odak = true } = {}) {
+    this.bilgi.degis(false); // öneriler panelin altında kalmasın
     this.body.classList.add('ara-acik');
     if (metin !== undefined) this.input.value = metin;
     if (odak) this.input.focus({ preventScroll: true });
@@ -431,7 +431,7 @@ export class UI {
     $('organKaynak').textContent = `Model: ${src.join(' ve ')}. Ölçüler yetişkin bir ${kadin ? 'kadın' : 'erkek'} referans bedeninden alındı, kişiden kişiye değişir.`;
 
     this.showSelection([], null);
-    this.panel.classList.remove('acik');
+    this.bilgi.degis(false, true);
     $('yan').scrollTop = 0;
     requestAnimationFrame(() => this.body.classList.add('is-viewing'));
   }
@@ -442,7 +442,7 @@ export class UI {
     clearTimeout(this.gizleSaat);
     this.gizleSaat = setTimeout(() => { this.panel.hidden = true; }, 320);
     $('bilgiAc').hidden = true;
-    this.panel.classList.remove('acik');
+    this.bilgi.degis(false, true);
     this.current = null;
   }
 
@@ -467,7 +467,9 @@ export class UI {
     if (info && info.boyut) $('detayOlcu').textContent = boyutYaz(info.boyut);
     $('detayAc').hidden = !(info && info.ac);
     if (info && info.ac) $('detayAcYazi').textContent = info.acYazi || 'Organı aç';
-    $('yan').scrollTop = 0;
+    $('yan').scrollTop = this.panel.scrollTop = 0;
+    // Kısa telefonda ayrıntı araçların altında, görünmeyen yerde kalmasın
+    if (this.bilgi.acik && $('detay').offsetTop > this.panel.clientHeight * 0.65) this.panel.scrollTop = $('detay').offsetTop - 4;
   }
 
   parcaDugmesi(i) { return document.querySelectorAll('#parcalar button')[i]; }
