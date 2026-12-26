@@ -286,22 +286,8 @@ export class DizinUI {
     return i < 0 ? null : h.organlar[i];
   }
 
-  // Bir satır yukarı ya da aşağı
-  adim(d) {
-    const n = Math.max(0, Math.min(this.listeler[this.tab].length - 1, this.n + d));
-    if (n !== this.n) this.sec(this.tab, n);
-  }
-
-  // Modelin üstündeyken tekerlek de listeyi çevirir; dokunmatik yüzeyin küçük adımları birikir
-  tekerlek(e) {
-    e.preventDefault();
-    const t = performance.now();
-    if (t - (this.tekerAn || 0) > 250) this.teker = 0;
-    this.tekerAn = t;
-    this.teker += e.deltaMode ? e.deltaY * 40 : e.deltaY;
-    if (Math.abs(this.teker) < 60 || t - (this.adimAn || 0) < 110) return;
-    this.adimAn = t; this.adim(Math.sign(this.teker)); this.teker = 0;
-  }
+  // Modelin üstündeyken tekerlek de listeyi çevirir
+  tekerlek(e) { this.cark.tekerlek(e); }
 
   tus(e) {
     if (!document.body.classList.contains('is-dizin') || document.querySelector('dialog[open]') || e.target.matches?.('input') || e.ctrlKey || e.metaKey || e.altKey) return;

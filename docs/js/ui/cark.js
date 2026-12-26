@@ -1,4 +1,4 @@
-// Kaydırılan ad listesi: ortadaki ad seçilidir. Tekerlek ve dokunma tarayıcının kendi kaydırmasıdır, satıra oturmayı CSS (scroll-snap) yapar.
+// Kaydırılan ad listesi: ortadaki ad seçilidir. Tekerleğin bir adımı bir satırdır. Dokunma tarayıcının kendi kaydırmasıdır, satıra oturmayı CSS (scroll-snap) yapar.
 export class Cark {
   // kutu: kayan öğe, içinde eşit yükseklikte satırlar olan bir <ul> vardır
   // boya(li, uzaklik): satır her karede ortaya uzaklığına göre boyanır. onOrta(i): ortadaki ad değişti ve durdu
@@ -9,7 +9,8 @@ export class Cark {
     this.elle = false;     // hareketi kullanıcı mı başlattı
     this.hedef = null;     // kodla gidilen satır: yolda geçilenler seçilmez
     kutu.addEventListener('scroll', () => this.kaydi(), { passive: true });
-    for (const t of ['wheel', 'touchstart']) kutu.addEventListener(t, () => { this.elle = true; this.hedef = null; }, { passive: true });
+    kutu.addEventListener('touchstart', () => { this.elle = true; this.hedef = null; }, { passive: true });
+    kutu.addEventListener('wheel', (e) => this.tekerlek(e), { passive: false });
     // Kutunun boyu pencereyle ya da altındaki oynatıcıyla değişir
     new ResizeObserver(() => this.olc()).observe(kutu);
   }
@@ -36,6 +37,31 @@ export class Cark {
     if (!this.liste.children.length || !this.kutu.clientHeight) return;
     this.liste.style.paddingBlock = `${Math.max(0, (this.kutu.clientHeight - this.boy()) / 2)}px`;
     this.git(n, false);
+  }
+
+  // Satır boyu ekrana göre değiştiği için piksel değil adım sayılır. Fare tekerleğinin her tıkı bir satırdır (wheelDelta 120);
+  // dokunmatik yüzeyin ve ince tekerleğin küçük parçaları birikir: ilk satır hemen, sonrakiler 100 pikselde bir gelir
+  tekerlek(e) {
+    if (!this.gecerli() || e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || !e.deltaY) return;
+    e.preventDefault();
+    const t = performance.now(), yon = Math.sign(e.deltaY), tik = Math.abs(e.wheelDeltaY || 0) / 120;
+    if (t - (this.tekerAn || 0) > 200 || yon !== this.tekerYon) {
+      this.tekerYon = yon; this.birikim = 0; this.gidilen = 0;
+      this.tikli = e.deltaMode !== 0 || (tik > 0 && Number.isInteger(tik));
+    }
+    this.tekerAn = t;
+    if (this.tikli) { this.cevir(yon * Math.max(1, Math.round(tik))); return; }
+    this.birikim += Math.abs(e.deltaY) / 100;
+    const adim = Math.floor(this.birikim + 0.7) - this.gidilen;
+    if (adim > 0) { this.gidilen += adim; this.cevir(yon * adim); }
+  }
+
+  // k satır ilerle; liste durulunca ortadaki seçilir
+  cevir(k) {
+    const n = Math.max(0, Math.min(this.liste.children.length - 1, this.n + k));
+    if (n === this.n) return;
+    this.git(n);
+    this.saat = setTimeout(() => this.onOrta(n), this.bekle);
   }
 
   kaydi() {
