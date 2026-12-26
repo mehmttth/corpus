@@ -516,6 +516,10 @@ body.is-film :is(.yan, .liste, .ust-sag) { opacity: 0; visibility: hidden; point
 @keyframes menu-c { from { transform: none; } }
 
 @media (max-width: 760px) {
+  /* Sayfa ekrana sabit: parmakla aşağı çekilip kaymış kalmasın (sabit.js) */
+  html { overflow: hidden; overscroll-behavior: none; }
+  body { position: fixed; inset: 0; width: 100%; height: auto; overscroll-behavior: none; touch-action: pinch-zoom; }
+  :is(.dizin-liste, .kaynaklar, .sinav-kur, .menu, .konu-liste, .yan) { overscroll-behavior: contain; }
   .ac-yari p { font-size: min(29.86vw, 92vh); }
   .marka { font-size: 22px; }
   .ust { padding-top: calc(12px + env(safe-area-inset-top)); }

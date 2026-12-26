@@ -13,6 +13,7 @@ import { Menu } from './ui/menu.js';
 import { cubuklariBagla } from './ui/dugme.js';
 import { adUcur, kelimeler, ucusuKes } from './ui/gecis.js';
 import { Acilis } from './ui/acilis.js';
+import { sayfayiSabitle } from './ui/sabit.js';
 import { ILK, organDizini, sistemDizini, sistemi } from './logic/dizin.js';
 
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -854,6 +855,7 @@ function adresSorgusu() { try { return decodeURIComponent(location.hash.slice(1)
 
 // --- Açılış: "Corpus" yazısı ortadan kesilir, aradan ana ekran çıkar (ui/acilis.js) ---
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+sayfayiSabitle();
 const giris = new Acilis(document.getElementById('acilis'));
 let introDone = false;
 const introKes = new AbortController();

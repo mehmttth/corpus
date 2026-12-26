@@ -20,7 +20,7 @@ export class Acilis {
       this.oynat(h, [{ transform: 'translateY(105%)' }, { transform: 'none' }], { delay: 40 + i * 34, duration: 640 })))));
   }
 
-  // ust: tepedeki öğeler; dizin: aralıktan çıkan ana ekran.
+  // ust: kenarlardaki öğeler, her biri yakın olduğu kenardan gelir (telefonda dizin düğmesi alttadır); dizin: aralıktan çıkan ana ekran.
   // perde: yarılar ekrandan çıkınca, hepsi: ana ekran da yerleşince biter
   kes(ust, dizin) {
     const x = Math.min(16, window.innerWidth * 0.0111), y1 = window.innerHeight / 2 + 4, oynat = (...a) => this.oynat(...a);
@@ -32,7 +32,10 @@ export class Acilis {
         { transform: `translate(${yon * x}px, ${yon * y1}px)`, clipPath },
       ], { delay: AN.kay, duration: AN.son - AN.kay, easing: 'linear', fill: 'forwards' }); // önceden kesik görünmesin
     }));
-    const ev = [...ust].map((e, i) => oynat(e, [{ translate: `0 ${-Math.ceil(e.getBoundingClientRect().bottom)}px` }, { translate: '0 0' }], { delay: AN.ust + i * 70, duration: 800 }));
+    const ev = [...ust].map((e, i) => {
+      const r = e.getBoundingClientRect(), H = window.innerHeight, y = r.top + r.height / 2 > H / 2 ? Math.ceil(H - r.top) : -Math.ceil(r.bottom);
+      return oynat(e, [{ translate: `0 ${y}px` }, { translate: '0 0' }], { delay: AN.ust + i * 70, duration: 800 });
+    });
     return { perde, hepsi: Promise.all([perde, ...ev, ...dizin.acil(oynat, AN.ac)]) };
   }
 
