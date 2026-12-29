@@ -1,5 +1,5 @@
 // Çubuk hareketleri: beyaz hap seçili düğmeye uzayarak kayar, gölge imlecin üstüne geldiğini izler.
-const aktifBul = (c) => c.querySelector('[aria-pressed="true"], label:has(:checked)');
+const aktifBul = (c) => c.querySelector('[aria-pressed="true"], [aria-checked="true"], label:has(:checked)');
 
 function yerlestir(c, el, hedef, hemen) {
   if (!el) return;
@@ -64,7 +64,7 @@ export function cubuklariBagla(kok = document) {
   const tekli = [];
   const yenile = (c, hemen) => yerlestir(c, c.querySelector(':scope > .hap'), aktifBul(c), hemen);
 
-  for (const c of kok.querySelectorAll('.cubuk')) {
+  for (const c of kok.querySelectorAll('.cubuk, .eksenler')) {
     if (c.dataset.bagli) continue;
     c.dataset.bagli = '1';
 
@@ -94,7 +94,7 @@ export function cubuklariBagla(kok = document) {
 
     // Programla ya da tıklamayla seçim değişince hap yeni düğmeye kayar
     const goz = new MutationObserver(() => yenile(c, false));
-    goz.observe(c, { subtree: true, attributes: true, attributeFilter: ['aria-pressed'] });
+    goz.observe(c, { subtree: true, attributes: true, attributeFilter: ['aria-pressed', 'aria-checked'] });
     c.addEventListener('change', () => yenile(c, false));
 
     // Pencere açılınca (dialog) ya da ekran boyu değişince hap zıplamadan oturur

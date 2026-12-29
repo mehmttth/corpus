@@ -78,7 +78,7 @@ a { color: inherit; }
 .cubuk .hap.sola { transition: left .28s var(--gec), right .5s var(--gec), transform .4s var(--cik), opacity .25s; }
 .cubuk:active .hap { transform: scaleY(.88); }
 /* Tekli seçim çubukları: beyaz hap alttan geçerken yazı rengini çevirir */
-.cubuk.tekli { touch-action: pan-y pinch-zoom; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+:is(.cubuk, .eksenler).tekli { touch-action: pan-y pinch-zoom; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .cubuk.tekli :is(button, label) { color: #fff; mix-blend-mode: difference; }
 .cubuk:not(.tekli) :is([aria-pressed="true"], :has(:checked)) { background: #fff; color: #000; }
 .cubuk:not(.tekli) button:active { transform: scale(.93); transition-duration: .09s; }
@@ -284,10 +284,13 @@ body:not(.is-dizin) .poster { transition: none; }
 #dSifirla:focus-visible span { opacity: 1; }
 @media (hover: hover) { #dSifirla:hover span { opacity: 1; } }
 .kesit-ayar { flex: 1 0 100%; }
-.eksenler { display: flex; gap: 4px; }
-.eksenler button { flex: 1; border-radius: 18px; font-size: 15px; line-height: 36px; text-align: center; color: var(--soluk); transition: background-color .2s, color .2s; }
+.eksenler { position: relative; isolation: isolate; display: flex; gap: 4px; }
+.eksenler .golge { display: none; }
+.eksenler .hap { position: absolute; top: 0; bottom: 0; border-radius: 18px; background: #4b4340; pointer-events: none; transition: left .5s var(--gec), right .28s var(--gec); }
+.eksenler .hap.sola { transition: left .28s var(--gec), right .5s var(--gec); }
+.eksenler button { position: relative; z-index: 1; flex: 1; border-radius: 18px; font-size: 15px; line-height: 36px; text-align: center; color: var(--soluk); transition: background-color .2s, color .2s; }
 .eksenler button:hover { color: #fff; }
-.eksenler button[aria-checked="true"] { background: #4b4340; color: #fff; }
+.eksenler button[aria-checked="true"] { color: #fff; }
 
 input[type="range"] { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 32px; margin: 0; background: none; cursor: pointer; }
 input[type="range"]::-webkit-slider-runnable-track { height: 2px; background: linear-gradient(90deg, #fff var(--k, 0%), var(--cizgi) var(--k, 0%)); }
