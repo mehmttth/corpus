@@ -78,6 +78,7 @@ a { color: inherit; }
 .cubuk .hap.sola { transition: left .28s var(--gec), right .5s var(--gec), transform .4s var(--cik), opacity .25s; }
 .cubuk:active .hap { transform: scaleY(.88); }
 /* Tekli seçim çubukları: beyaz hap alttan geçerken yazı rengini çevirir */
+.cubuk.tekli { touch-action: pan-y pinch-zoom; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .cubuk.tekli :is(button, label) { color: #fff; mix-blend-mode: difference; }
 .cubuk:not(.tekli) :is([aria-pressed="true"], :has(:checked)) { background: #fff; color: #000; }
 .cubuk:not(.tekli) button:active { transform: scale(.93); transition-duration: .09s; }
